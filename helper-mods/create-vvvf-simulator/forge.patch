@@ -1,5 +1,5 @@
 diff --git a/gradle.properties b/gradle.properties
-index c2aa5a6..a2b124a 100644
+index c2aa5a6..d98560a 100644
 --- a/gradle.properties
 +++ b/gradle.properties
 @@ -6,7 +6,7 @@ version_neoforge=1.21.1
@@ -7,14 +7,14 @@ index c2aa5a6..a2b124a 100644
  mod_name=Create VVVF Simulator
  mod_license=GPL-3.0
 -mod_version=1.2.1
-+mod_version=1.2.1-niijima.11
++mod_version=1.2.1-niijima.12
  mod_group_id=createvvvfsim
  mod_authors=Deiloproxide
 -mod_description=Simulates VVVF on Minecraft Create Train
 \ No newline at end of file
 +mod_description=Simulates VVVF on Minecraft Create Train
 diff --git a/src/forge/java/createvvvfsim/ClientEvents.java b/src/forge/java/createvvvfsim/ClientEvents.java
-index 46cb588..59a9c01 100644
+index 46cb588..6f6fd49 100644
 --- a/src/forge/java/createvvvfsim/ClientEvents.java
 +++ b/src/forge/java/createvvvfsim/ClientEvents.java
 @@ -1,33 +1,19 @@
@@ -70,7 +70,7 @@ index 46cb588..59a9c01 100644
      public static void onSoundInit(SoundEngineLoadEvent event){
          if(is_ready) SoundEngine.load();
      }
-@@ -63,7 +37,6 @@ public class ClientEvents implements Reloadable{
+@@ -63,57 +37,22 @@ public class ClientEvents implements Reloadable{
          reloadables=new Reloadable[]{
                  new BaseSoundGen(),new VVVFSoundGen(),new WindSoundGen(),new SoundEngine(),
                  TrainData.mixer,new ClientEvents(),new FSmoother(),new TrainStatus()};
@@ -78,8 +78,9 @@ index 46cb588..59a9c01 100644
          for(Reloadable reloadable:reloadables) reloadable.reload();
          is_ready=true;
      }
-@@ -71,49 +44,13 @@ public class ClientEvents implements Reloadable{
+     @SubscribeEvent
      public static void onJoin(LoggingIn event){
++        TrainStatus.connected = CommonEvents.channel.isRemotePresent(event.getConnection());
          SoundEngine.load();
          is_single=mc.isSingleplayer();
 -        FSmoother.reloadCreate();
@@ -92,6 +93,7 @@ index 46cb588..59a9c01 100644
      }
      @SubscribeEvent
      public static void onExit(LoggingOut event){
++        TrainStatus.connected = false;
          TrainStatus.clearDataCache();
      }
 -    public static void onGetTrainEvent(String name,String event,String dim_mod,String dim_name,Vector3f pos){
@@ -129,8 +131,16 @@ index 46cb588..59a9c01 100644
      @SubscribeEvent
      public static void tick(ClientTickEvent event){
          if(event.phase!=Phase.END) return;
+@@ -122,6 +61,7 @@ public class ClientEvents implements Reloadable{
+             SoundEngine.setPause(mc.isPaused() && is_single);
+             is_last_paused=is_paused;
+         }
++        if (!is_paused) TrainStatus.updateListeners();
+         TrainStatus.tick(mc.level,mc.player);
+         if(eval_current>=eval_period) eval_current=0;
+         TrainStatus.evalTrains(mc.level,mc.player,eval_current,eval_period);
 diff --git a/src/forge/java/createvvvfsim/CommonEvents.java b/src/forge/java/createvvvfsim/CommonEvents.java
-index efe97cb..00e1ba2 100644
+index efe97cb..a6fbade 100644
 --- a/src/forge/java/createvvvfsim/CommonEvents.java
 +++ b/src/forge/java/createvvvfsim/CommonEvents.java
 @@ -7,10 +7,10 @@ import net.minecraftforge.network.simple.SimpleChannel;
@@ -138,28 +148,190 @@ index efe97cb..00e1ba2 100644
      public static final SimpleChannel channel=NetworkRegistry.newSimpleChannel(
              ResourceLocation.tryBuild(Configs.mod_id,Configs.group_id),
 -            ()->Configs.version,CommonEvents::check,CommonEvents::check);
-+            ()->"1.2.1-niijima.1",CommonEvents::check,CommonEvents::check);
++            ()->"1.2.1-niijima.2",CommonEvents::check,CommonEvents::check);
      public static int id=0;
      private static boolean check(String version){
 -        return Configs.version.equals(version) || NetworkRegistry.ABSENT.version().equals(version);
-+        return "1.2.1-niijima.1".equals(version) || NetworkRegistry.ABSENT.version().equals(version);
++        return "1.2.1-niijima.2".equals(version) || NetworkRegistry.ABSENT.version().equals(version);
      }
      public static void registerModel(){
          channel.messageBuilder(TrainSyncModel.class,id++,NetworkDirection.PLAY_TO_CLIENT)
+@@ -19,5 +19,8 @@ public class CommonEvents{
+         channel.messageBuilder(TrainEventModel.class,id++,NetworkDirection.PLAY_TO_CLIENT)
+                 .encoder(TrainEventModel::encode).decoder(TrainEventModel::decode)
+                 .consumerMainThread(TrainEventModel::handle).add();
++        channel.messageBuilder(TrainInterest.class,id++,NetworkDirection.PLAY_TO_SERVER)
++                .encoder(TrainInterest::encode).decoder(TrainInterest::decode)
++                .consumerMainThread(TrainInterest::handle).add();
+     }
+ }
+\ No newline at end of file
 diff --git a/src/forge/java/createvvvfsim/ServerEvents.java b/src/forge/java/createvvvfsim/ServerEvents.java
-index aeab75c..3a3bf11 100644
+index aeab75c..296d8e9 100644
 --- a/src/forge/java/createvvvfsim/ServerEvents.java
 +++ b/src/forge/java/createvvvfsim/ServerEvents.java
-@@ -80,7 +80,8 @@ public class ServerEvents implements Reloadable{
-                 players=new ArrayList<>(all_players);
-             }
-             for(Train train:Create.RAILWAYS.trains.values()){
+@@ -2,7 +2,9 @@ package createvvvfsim;
+ import com.simibubi.create.Create;
+ import com.simibubi.create.content.trains.entity.Train;
+ import java.util.ArrayList;
+-import java.util.List;
++import java.util.HashMap;
++import java.util.Map;
++import java.util.UUID;
+ import net.minecraft.server.MinecraftServer;
+ import net.minecraft.server.level.ServerPlayer;
+ import net.minecraftforge.event.TickEvent.Phase;
+@@ -12,84 +14,91 @@ import net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent;
+ import net.minecraftforge.event.server.ServerStartingEvent;
+ import net.minecraftforge.eventbus.api.SubscribeEvent;
+ import net.minecraftforge.fml.common.Mod;
+-import net.minecraftforge.fml.config.ModConfig;
+-import net.minecraftforge.fml.event.config.ModConfigEvent.Loading;
+-import net.minecraftforge.fml.event.config.ModConfigEvent.Reloading;
+ import net.minecraftforge.network.PacketDistributor;
+ import org.joml.Vector3f;
+-import utils.Reloadable;
+ /**server class*/
+ @Mod.EventBusSubscriber(modid=Configs.mod_id)
+-public class ServerEvents implements Reloadable{
++public class ServerEvents {
+     public static MinecraftServer server;
+-    private static final List<ServerPlayer> all_players=new ArrayList<>();
+-    private static final Object player_lock=new Object();
+-    private static final Reloadable reloadable=new ServerEvents();
+-    private static volatile int sync_period;
+-    private static int sync_current;
++    private static final Map<UUID, Map<UUID, Listener>> listeners = new HashMap<>();
++
++    private static class Listener {
++        final TrainInterest.Mode mode;
++        TrainSyncModel.Update last;
++        int elapsed;
++
++        Listener(TrainInterest.Mode mode) {
++            this.mode = mode;
++        }
++
++        void collect(Train train, int period, ArrayList<TrainSyncModel.Update> batch) {
++            TrainTone settings = (TrainTone) train;
++            int tone = settings.niijima$getTone(), volume = settings.niijima$getVolume();
++            boolean audible = mode == TrainInterest.Mode.AUDIBLE && tone != 0 && volume > 0;
++            double speed = audible ? Math.abs(train.speed) * 20 : -1;
++            boolean powered = audible && train.fuelTicks > 0;
++            if (last != null && tone == last.tone() && volume == last.volume() && powered == last.powered()) {
++                if (!audible) return;
++                // Start and stop bypass the period. Refresh steady speeds before the 20-tick rail fallback.
++                int interval = speed == last.speed() ? 10 : period;
++                if (++elapsed < interval && (speed > 0.01) == (last.speed() > 0.01)
++                        && (speed == 0) == (last.speed() == 0)) return;
++            }
++            elapsed = 0;
++            last = new TrainSyncModel.Update(train.id, speed, tone, powered, volume);
++            batch.add(last);
++        }
++    }
++
++    static void listen(ServerPlayer player, TrainInterest request) {
++        var watched = listeners.get(player.getUUID());
++        if (watched == null) return;
++        if (request.mode() == TrainInterest.Mode.NONE) {
++            watched.remove(request.id());
++        } else if (Create.RAILWAYS.trains.containsKey(request.id())) {
++            watched.put(request.id(), new Listener(request.mode()));
++        }
++    }
++
+     @SubscribeEvent
+     public static void onInit(ServerStartingEvent event){
+         server=event.getServer();
++        listeners.clear();
+     }
+     @SubscribeEvent
+     public static void onJoin(PlayerLoggedInEvent event){
+-        ServerPlayer player=(ServerPlayer)(event.getEntity());
++        ServerPlayer player=(ServerPlayer) event.getEntity();
+         if(CommonEvents.channel.isRemotePresent(player.connection.connection))
+-            synchronized(player_lock){
+-                all_players.add(player);
+-            }
++            listeners.put(player.getUUID(), new HashMap<>());
+     }
+     @SubscribeEvent
+     public static void onExit(PlayerLoggedOutEvent event){
+-        synchronized(player_lock){
+-            all_players.remove((ServerPlayer)(event.getEntity()));
+-        }
+-    }
+-    @SubscribeEvent
+-    public static void onLoad(Loading event){
+-        if(Configs.mod_id.equals(event.getConfig().getModId())){
+-            if(event.getConfig().getType()==ModConfig.Type.SERVER){
+-                reloadable.reload();
+-            }
+-        }
+-    }
+-    @SubscribeEvent
+-    public static void onReload(Reloading event){
+-        if(Configs.mod_id.equals(event.getConfig().getModId())){
+-            if(event.getConfig().getType()==ModConfig.Type.SERVER){
+-                reloadable.reload();
+-            }
+-        }
++        listeners.remove(event.getEntity().getUUID());
+     }
+     public static void onTrainEvent(Train train,String type,String dim_mod,String dim_name,Vector3f pos){
+-        List<ServerPlayer> players;
+-        synchronized(player_lock){
+-            players=new ArrayList<>(all_players);
+-        }
+         TrainEventModel model=new TrainEventModel(train.id,train.name.getString(),type,dim_mod,dim_name,pos);
+-        for(ServerPlayer player:players)
+-            CommonEvents.channel.send(PacketDistributor.PLAYER.with(()->player),model);
++        for (UUID id : listeners.keySet()) {
++            ServerPlayer player = server.getPlayerList().getPlayer(id);
++            if (player != null) CommonEvents.channel.send(PacketDistributor.PLAYER.with(() -> player), model);
++        }
+     }
+     @SubscribeEvent
+     public static void tick(ServerTickEvent event){
+         if(event.phase!=Phase.END) return;
+-        if(sync_current>=sync_period){
+-            sync_current=0;
+-            List<ServerPlayer> players;
+-            synchronized(player_lock){
+-                players=new ArrayList<>(all_players);
+-            }
+-            for(Train train:Create.RAILWAYS.trains.values()){
 -                TrainSyncModel model=new TrainSyncModel(train.id,Math.abs(train.speed)*20.0);
-+                TrainSyncModel model=new TrainSyncModel(train.id,Math.abs(train.speed)*20.0,
-+                        ((TrainTone) train).niijima$getTone(), train.fuelTicks > 0, ((TrainTone) train).niijima$getVolume());
-                 for(ServerPlayer player:players)
-                     CommonEvents.channel.send(PacketDistributor.PLAYER.with(()->player),model);
-             }
+-                for(ServerPlayer player:players)
+-                    CommonEvents.channel.send(PacketDistributor.PLAYER.with(()->player),model);
+-            }
+-        }
+-        sync_current++;
+-    }
+-    @Override
+-    public void reload(){
+-        sync_period=Configs.sync_period.get();
+-        sync_current=sync_period;
++        int period = Configs.sync_period.get();
++        listeners.forEach((id, watched) -> {
++            if (watched.isEmpty()) return;
++            ServerPlayer player = server.getPlayerList().getPlayer(id);
++            if (player == null) return;
++            var batch = new ArrayList<TrainSyncModel.Update>();
++            watched.entrySet().removeIf(entry -> {
++                Train train = Create.RAILWAYS.trains.get(entry.getKey());
++                if (train == null) return true;
++                entry.getValue().collect(train, period, batch);
++                return false;
++            });
++            if (!batch.isEmpty())
++                CommonEvents.channel.send(PacketDistributor.PLAYER.with(() -> player), new TrainSyncModel(batch));
++        });
+     }
+-}
+\ No newline at end of file
++}
 diff --git a/src/forge/java/createvvvfsim/TrainEventModel.java b/src/forge/java/createvvvfsim/TrainEventModel.java
 index d41cf14..e833f02 100644
 --- a/src/forge/java/createvvvfsim/TrainEventModel.java
@@ -173,40 +345,67 @@ index d41cf14..e833f02 100644
          });
          ctx.setPacketHandled(true);
 diff --git a/src/forge/java/createvvvfsim/TrainSyncModel.java b/src/forge/java/createvvvfsim/TrainSyncModel.java
-index 5a7d4be..c6bd074 100644
+index 5a7d4be..ef6ed86 100644
 --- a/src/forge/java/createvvvfsim/TrainSyncModel.java
 +++ b/src/forge/java/createvvvfsim/TrainSyncModel.java
-@@ -4,17 +4,24 @@ import java.util.function.Supplier;
+@@ -1,20 +1,42 @@
+ package createvvvfsim;
++
++import java.util.ArrayList;
++import java.util.List;
+ import java.util.UUID;
+ import java.util.function.Supplier;
  import net.minecraft.network.FriendlyByteBuf;
  import net.minecraftforge.network.NetworkEvent.Context;
- /**common class*/
+-/**common class*/
 -public record TrainSyncModel(UUID train_id,double speed){
-+public record TrainSyncModel(UUID train_id,double speed,int tone,boolean powered,int volume){
-     public static void encode(TrainSyncModel model,FriendlyByteBuf buf){
-         buf.writeUUID(model.train_id);
-         buf.writeDouble(model.speed);
-+        buf.writeByte(model.tone | (model.powered ? 128 : 0));
-+        if (model.volume != 100) buf.writeByte(model.volume);
+-    public static void encode(TrainSyncModel model,FriendlyByteBuf buf){
+-        buf.writeUUID(model.train_id);
+-        buf.writeDouble(model.speed);
++
++public record TrainSyncModel(List<Update> updates) {
++    public record Update(UUID id, double speed, int tone, boolean powered, int volume) {}
++
++    private static final int POWERED = 128, VOLUME = 64, SPEED = 32;
++
++    public static void encode(TrainSyncModel model, FriendlyByteBuf buf) {
++        for (Update update : model.updates) {
++            buf.writeUUID(update.id);
++            buf.writeByte(update.tone | (update.powered ? POWERED : 0)
++                    | (update.volume != 100 ? VOLUME : 0) | (update.speed >= 0 ? SPEED : 0));
++            if (update.volume != 100) buf.writeByte(update.volume);
++            if (update.speed >= 0) buf.writeDouble(update.speed);
++        }
      }
-     public static TrainSyncModel decode(FriendlyByteBuf buf){
+-    public static TrainSyncModel decode(FriendlyByteBuf buf){
 -        return new TrainSyncModel(buf.readUUID(),buf.readDouble());
-+        UUID train = buf.readUUID();
-+        double speed = buf.readDouble();
-+        int flags = buf.readUnsignedByte();
-+        int tone = flags & 127;
-+        return new TrainSyncModel(train, speed, tone < TrainTone.PRESETS.size() ? tone : 0, (flags & 128) != 0,
-+                buf.isReadable() ? Math.min(200, buf.readUnsignedByte()) : 100);
++
++    public static TrainSyncModel decode(FriendlyByteBuf buf) {
++        var updates = new ArrayList<Update>();
++        while (buf.isReadable()) {
++            UUID id = buf.readUUID();
++            int flags = buf.readUnsignedByte();
++            int tone = flags & 31;
++            int volume = (flags & VOLUME) != 0 ? Math.min(200, buf.readUnsignedByte()) : 100;
++            double speed = (flags & SPEED) != 0 ? buf.readDouble() : -1;
++            updates.add(new Update(id, speed, tone < TrainTone.PRESETS.size() ? tone : 0, (flags & POWERED) != 0, volume));
++        }
++        return new TrainSyncModel(updates);
      }
-     public void handle(Supplier<Context> context){
-         Context ctx=context.get();
+-    public void handle(Supplier<Context> context){
+-        Context ctx=context.get();
 -        ctx.enqueueWork(()->TrainStatus.getServerSpeed(train_id(),speed()));
-+        ctx.enqueueWork(()->TrainStatus.updateTrain(train_id, speed, tone, powered, volume));
-         ctx.setPacketHandled(true);
+-        ctx.setPacketHandled(true);
++
++    public void handle(Supplier<Context> context) {
++        for (Update update : updates)
++            TrainStatus.updateTrain(update.id, update.speed, update.tone, update.powered, update.volume);
      }
- }
+-}
 \ No newline at end of file
++}
 diff --git a/src/main/java/createvvvfsim/Configs.java b/src/main/java/createvvvfsim/Configs.java
-index e42e8e5..398bf1d 100644
+index e42e8e5..1b44e4d 100644
 --- a/src/main/java/createvvvfsim/Configs.java
 +++ b/src/main/java/createvvvfsim/Configs.java
 @@ -44,6 +44,10 @@ public class Configs{
@@ -220,6 +419,15 @@ index e42e8e5..398bf1d 100644
      public static final DoubleValue max_acc_ratio;
      public static final DoubleValue main_amp;
      public static final DoubleValue gas_amp;
+@@ -87,7 +91,7 @@ public class Configs{
+     static{
+         Builder server_builder=new Builder();
+         server_builder.push("network");
+-        sync_period=server_builder.defineInRange("sync_period",3,1,20);
++        sync_period=server_builder.defineInRange("sync_period",1,1,20);
+         server_builder.pop();
+         server_config=server_builder.build();
+         Builder client_builder=new Builder();
 @@ -102,6 +106,12 @@ public class Configs{
          table_size=client_builder.defineInRange("table_size",1<<17,1<<12,1<<20);
          tail_size=client_builder.defineInRange("tail_size",1<<18,1<<16,1<<20);
@@ -368,7 +576,7 @@ index 7301ec1..7e9c235 100644
 \ No newline at end of file
 +}
 diff --git a/src/main/java/createvvvfsim/TrainStatus.java b/src/main/java/createvvvfsim/TrainStatus.java
-index e896d46..3cda90e 100644
+index e896d46..6585467 100644
 --- a/src/main/java/createvvvfsim/TrainStatus.java
 +++ b/src/main/java/createvvvfsim/TrainStatus.java
 @@ -1,17 +1,19 @@
@@ -396,7 +604,7 @@ index e896d46..3cda90e 100644
  import utils.Reloadable;
  /**client class*/
  public class TrainStatus implements Reloadable{
-@@ -20,135 +22,103 @@ public class TrainStatus implements Reloadable{
+@@ -20,135 +22,151 @@ public class TrainStatus implements Reloadable{
      private static volatile double main_amp;
      private static volatile double gas_amp;
      private static volatile double switch_amp;
@@ -411,8 +619,51 @@ index e896d46..3cda90e 100644
 -    public static void addTrain(Train train){
 -        synchronized(train_lock){
 -            all_trains.add(new TrainData(train));
+-        }
 +    private static final Map<Integer, Struct> presets = new HashMap<>();
 +    private static final Map<UUID, TrainData> active = new HashMap<>();
++
++    static boolean connected;
++    private static final Set<Train> visible = new HashSet<>();
++    private static final Map<UUID, TrainInterest.Mode> listening = new HashMap<>();
++
++    public static void observe(Train train) {
++        if (connected) visible.add(train);
+     }
+-    public static void removeTrain(UUID id){
+-        synchronized(train_lock){
+-            all_trains.removeIf(data->data.train.id.equals(id));
++
++    static void updateListeners() {
++        if (!connected) return;
++        double range = Math.max(32, Math.max(near_distance, far_distance));
++        for (Train train : visible) {
++            if (train.invalid || CreateClient.RAILWAYS.trains.get(train.id) != train) continue;
++            var point = TrainSoundPoint.get(train);
++            var previous = listening.get(train.id);
++            var mode = TrainInterest.mode(point == null ? Double.POSITIVE_INFINITY : point.distance(), range, previous);
++            if (previous == mode) continue;
++            listening.put(train.id, mode);
++            CommonEvents.channel.sendToServer(new TrainInterest(train.id, mode));
++            if (mode == TrainInterest.Mode.VISIBLE) silence(train);
+         }
+-        synchronized(speed_lock){
+-            cached_speeds.remove(id);
++        listening.keySet().removeIf(id -> {
++            var train = CreateClient.RAILWAYS.trains.get(id);
++            if (train != null && !train.invalid && visible.contains(train)) return false;
++            CommonEvents.channel.sendToServer(new TrainInterest(id, TrainInterest.Mode.NONE));
++            if (train != null) silence(train);
++            else removeTrain(id);
++            return true;
++        });
++        visible.clear();
++    }
++
++    private static void silence(Train train) {
++        removeTrain(train.id);
++        RailJointSound.sync(train, 0, 0, 100);
++    }
 +
 +    private static Struct preset(int tone) {
 +        if (!presets.containsKey(tone)) {
@@ -429,18 +680,30 @@ index e896d46..3cda90e 100644
          }
 +        return presets.get(tone);
      }
--    public static void removeTrain(UUID id){
--        synchronized(train_lock){
--            all_trains.removeIf(data->data.train.id.equals(id));
--        }
+-    public static void getServerSpeed(UUID id,double speed){
 -        synchronized(speed_lock){
--            cached_speeds.remove(id);
+-            cached_speeds.put(id,speed);
 +
 +    public static void updateTrain(UUID id, double speed, int tone, boolean powered, int volume) {
 +        Train train = CreateClient.RAILWAYS.trains.get(id);
-+        if (train == null) return;
-+        RailJointSound.sync(train, speed, tone, volume);
++        if (train == null || !listening.containsKey(id)) return;
 +        TrainTone selected = (TrainTone) train;
++        selected.niijima$setVolume(volume);
++        if (tone != 0 && selected.niijima$getTone() == 0) {
++            for (Carriage carriage : train.carriages)
++                carriage.forEachPresentEntity(entity -> {
++                    if (entity.sounds != null) {
++                        entity.sounds.stop();
++                        entity.sounds = null;
++                    }
++                });
++        }
++        if (speed < 0 || listening.get(id) != TrainInterest.Mode.AUDIBLE) {
++            silence(train);
++            selected.niijima$setTone(tone);
++            return;
++        }
++        RailJointSound.sync(train, speed, tone, volume);
 +        Struct config = tone == 0 ? null : preset(tone);
 +        if (config == null) tone = 0;
 +        synchronized (train_lock) {
@@ -450,17 +713,11 @@ index e896d46..3cda90e 100644
 +                data = null;
 +                selected.niijima$setTone(tone);
 +                if (tone != 0) {
-+                    for (Carriage carriage : train.carriages)
-+                        carriage.forEachPresentEntity(entity -> {
-+                            if (entity.sounds != null) {
-+                                entity.sounds.stop();
-+                                entity.sounds = null;
-+                            }
-+                        });
 +                    data = new TrainData(train, config, tone);
 +                    active.put(id, data);
 +                    data.f_smoother.setDrive(powered);
 +                    data.f_smoother.reloadF(speed);
++                    data.is_last_move = speed > 1e-2;
 +                }
 +            }
 +            if (data == null) return;
@@ -469,14 +726,10 @@ index e896d46..3cda90e 100644
 +            data.volumeGain = TrainTone.playbackGain(tone, volume);
          }
      }
--    public static void getServerSpeed(UUID id,double speed){
--        synchronized(speed_lock){
--            cached_speeds.put(id,speed);
--        }
 +
 +    public static void removeTrain(UUID id){
 +        synchronized (train_lock) { active.remove(id); }
-     }
++    }
 +
      public static void getServerEvent(UUID id){
 -        synchronized(speed_lock){
@@ -503,6 +756,8 @@ index e896d46..3cda90e 100644
 -        synchronized(event_lock){
 -            cached_events.clear();
 -        }
++        visible.clear();
++        listening.clear();
 +        synchronized (train_lock) { active.clear(); }
 +        eval_trains = new ArrayList<>();
      }
@@ -607,7 +862,7 @@ index e896d46..3cda90e 100644
                          (float)(main_amp*switch_amp*near_factor),2f,false);
              }
              train_data.set(speed,near_factor,far_factor,is_valid,is_move);
-@@ -159,25 +129,8 @@ public class TrainStatus implements Reloadable{
+@@ -159,25 +177,8 @@ public class TrainStatus implements Reloadable{
          if(period_state==0) eval_trains=getTrainData();
          for(int i=period_state;i<eval_trains.size();i+=eval_period){
              TrainData train_data=eval_trains.get(i);
@@ -635,7 +890,7 @@ index e896d46..3cda90e 100644
          }
      }
      @Override
-@@ -188,4 +141,4 @@ public class TrainStatus implements Reloadable{
+@@ -188,4 +189,4 @@ public class TrainStatus implements Reloadable{
          gas_amp=Configs.gas_amp.get();
          switch_amp=Configs.switch_amp.get();
      }
@@ -674,35 +929,58 @@ index 514d194..cf0a5f8 100644
          CppConvolutionFilter.updateSharedResponse(conv_size,train_config.impulseResponse);
      }
 diff --git a/src/main/java/mixin/NoCarriageEffects.java b/src/main/java/mixin/NoCarriageEffects.java
-index d71c55f..9073710 100644
+index d71c55f..55278dd 100644
 --- a/src/main/java/mixin/NoCarriageEffects.java
 +++ b/src/main/java/mixin/NoCarriageEffects.java
-@@ -4,16 +4,31 @@ import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
- import com.simibubi.create.content.trains.entity.CarriageParticles;
- import com.simibubi.create.content.trains.entity.CarriageSounds;
- import createvvvfsim.Configs;
-+import createvvvfsim.RailJointSound;
-+import createvvvfsim.TrainTone;
-+import org.spongepowered.asm.mixin.Unique;
- import org.spongepowered.asm.mixin.Mixin;
- import org.spongepowered.asm.mixin.injection.At;
- import org.spongepowered.asm.mixin.injection.Redirect;
- /**client class*/
- @Mixin(value=CarriageContraptionEntity.class,remap=false,priority=Configs.mixin_priority)
- public class NoCarriageEffects{
-+
-     @Redirect(method="tickContraption()V",at=@At(value="INVOKE",
-             target="Lcom/simibubi/create/content/trains/entity/CarriageSounds;tick(Lcom/simibubi/create/content/trains/entity/Carriage$DimensionalCarriageEntity;)V"))
+@@ -1,19 +1,38 @@
+-package mixin;
+-import com.simibubi.create.content.trains.entity.Carriage.DimensionalCarriageEntity;
+-import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
+-import com.simibubi.create.content.trains.entity.CarriageParticles;
+-import com.simibubi.create.content.trains.entity.CarriageSounds;
+-import createvvvfsim.Configs;
+-import org.spongepowered.asm.mixin.Mixin;
+-import org.spongepowered.asm.mixin.injection.At;
+-import org.spongepowered.asm.mixin.injection.Redirect;
+-/**client class*/
+-@Mixin(value=CarriageContraptionEntity.class,remap=false,priority=Configs.mixin_priority)
+-public class NoCarriageEffects{
+-    @Redirect(method="tickContraption()V",at=@At(value="INVOKE",
+-            target="Lcom/simibubi/create/content/trains/entity/CarriageSounds;tick(Lcom/simibubi/create/content/trains/entity/Carriage$DimensionalCarriageEntity;)V"))
 -    private void noSoundTick(CarriageSounds sounds,DimensionalCarriageEntity dce){}
-+    private void noSoundTick(CarriageSounds sounds,DimensionalCarriageEntity dce){
-+        if (nativeEffects()) sounds.tick(dce);
-+        else RailJointSound.tick((CarriageContraptionEntity)(Object)this, dce.pivot != null);
-+    }
-     @Redirect(method="tickContraption()V",at=@At(value="INVOKE",
-             target="Lcom/simibubi/create/content/trains/entity/CarriageParticles;tick(Lcom/simibubi/create/content/trains/entity/Carriage$DimensionalCarriageEntity;)V"))
+-    @Redirect(method="tickContraption()V",at=@At(value="INVOKE",
+-            target="Lcom/simibubi/create/content/trains/entity/CarriageParticles;tick(Lcom/simibubi/create/content/trains/entity/Carriage$DimensionalCarriageEntity;)V"))
 -    private void noParticleTick(CarriageParticles particles,DimensionalCarriageEntity dce){}
 -}
 \ No newline at end of file
++package mixin;
++import com.simibubi.create.content.trains.entity.Carriage.DimensionalCarriageEntity;
++import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
++import com.simibubi.create.content.trains.entity.CarriageParticles;
++import com.simibubi.create.content.trains.entity.CarriageSounds;
++import createvvvfsim.Configs;
++import createvvvfsim.RailJointSound;
++import createvvvfsim.TrainTone;
++import org.spongepowered.asm.mixin.Unique;
++import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.injection.At;
++import org.spongepowered.asm.mixin.injection.Redirect;
++/**client class*/
++@Mixin(value=CarriageContraptionEntity.class,remap=false,priority=Configs.mixin_priority)
++public class NoCarriageEffects{
++
++    @Redirect(method="tickContraption()V",at=@At(value="INVOKE",
++            target="Lcom/simibubi/create/content/trains/entity/CarriageSounds;tick(Lcom/simibubi/create/content/trains/entity/Carriage$DimensionalCarriageEntity;)V"))
++    private void noSoundTick(CarriageSounds sounds,DimensionalCarriageEntity dce){
++        var entity = (CarriageContraptionEntity)(Object)this;
++        var train = entity.getCarriage().train;
++        createvvvfsim.TrainStatus.observe(train);
++        if (nativeEffects()) sounds.tick(dce);
++        else if (((TrainTone) train).niijima$getVolume() > 0)
++            RailJointSound.tick(entity, dce.pivot != null);
++    }
++    @Redirect(method="tickContraption()V",at=@At(value="INVOKE",
++            target="Lcom/simibubi/create/content/trains/entity/CarriageParticles;tick(Lcom/simibubi/create/content/trains/entity/Carriage$DimensionalCarriageEntity;)V"))
 +    private void noParticleTick(CarriageParticles particles,DimensionalCarriageEntity dce){
 +        if (nativeEffects()) particles.tick(dce);
 +    }
@@ -1547,3 +1825,37 @@ index 185cfed..677687d 100644
              head_ptr++;
              if(head_ptr==tail_size) head_ptr=0;
          }
+diff --git a/src/forge/java/createvvvfsim/TrainInterest.java b/src/forge/java/createvvvfsim/TrainInterest.java
+new file mode 100644
+index 0000000..afbc173
+--- /dev/null
++++ b/src/forge/java/createvvvfsim/TrainInterest.java
+@@ -0,0 +1,28 @@
++package createvvvfsim;
++
++import java.util.UUID;
++import java.util.function.Supplier;
++import net.minecraft.network.FriendlyByteBuf;
++import net.minecraftforge.network.NetworkEvent;
++
++public record TrainInterest(UUID id, Mode mode) {
++    public enum Mode { NONE, VISIBLE, AUDIBLE }
++
++    static Mode mode(double distance, double range, Mode previous) {
++        // Start a little early for approaching trains, with hysteresis at the edge.
++        return distance < range + (previous == Mode.AUDIBLE ? 16 : 8) ? Mode.AUDIBLE : Mode.VISIBLE;
++    }
++
++    static void encode(TrainInterest request, FriendlyByteBuf buf) {
++        buf.writeUUID(request.id);
++        buf.writeEnum(request.mode);
++    }
++
++    static TrainInterest decode(FriendlyByteBuf buf) {
++        return new TrainInterest(buf.readUUID(), buf.readEnum(Mode.class));
++    }
++
++    void handle(Supplier<NetworkEvent.Context> context) {
++        ServerEvents.listen(context.get().getSender(), this);
++    }
++}

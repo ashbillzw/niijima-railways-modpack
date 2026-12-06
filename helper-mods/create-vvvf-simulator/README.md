@@ -1,6 +1,13 @@
 # Create VVVF Simulator · 新岛 Forge 补丁
 
-适用 Minecraft 1.20.1、Create 0.5.1.j、VVVF Simulator Library 1.0.6。上游为 [Deiloproxide/Create-VVVF-Simulator](https://github.com/Deiloproxide/Create-VVVF-Simulator/tree/8b8ff4093d4a075f629db9d196f11f8c81d2c954)，沿用 GPL-3.0。本地派生版为 `1.2.1-niijima.11`（2026-11-28）。
+适用 Minecraft 1.20.1、Create 0.5.1.j、VVVF Simulator Library 1.0.6。上游为 [Deiloproxide/Create-VVVF-Simulator](https://github.com/Deiloproxide/Create-VVVF-Simulator/tree/8b8ff4093d4a075f629db9d196f11f8c81d2c954)，沿用 GPL-3.0。本地派生版为 `1.2.1-niijima.12`（2026-12-06）。
+
+## .12 车速同步（2026-12-06）
+
+- 客户端从本刻实际更新的车厢中按列车去重，复用 TrainSoundPoint 的最近点。听距取近声、风声和走行音 32 格三者最大值。默认 96 格，进入 104 格内预收速度，离开到 112 格停止。车厢卸载时退订。只在状态切换时上报列车 UUID 和状态。服务端按玩家 UUID 保存订阅并核对列车存在，依赖正常客户端报告听距，不以此做访问控制。
+- 服务器每个 END tick 只遍历已订阅的车，每人至多一批速度和设置记录，无变化且未到保活时间时不发。已加载但远处的车、Create 原声车和音量为零的车只同步初始设置和设置变化。记录为 UUID、标志位、可选音量和可选速度，含速度为 25–26 字节，仅设置为 17–18 字节。事故事件另发，格式和收件范围保留。Create 自己的列车同步不变。
+- 每刻读取 Forge 服务端 `[network]` 下的 `sync_period`，范围 1–20，默认 1。旧世界已保存的值（包括 3）优先，部署时如需每刻更新应检查实际世界的 serverconfig。变速时按周期发送，首次、起停、动力、音色或音量切换立即更新。速度不变时每 10 tick 保活，走行音原有 20 tick 超时逻辑不变。多人平滑仍按客户端 tick 运行。协议为 `1.2.1-niijima.2`，安装本模组的两端须同更。
+- 对固定上游重放补丁并比对 27 个文件，离线 assembleForge 和普通 build.bat 通过。用实际收发和状态代码配合模拟游戏对象做隔离验证，覆盖 1、3、20 tick 周期、运行中切换周期、混合记录编解码、长车重复观察、退出重进、迟到包、起停、静音、切回原声、重生、重连和移除。默认设置下 1 列变速加 4 列稳定，20 tick 内为 20 批 28 条。尚未部署。实服 CPU、网络、维度切换和多人听感待实测。详见[广播与平滑审计](../../agent/模组管理/VVVF列车广播与音频审计-20261206.md)。
 
 ## 玩法
 
