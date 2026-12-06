@@ -1,4 +1,28 @@
-# Create VVVF Simulator · 新岛 Forge 补丁
+# VVVF 音效与试听
+
+## 2026-12-06 · TrainResync 1.6.0.cs 接管
+
+客户端和两服 shared 使用未修改的官方 Forge 1.2.1（SHA-1 651a16a5582a14a874dd696f20cebc064e5db750）、Library 1.0.6 和 TrainResync 1.6.0.cs。定制代码在 Create-Train-Resync 仓库 TrainResync/src/main/java/com/ashbill/trainresync 下的 compat/vvvf 和 mixin/vvvf，录音与许可在 src/main/resources。官方 1.2.1 的两端都须加载新版 TrainResync。缺少主模组或版本不匹配时不注入。升级前须重审上游 TrainEvents 对车速的写入、原声/粒子重定向及全局发包。
+
+2026-12-07 更新：中值滤波、各声部更新、逐刻处理、混音及事件发送复用官方实现，保留按车参数、订阅和空间音频。详见 Create-Train-Resync 仓库 agent/VVVF与既有兼容代码复用审查-20261207.md。
+
+本机已通过 Gradle build、联合 Mixin 测试（16 个目标类）和 .12 格式数据包读写。存档键、命令、音量标定和订阅协议保留。未部署，仍需游戏内试听、专服及跨维度验证。
+
+### 2026-12-07 · test0142（pack-id 139）
+
+退出时在官方 TrainStatus.clearDataCache 返回处清空 eval_trains 和新岛订阅缓存。两种环境混音器在 handle 返回时释放当前列车引用，避免跨音频块持有旧车。不改首次 tick 使用最新车速、官方默认 YAML 初始化、音色加载失败后清理轮轨声的逻辑。构建与 16 个目标类的联合注入测试通过。尝试直接捕获混音循环局部变量时，隔离测试报告 ASM AnalyzerException，最终版改为返回时释放，已无该异常。
+
+本地普通包和测试包已生成，启动器接口已安装并启动 test0142，实例内 TrainResync 与构建产物哈希一致。尚未在存档中验证退出再进、混音听感或专服行为。未上线。
+
+### 2026-12-07 · 许可与素材位置
+
+TrainResync 自有代码及 Forge 元数据沿用 MIT。包源在 pack/overrides/mods 同时提供官方 VVVF 和 TrainResync 两个独立 JAR。官方模组适用 GPL-3.0，发布时需为其提供对应源码获取方式；TrainResync 内的源码归档只包含自身项目。单凭同包或分包不能判定运行时组合的许可范围。
+
+BVE Workshop 的[阪急9300系走行录音](https://bvews.jpn.org/materials/sound-materials/)已随兼容层迁入 TrainResync JAR。原始 WAV 与素材包 hq9300-motor_141222 一致。2026-12-07 起随包保留作者完整日文 Readme.txt（Shift_JIS，含 [CC BY-NC 2.1 JP](https://creativecommons.org/licenses/by-nc/2.1/jp/) 说明），从原 ZIP 直接复制到 `META-INF/licenses/BVE-Workshop.txt`，再分发时与录音一同保留。商业使用需另行取得授权或换素材。
+
+## 历史 · 独立补丁工程（至 30d9626）
+
+下文保留原有试听与构建记录。原构建脚本和补丁仅适用于历史版，见本仓库 30d9626 的 helper-mods/create-vvvf-simulator。
 
 适用 Minecraft 1.20.1、Create 0.5.1.j、VVVF Simulator Library 1.0.6。上游为 [Deiloproxide/Create-VVVF-Simulator](https://github.com/Deiloproxide/Create-VVVF-Simulator/tree/8b8ff4093d4a075f629db9d196f11f8c81d2c954)，沿用 GPL-3.0。本地派生版为 `1.2.1-niijima.12`（2026-12-06）。
 
@@ -7,7 +31,7 @@
 - 客户端从本刻实际更新的车厢中按列车去重，复用 TrainSoundPoint 的最近点。听距取近声、风声和走行音 32 格三者最大值。默认 96 格，进入 104 格内预收速度，离开到 112 格停止。车厢卸载时退订。只在状态切换时上报列车 UUID 和状态。服务端按玩家 UUID 保存订阅并核对列车存在，依赖正常客户端报告听距，不以此做访问控制。
 - 服务器每个 END tick 只遍历已订阅的车，每人至多一批速度和设置记录，无变化且未到保活时间时不发。已加载但远处的车、Create 原声车和音量为零的车只同步初始设置和设置变化。记录为 UUID、标志位、可选音量和可选速度，含速度为 25–26 字节，仅设置为 17–18 字节。事故事件另发，格式和收件范围保留。Create 自己的列车同步不变。
 - 每刻读取 Forge 服务端 `[network]` 下的 `sync_period`，范围 1–20，默认 1。旧世界已保存的值（包括 3）优先，部署时如需每刻更新应检查实际世界的 serverconfig。变速时按周期发送，首次、起停、动力、音色或音量切换立即更新。速度不变时每 10 tick 保活，走行音原有 20 tick 超时逻辑不变。多人平滑仍按客户端 tick 运行。协议为 `1.2.1-niijima.2`，安装本模组的两端须同更。
-- 对固定上游重放补丁并比对 27 个文件，离线 assembleForge 和普通 build.bat 通过。用实际收发和状态代码配合模拟游戏对象做隔离验证，覆盖 1、3、20 tick 周期、运行中切换周期、混合记录编解码、长车重复观察、退出重进、迟到包、起停、静音、切回原声、重生、重连和移除。默认设置下 1 列变速加 4 列稳定，20 tick 内为 20 批 28 条。尚未部署。实服 CPU、网络、维度切换和多人听感待实测。详见[广播与平滑审计](../../agent/模组管理/VVVF列车广播与音频审计-20261206.md)。
+- 对固定上游重放补丁并比对 27 个文件，离线 assembleForge 和普通 build.bat 通过。用实际收发和状态代码配合模拟游戏对象做隔离验证，覆盖 1、3、20 tick 周期、运行中切换周期、混合记录编解码、长车重复观察、退出重进、迟到包、起停、静音、切回原声、重生、重连和移除。默认设置下 1 列变速加 4 列稳定，20 tick 内为 20 批 28 条。尚未部署。实服 CPU、网络、维度切换和多人听感待实测。详见[广播与平滑审计](./VVVF列车广播与音频审计-20261206.md)。
 
 ## 玩法
 
