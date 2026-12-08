@@ -9,6 +9,24 @@ python ./run.py 88 --launcher $exe --offline-name NiijimaTest --heap-mib 6144 --
 
 首次运行会用启动器的发行包导入任务创建新实例。结果写入每轮独立目录。复用实例时传入 `--reuse 上次的结果目录/installed.json`，仍会新建世界。启动器使用已有账户；可用 `--offline-name NiijimaTest` 请求其离线启动模式。账户需要重新登录时按启动器提示操作。
 
+2026-12-09 起，启动器读取本轮 `.niijima-test/request.json`，校验 `run` 为有效的非空 UUID 后默认后台启动。它仅为本次游戏传入 1600×900 窗口尺寸和 `-Dniijima.background=true`，并跳过首页的游戏窗口置前。TrainResync 1.6.0.ct 据此跳过启动时的全屏切换和加载页、开屏视频、标题页的主动置前。游戏内测试模组仍按请求执行步骤。脚本无需临时改写或恢复 `options.txt`、`instance.cfg`。
+
+需要观察普通启动行为时给 `run.py` 加 `--foreground`，它会在请求顶层写入 `"background": false`。任务、内存限制和结果收集仍生效。手动启动没有请求的紫色实例也沿用普通窗口设置。新版脚本要配套新版启动器及 TrainResync 使用，旧版本搭配不能保证后台行为。
+
+此前 test0143 的验证使用环境变量和配置文件临时覆盖，现已由上述流程取代。2026-12-09 用本地新版启动器安装并运行 test0144（pack-id 141），日志确认启动时跳过了保存为 true 的全屏选项。实机结果 1600×900，100 步通过，退出后仍为 `fullscreen:true`、`OverrideWindow=false`、854×480。游戏及启动器均退出。工作目录证据在 `tmp/background-verified/1e168f87-0469-4c63-bb58-e66b3657c83d/`。默认和前台两种请求都通过脚本模拟检查。未实测前台分支。事后核对同目录 `launcher-focus.txt` 与 `pid`，启动器在 +5.976 秒观察到 PID 10384 的 GLFW 窗口进入前台。时间与 Forge 早期窗口显示吻合，早于 TrainResync 跳过启动全屏。该观察器不区分自动激活和手动点击，首次成功记录后即停止。100 步断言未覆盖桌面焦点，不能视作全程后台验证通过。
+
+2026-12-09 静态调查（未实施）。test0144 使用 Forge 47.4.6 的 `fmlearlywindow`。本机 `fmlearlydisplay-1.20.1-47.4.6.jar` 中 `DisplayWindow.initWindow` 先重置 GLFW 提示（字节码偏移 77），隐藏创建窗口（443），再显示（921）。未设置 `GLFW_FOCUS_ON_SHOW`，其[默认值为真](https://www.glfw.org/docs/3.3/window_guide.html#GLFW_FOCUS_ON_SHOW_hint)。仅在后台运行时，可考虑在这次显示前临时关闭该窗口的此属性，随后恢复。现有 TrainResync 加载太晚，启动器在 Forge 之前预设提示也会被重置。若采用启动器随附的 Java agent，应只针对匹配的类、方法与调用点，版本不匹配时跳过并记录。不改 fml.toml、不关闭 Forge 的早期窗口。此处只是候选方案，未开游戏验证。
+
+2026-12-09 01:10（UTC+08:00）用原版方案 C 复用 test0144，未加 Java Agent。用户在约定不操作期间看到游戏弹出。启动器 +6.102 秒记录 PID 19924 的 GLFW 窗口进入前台，未记录启动器主动置前。01:10:15.699 Forge 取得 GL 上下文，01:10:39.166 TrainResync 跳过启动全屏，后者晚约 24 秒。早期前台问题已复现。游戏内 100 步通过，1600×900，退出后原窗口设置保留，游戏与启动器均已退出。工作目录证据在 `tmp/background-idle-20261209-0110/c76c359d-2494-44a3-a68b-715bd81ed0d1/`。
+
+2026-12-09 后续实现取代上文候选状态。Windows 新岛启动器已将 Java Agent 集成到现有 `NewLaunch.jar`，仅后台启动时启用，临时关闭 Forge 初次显示窗口的自动聚焦并恢复原值。需成对更新 EXE 和 `jars/NewLaunch.jar`。本机 Release 已构建，真实 Forge 类字节码与模拟窗口离线测试通过。用户要求暂不开游戏，修复后尚无实际桌面焦点验证。启动器仓库 `agent/handoff.md` 有构建与兼容说明。
+
+2026-12-09 01:39（UTC+08:00）使用新版 EXE 和 NewLaunch.jar 复测 test0144。游戏 PID 9436 带后台参数及 Java Agent。首 65 秒与退出后检查均未发现该游戏的前台事件、主动交接或观察器安装失败。用户仍看到红色窗口盖到前面，桌面不受遮挡的目标未通过。观察器没有测量窗口层级，不能用事件数为零推断窗口不可见。100 步通过，1600×900，游戏及启动器均退出。独立工作目录 tmp/background-fixed-idle-0127/1e32c06e-73a6-4f00-a4ad-56ce4f2ca3d8/ 中保存了 launcher-focus.txt、pid、result.json 和 latest.log。
+
+2026-12-09 01:46（UTC+08:00）后台首次显示置底实测通过，取代 01:39 只关闭自动聚焦的实现。Windows 新岛启动器沿用 NewLaunch.jar 中的 Agent，只在后台模式替换 Forge 47.4.6 的首次显示调用。使用 LWJGL 的 SetWindowPos 一次完成 HWND_BOTTOM 和 SWP_SHOWWINDOW、SWP_NOACTIVATE、SWP_NOMOVE、SWP_NOSIZE，后续不持续置底。若 Windows 返回失败，退回先前的无聚焦显示，此时不保证没有遮挡。普通启动和 --foreground 不启用此逻辑。
+
+本机 test0144（pack-id 141，PID 14288）01:46:56.657 记录首次置底成功，01:47:20.912 跳过全屏。用户确认首分钟全程没挡住，启动器在整轮未记录游戏进入前台。100 步通过，1600×900，退出后保留 fullscreen:true、OverrideWindow=false、854×480。游戏和启动器均退出。独立工作目录 tmp/window-bottom-idle-0146/cdb3c03b-be71-4f02-bda4-4abd9cb58ef2/ 保存 latest.log、launcher-focus.txt、pid 和 result.json。
+
 | 文件 | 用途 |
 |---|---|
 | `installed.json` | 实际实例 ID、游戏目录、发行版本和已验证的 pack-id |

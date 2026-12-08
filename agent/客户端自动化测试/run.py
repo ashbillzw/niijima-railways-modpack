@@ -1,7 +1,6 @@
 """Install a local test release, run a plan in a private world and collect evidence."""
 import argparse
 import json
-import os
 import re
 from pathlib import Path
 import shutil
@@ -98,8 +97,10 @@ def run(args, output, run_id):
         if request.exists():
             raise RuntimeError("Instance already has a pending test")
         pending = sessions / (run_id + ".tmp")
-        pending.write_text(json.dumps({"run": run_id, "steps": steps, "heapMiB": args.heap_mib,
-                                       "resident": args.resident}), encoding="utf-8")
+        plan = {"run": run_id, "steps": steps, "heapMiB": args.heap_mib, "resident": args.resident}
+        if args.foreground:
+            plan["background"] = False
+        pending.write_text(json.dumps(plan), encoding="utf-8")
         pending.rename(request)
         command = launcher + ["--launch", metadata["instance"]]
         if args.offline_name:
@@ -144,6 +145,7 @@ def main():
     parser.add_argument("--results", type=Path, default=Path("client-test-results"))
     parser.add_argument("--reuse", type=Path, help="installed.json from a previous dedicated test installation")
     parser.add_argument("--offline-name", help="Use the launcher's existing offline launch mode")
+    parser.add_argument("--foreground", action="store_true", help="Use normal startup focus and window settings")
     parser.add_argument("--heap-mib", type=int, help="Limit the Java heap for this test launch (MiB)")
     parser.add_argument("--timeout", type=int, default=600)
     args = parser.parse_args()

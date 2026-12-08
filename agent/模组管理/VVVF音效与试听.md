@@ -1,5 +1,9 @@
 # VVVF 音效与试听
 
+## 2026-12-08 · test0143 单机迁移验收完成
+
+使用 test0133 存档副本，同一列车从静止起步。按 Create、Siemens、Alstom、TN27、Toyodenki 顺序各截取 11 秒，游戏进程总响度依次为 −38.0、−19.7、−22.7、−24.6、−16.8 LUFS。各段沿线环境不同，不能直接与 48 秒全程校准值比较。西门子另测 0%、100%、200% 三档，后两档相差 6.1 LU。中文、拼音和 `/vvvf` 均有成功回执。工作目录录像为 `vvvf-audition/in-game-0143/VVVF-test0143.mp4`。本轮未验证多人同步和站台、车头、车尾的发声位置。
+
 ## 2026-12-06 · TrainResync 1.6.0.cs 接管
 
 客户端和两服 shared 使用未修改的官方 Forge 1.2.1（SHA-1 651a16a5582a14a874dd696f20cebc064e5db750）、Library 1.0.6 和 TrainResync 1.6.0.cs。定制代码在 Create-Train-Resync 仓库 TrainResync/src/main/java/com/ashbill/trainresync 下的 compat/vvvf 和 mixin/vvvf，录音与许可在 src/main/resources。官方 1.2.1 的两端都须加载新版 TrainResync。缺少主模组或版本不匹配时不注入。升级前须重审上游 TrainEvents 对车速的写入、原声/粒子重定向及全局发包。
