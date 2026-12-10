@@ -25,3 +25,21 @@
 
 - [2026 年 11 月](交接归档/交接记录-202611.md) · 测试包迭代、炼药锅各轮 refresh、网页与 NAS 冷备迁移。
 - [2026 年 10 月](交接归档/交接记录-202610.md) · 初始接手、模组与物品整理、光影排障、打包交付与两服维护。
+
+### 2026-12-11 · test0148 单机排查（只读核对，未应用补丁）
+
+- VVVF500 的 E233-0002 原副本有 `NiijimaTractionTone=tn27`，00:31:20 切换 siemens，退出重进后同一列车的 create_tracks.dat 缺少该字段。Create Power Loader 在 Train.read/write 的 RETURN 注入中调用 setReturnValue 提早返回，debug.log 里 TrainToneStorage 排在其后。高度疑似两端回调被跳过，仍需同装回归。此前试听结果仅证明运行时切换和播放正常。
+- 蓝莓蛋奶沙司（fruitsdelight:blueberry_custard）的 forge:milk/milk_bottle 接受农夫和 Neapolitan 两种奶瓶，OEI 归到农夫。JEI 悬浮候选来自展示槽，两个图标不能证明存在两种可获得物品。森罗 CookingPotCompat 转换农夫锅配方供 JEI 使用时保留玻璃瓶，StockpotBlockEntity 出锅按 ID 只查原生精确与灵活配方，找不到则用默认碗。水果乐事 1.1.3 的 CREAM 走 GLASS，食用返玻璃瓶。区分原料去重与实际盛装兼容。
+- test0148 的 TrainResync 1.6.0.cw 实际字节码仍逐项抽取 1 + floor(7 × U²)，再乘餐品数量乘数。VVVF500 存档「鹦鹉-751」三行 4、5、6 份，三项乘数均为 1。
+
+### 2026-12-11 · test0150（pack-id 147，TrainResync 1.6.0.cy）
+
+- 接上条排查。列车读写改为 WrapMethod，先完成上游调用，再读写音色和音量。旧存档中已经丢失的字段不会自动恢复。
+- JEI 15.56.0.205 普通槽位只对最终展示列表用 ItemStack.matches 去重，保留原始配方、标签、临时展示覆盖和带空位的联动列表。森罗 1.7.0 出锅遇到默认容器回退时，按 ID 查农夫锅原配方的 getOutputContainer，原生配方照旧。
+- Gradle build、常规包与测试包通过，两服 shared 引用同版。独立 Mixin 环境已将 Power Loader 1.5.0 的 TrainMixin 与音色处理一同织入，并检查 JEI 和森罗实际类。替身逻辑用例通过。未进游戏复测，未部署线上。
+- 美团基础数量仍按 1–3 种等概率、各自 1 + floor(7 × U²) 抽取。普通报酬和品质奖励分别向下取整后加总，再一次换币，掉在骑手脚下。动物单每列只看最高非空气表面，前 32 次 isSolid 判碰撞，可选树叶。第 33–64 次只排除含流体表面，后续不限制。整列全空直接返回世界下界。选址规则本次未改。
+
+### 2026-12-11 · test0151（pack-id 148，TrainResync 1.6.0.cz）
+
+- 美团新生成的每种菜用 1 + floor(7 × U³) 再乘数量乘数，替代 test0150 的平方曲线。每单仍等概率抽 1–3 种。普通包、测试包、shared 同步完成，Gradle build 通过，美团 6566 项断言通过，未上线。
+- 动物单选址未改。原版 1.20.1 直接查询方块状态，树叶完整碰撞但 UP 面不满足 isFaceSturdy，玻璃满足。上半砖和倒放楼梯的上面满足，正放楼梯、下半砖不满足。1 层雪无碰撞，2–7 层雪有碰撞，8 层雪可承托但碰撞形状仍不完整。当前只确认最终兜底，花可选，整列全空取 getMinBuildHeight()。历史中文用词见 https://www.gamersky.com/handbook/201706/913146.shtml ，截图对应 isRedstoneConductor。
