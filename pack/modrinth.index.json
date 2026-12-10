@@ -590,6 +590,17 @@
       "fileSize": 4856103
     },
     {
+      "path": "mods/Inbox-1.20.1-1.2.1-all.jar",
+      "hashes": {
+        "sha1": "f3007d73f78596d7270a82d2ba9b3a2915d102fe",
+        "sha512": "26d75c7e683150ffa4eab1ce6e29d6ee9d6bba589167d53d23bd55a12c5a550c6ee371a3eb29e8de247a9757d41563c3f893a4b40fd1ff6cfb8ce3b3b02a2108"
+      },
+      "downloads": [
+        "https://cdn.modrinth.com/data/UWBX0pnL/versions/4b50gEjy/Inbox-1.20.1-1.2.1-all.jar"
+      ],
+      "fileSize": 3494119
+    },
+    {
       "path": "mods/infinitybuttons-1.20.1-4.0.7.jar",
       "hashes": {
         "sha1": "f0e914b117049cfb545e39c58df890252ef2e72d",
