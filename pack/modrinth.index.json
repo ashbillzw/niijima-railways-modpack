@@ -459,6 +459,17 @@
       "fileSize": 239365
     },
     {
+      "path": "mods/e4mc-voice-bridge-1.2.0+1.20.1-forge.jar",
+      "hashes": {
+        "sha1": "c4a4bbd2935bb94620eb4c4c1a0a49cd1d9e9042",
+        "sha512": "32887e7b86078c138b996ae4417b1f97e61956ea42c697f9ee747dc8218a46224250d5996b55be9b59cf3b3919af9060777f9b1d1a5e02ebe142418c2a4d79b9"
+      },
+      "downloads": [
+        "https://cdn.modrinth.com/data/nLkVETsG/versions/rYdHTScE/e4mc-voice-bridge-1.2.0%2B1.20.1-forge.jar"
+      ],
+      "fileSize": 34934
+    },
+    {
       "path": "mods/elytraslot-forge-6.4.4+1.20.1.jar",
       "hashes": {
         "sha1": "f11443ef3371fa790eb33cba1a517638a3afcb07",
@@ -1150,6 +1161,17 @@
         "https://cdn.modrinth.com/data/6xwxDTgf/versions/u8YPiN39/VanillaBackport-forge-1.20.1-1.1.7.10.jar"
       ],
       "fileSize": 56051142
+    },
+    {
+      "path": "mods/voicechat-forge-1.20.1-2.6.22.jar",
+      "hashes": {
+        "sha1": "ad9179e30cb7b3ffb42b3d9b8e2e9408b473d7fa",
+        "sha512": "23c8b3a593fe506af8d8e0edc0afb45349777d5cdea41ffc3fa99afc2e3b9bc7770bb9951f674017ea5b3c23e111b0c6031ebd61820c9a0b5191e3992d9c8798"
+      },
+      "downloads": [
+        "https://cdn.modrinth.com/data/9eGKb6K1/versions/S11m0QIb/voicechat-forge-1.20.1-2.6.22.jar"
+      ],
+      "fileSize": 4923439
     },
     {
       "path": "mods/watermedia-2.0.75.jar",
