@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>键位规划</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#183b37;--muted:#657671;--line:#d5ded9;--teal:#006c60;--accent:#ffac46;--paper:#f5f6f2;
+font:15px/1.5 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--paper)}
+body,h1,h2,p{margin:0}
+main{width:min(1460px,95%);margin:auto;padding:clamp(20px,4vw,56px) 0}
+header,.controls,.tabs,.legend,.mouse,.binding,.detail,.heading{display:flex;align-items:center}
+header,.controls,.heading{flex-wrap:wrap;gap:16px}
+header{justify-content:space-between;margin-bottom:24px}
+h1{display:flex;align-items:center;gap:13px;font-size:clamp(26px,2.5vw,34px);letter-spacing:-.04em}
+button,select{font:inherit;color:inherit;cursor:pointer}
+button{padding:0;border:0;background:none}
+:focus-visible{outline:3px solid #ce6410;outline-offset:3px;z-index:1}
+.controls{gap:12px}
+label{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px}
+select,.tabs{height:44px;border:1px solid #ccd6d0;border-radius:11px}
+select{background:white;padding:0 36px 0 14px;color:var(--ink);font-size:15px;font-weight:600;min-width:166px}
+.tabs{display:flex;padding:3px;background:#e8ede8}
+.tabs button{height:100%;border-radius:8px;min-width:64px;font-weight:600;font-size:14px}
+.tabs button:hover{background:#f9fbf9}
+.tabs [aria-pressed=true],.tabs [aria-pressed=true]:hover{color:white;background:var(--ink)}
+.scroll{overflow-x:auto;background:#e5ebe6;border:1px solid #d2dcd4;border-radius:20px;box-shadow:0 3px 0 #cdd6ce}
+.board{min-width:1140px;padding:clamp(14px,1.5vw,24px);display:grid;grid-template-columns:15fr 3fr 4fr;gap:clamp(14px,1.35vw,22px);--unit:clamp(55px,4.5vw,69px)}
+.bank{display:grid;grid-template-rows:calc(var(--unit)*.82) 10px repeat(5,var(--unit));grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
+.cap{margin:3px 3px 5px;padding:5px clamp(3px,.29vw,5px);display:flex;flex-direction:column;justify-content:space-between;align-items:start;position:relative;background:#f5f7f4;border:1px solid #ced8d2;border-radius:8px;box-shadow:0 3px #c3cec7;color:#697975;min-width:0;white-space:nowrap}
+.cap b,kbd{font:600 clamp(12px,1vw,15px)/1.18 ui-monospace,Consolas,monospace}
+.cap b.long{font-size:10px;letter-spacing:-.05em}
+.cap span{font-weight:600;font-size:clamp(11px,.85vw,13px);line-height:1.15}
+.cap.bound{color:var(--ink);background:white}
+.cap.bound span{color:var(--teal)}
+.cap.special{background:#ceebe1;border-color:#99c9b9;box-shadow:0 3px #a3cbbc}
+.cap.held{background:#ffddac;color:#713800;border-color:#e8ae66;box-shadow:0 3px #daaa6c}
+.cap[aria-pressed=true]{background:var(--teal);color:white;box-shadow:0 3px #004d42;border-color:#00574f}
+.cap[aria-pressed=true] span{color:white}
+.cap:hover{border-color:var(--teal);transform:translateY(-1px)}
+.cap:active{transform:translateY(2px);box-shadow:none}
+.check:after,.dot{content:"";display:inline-block;border-radius:100%;background:#e08b20;width:7px;height:7px}
+.check:after{position:absolute;right:5px;top:5px}
+.mouse{grid-column:1/-1;gap:9px;border-top:1px solid #cbd6cf;padding:14px 3px 1px}
+.mouse .cap{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;padding:7px 13px;min-height:38px;margin:0 0 3px;min-width:121px}
+.mouse b{font:600 13px/1.2 system-ui}
+.legend[hidden]{display:none}
+.legend{margin-left:auto;gap:7px;color:#685232;font-size:13px}
+.detail{margin:24px 0;align-items:stretch;background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.heading{width:23%;min-width:190px;align-content:center;padding:24px;background:var(--ink);color:#fff;gap:9px}
+.heading kbd{font-size:clamp(18px,2vw,30px);font-weight:600}
+.heading small{display:block;width:100%;font-size:13px;color:#ffcb85}
+.data{flex:1;min-width:0;padding:18px 25px}
+.line{display:grid;grid-template-columns:2fr 1fr;gap:15px;padding:6px 0;align-items:baseline}
+.data>.line{color:var(--muted);font-size:13px;padding:0 0 7px}
+.source{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.index{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 28px}
+.binding{text-align:left;gap:12px;padding:12px 4px;border-top:1px solid var(--line);min-width:0}
+.binding:hover,.binding[aria-current=true]{color:var(--teal);background:#e6efe9}
+.binding kbd{padding:5px 7px;min-width:33px;text-align:center;background:white;border:1px solid var(--line);border-radius:6px;box-shadow:0 2px #dbe3dd;font-size:13px}
+.binding span{font-size:14px}
+@media(max-width:800px){
+main{width:94%}.controls,.tabs{width:100%}.tabs button{flex:1;min-width:0}
+.detail{flex-direction:column;margin:18px 0}.heading{width:100%;padding:14px 16px}.heading small{width:auto}
+.data{padding:14px}.line{grid-template-columns:3fr 2fr;font-size:14px}.source{font-size:13px}
+}
+</style>
+<main>
+<header>
+<h1><svg width="45" height="40" viewBox="0 0 45 40" aria-hidden="true"><rect x="1" y="2" width="43" height="36" rx="11" fill="#183b37"/><path stroke="#f8faf6" stroke-width="4" stroke-dasharray="5 3" d="M9 12h29M9 20h21"/><path stroke="#ffac46" stroke-width="4" d="M33 20h5M13 28h19"/></svg>键位规划</h1>
+<div class="controls"><label>状态<select id="scene"></select></label><div class="tabs" id="layers"></div></div>
+</header>
+<div class="scroll"><div class="board" id="board"></div></div>
+<section class="detail" aria-live="polite">
+<h2 class="heading" id="chord"></h2>
+<div class="data"><div class="line"><span>预期行为</span><span>来源</span></div><div id="actions"></div></div>
+</section>
+<div class="index" id="index"></div>
+</main>
+<script>
+'use strict';
+// 编辑区。场景按顺序叠加分组，后组覆盖前组的同一组合键。同组多项并列，供核对。
+// 每条格式为 [组合键, 键帽短名, 预期行为, 来源]。只显示当前修饰键的专用操作。
+const scenes = {
+  play: ['常规游玩', 'M', 'base world move'],
+  inventory: ['背包与 JEI', 'R', 'base jei inventory'],
+  recipes: ['JEI 配方', 'Back', 'base jei recipes'],
+  pen: ['蓝图与笔', 'RightClick', 'base world move pen'],
+  schematic: ['操作蓝图', 'F4', 'base world move schematic'],
+  car: ['乘坐汽车', 'R', 'base world car'],
+  train: ['驾驶列车', 'Space', 'base world train'],
+  plane: ['驾驶飞机', 'Up', 'base world plane'],
+  inbox: ['邮箱', 'Enter', 'base inbox']
+};
+const mc='Minecraft', create='机械动力', voice='Simple Voice Chat', jei='JEI', ysm='Yes Steve Model';
+const groups={
+  base:[
+    ['F2','截图','截取游戏画面',mc],
+    ['F11','全屏','切换窗口模式','Chloride']
+  ],
+  world:[
+    ['Esc','菜单','打开游戏菜单',mc],['F1','界面','显示或隐藏游戏界面',mc],
+    ['F3','调试','显示或隐藏调试信息',mc],['F5','视角','切换视角',mc],
+    ['Tab','玩家','查看在线玩家列表',mc],['T','聊天','打开聊天栏',mc],
+    ['/','命令','打开命令输入栏',mc],['P','社交','打开社交互动界面',mc],
+    ['L','进度','打开进度界面',mc],['E','背包','打开背包，可点击邮箱按钮进入邮箱',mc+' · Inbox'],
+    ['F','换手','交换主手与副手物品',mc],['Q','丢弃','丢弃手中一件物品',mc],
+    ['Ctrl+Q','丢弃','丢弃手中整组物品',mc],
+    ['M','地图','打开 FTB 区块地图','FTB Chunks'],['Ctrl+M','地图','打开世界地图','Xaero’s World Map'],
+    ['-','缩小','缩小小地图','FTB Chunks'],['=','放大','放大小地图','FTB Chunks'],
+    ['Del','队伍','打开队伍界面','FTB Teams'],['Alt+G','饰品','打开饰品栏','Curios'],
+    ['Alt+M','静音','切换麦克风静音',voice],['N','语音','启用或停用语音聊天',voice],
+    ['H','图标','显示或隐藏语音图标',voice],['G','群组','打开语音群组',voice],
+    ['V','语音','打开语音聊天菜单',voice],
+    ['G','背包','切换喷气背包开关','Create Jetpack'],['H','悬停','切换喷气背包悬停模式','Create Jetpack'],
+    ['C','缩放','按住放大视野','Chloride'],['C','女仆','让骑乘的女仆下来','车万女仆'],
+    ['C','保存','创造模式下配合数字键保存快捷栏',mc],['X','加载','创造模式下配合数字键加载快捷栏',mc],
+    ['K','光影','切换光影开关','Oculus'],['O','光影','选择光影包','Oculus'],
+    ['Alt+R','重载','重新加载光影','Oculus'],
+    ['Z','动作','打开动画轮盘',ysm],['Alt+Y','模型','选择玩家模型',ysm],
+    ['Alt+L','锁定','锁定动画轮盘',ysm],['Alt+B','调试','调试动画',ysm],
+    ['Alt+P','渲染','打开额外玩家渲染',ysm],
+    ['Num0','设置','打开 Jade 配置','Jade'],['Num1','显示','切换信息框显示','Jade'],
+    ['Num2','流体','切换流体信息显示','Jade'],['Num5','朗读','朗读目标信息','Jade'],
+    ['R','配方','查看目标方块配方','Jade'],['Ctrl+R','路线','打开路线叠加层选项','Create Railways Navigator'],
+
+    ['U','用途','查看目标方块用途','Jade'],['U','复制','复制图片告示牌','PictureSign'],
+    ['LAlt','工具箱','打开附近的工具箱',create],['LAlt','转向架','打开转向架菜单','Steam ’n’ Rails'],
+    ['LAlt','轮换','打开轮换菜单','Steam ’n’ Rails'],['LAlt','搬运','配合交互搬运目标','Carry On'],
+    ['LAlt','填充','填充伪装方块','Copycats+'],['LAlt','材料','请求材料','女仆仓储管理'],
+    ['LAlt','标记','查看标记箱','女仆仓储管理'],['LAlt','模式','滚动切换特殊模式','女仆仓储管理'],
+    ['LeftClick','挖掘','挖掘方块',mc],['RightClick','使用','使用物品或与方块交互',mc],
+    ['Middle','选取','选取目标方块',mc],['Wheel','切栏','切换快捷栏槽位',mc],
+    ...Array.from({length:9},(_,i)=>[String(i+1),'栏'+(i+1),'选择快捷栏第 '+(i+1)+' 格',mc])
+  ],
+  move:[
+    ['W','前进','向前移动',mc],['A','向左','向左移动',mc],['S','后退','向后移动',mc],['D','向右','向右移动',mc],
+    ['Space','跳跃','跳跃',mc],['LCtrl','疾跑','疾跑',mc],['LShift','潜行','潜行',mc],
+    ['LShift','详情','显示目标的详细信息','Jade']
+  ],
+  jei:[
+    ['A','收藏','收藏或取消收藏指向的物品',jei],['R','配方','查看物品配方',jei],
+    ['U','用途','查看物品用途',jei],['W','思索','指向支持思索的物品时长按查看演示',create],
+    ['Ctrl+F','搜索','聚焦搜索框',jei],['Ctrl+O','列表','切换物品列表显示',jei],
+    ['PgUp','上页','上一页配方',jei],['PgDn','下页','下一页配方',jei],
+    ['Shift+PgUp','上类','上一个配方类别',jei],['Shift+PgDn','下类','下一个配方类别',jei],
+    ['LeftClick','配方','点击物品列表中的物品查看配方',jei],
+    ['RightClick','用途','点击物品列表中的物品查看用途',jei]
+  ],
+  inventory:[
+    ['Esc','关闭','关闭背包',mc],['E','关闭','关闭背包',mc],
+    ['L','锁定','切换背包中邮箱按钮的拖动锁定','Inbox'],
+    ['F','换手','把指向的物品与副手交换',mc],['Q','丢弃','从指向的槽位丢弃一件物品',mc],
+    ['Ctrl+Q','丢弃','丢弃指向的整组物品',mc],
+    ['Up','历史','搜索框中选择上一条搜索记录',jei],['Down','历史','搜索框中选择下一条搜索记录',jei],
+    ['RightClick','用途','点击物品查看用途，点击搜索框清空搜索',jei],
+    ['Shift+LeftClick','转移','快速移动槽位内的物品',mc],
+    ['Shift+LeftClick','填充','从收藏的配方填入材料',jei],
+    ['Ctrl+LeftClick','填充','从收藏的配方尽量填满材料',jei],
+    ['Ctrl+LeftClick','隐藏','编辑模式下隐藏或显示单个物品',jei],
+    ['Ctrl+RightClick','隐藏','编辑模式下切换同类物品的隐藏状态',jei],
+    ...Array.from({length:9},(_,i)=>[String(i+1),'换'+(i+1),'与快捷栏第 '+(i+1)+' 格交换物品',mc])
+  ],
+  recipes:[
+    ['Back','返回','返回上一个配方页面',jei],['Esc','关闭','关闭配方界面',jei]
+  ],
+  pen:[
+    ['RightClick','选区','右键依次选定两个对角，再次右键保存蓝图',create],
+    ['LCtrl','距离','指向空中时按住，按指定距离选点',create],
+    ['Ctrl+Wheel','选区','选点时调整距离，选区完成后指向一面调整大小',create],
+    ['Shift+RightClick','清除','潜行时右键清除选区',create]
+  ],
+  schematic:[
+    ['F4','工具','按住 F4 并滚动滚轮切换蓝图工具，松开确认',create],
+    ['RightClick','部署','在地形上部署蓝图，或在创造模式下确认打印',create],
+    ['Shift+RightClick','输入','潜行时右键打开精确输入',create],
+    ['Ctrl+Wheel','调整','按当前工具调整部署距离、水平位置或高度，旋转 90° 或沿指向的面翻转',create]
+  ],
+  car:[['R','换座','切换到下一个空座','RIAutomobility']],
+  train:[
+    ['W','前进','向前驱动列车',create],['S','倒车','反向驱动列车',create],
+    ['A','左岔','在道岔处选择左侧线路',create],['D','右岔','在道岔处选择右侧线路',create],
+    ['Space','进站','接近车站时按住以停靠',create],['LCtrl','鸣笛','列车装有汽笛时鸣笛',create],
+    ['LShift','退出','结束驾驶',create],['Wheel','速度','调节目标速度',create]
+  ],
+  plane:[
+    ['Up','加速','增大油门'],['Down','减速','减小油门'],['W','抬头','向上俯仰'],['S','低头','向下俯仰'],
+    ['Left','左转','向左偏航'],['Right','右转','向右偏航'],['X','背包','打开飞机物品栏'],
+    ['Space','上升','驾驶直升机时上升']
+  ].map(row=>[...row,'简易飞机']),
+  inbox:[
+    ['Enter','领取','领取邮件附件','Inbox'],['Del','删除','删除邮件','Inbox'],['Esc','关闭','关闭邮箱','Inbox']
+  ]
+};
+// 键盘布局。每个 1u 占四格，功能区与导航区按物理位置排列。
+const layers=['普通','Alt','Ctrl','Shift'];
+const names={LShift:'Shift',RShift:'Shift',LCtrl:'Ctrl',RCtrl:'Ctrl',LAlt:'Alt',RAlt:'Alt',LWin:'Win',RWin:'Win',
+  Back:'Backspace',Caps:'Caps',Left:'←',Up:'↑',Down:'↓',Right:'→',Print:'PrtSc',Scroll:'ScrLk',
+  LeftClick:'左键',RightClick:'右键',Middle:'中键',Wheel:'滚轮',NumLock:'Num',NumEnter:'Enter'};
+const mouse=['LeftClick','Middle','RightClick','Wheel'];
+const keys=[];
+function row(bank,y,items,x=0){
+  for(const item of items){
+    const [id,width=4,height=1]=Array.isArray(item)?item:[item];
+    if(id)keys.push({id,bank,x,y,width,height});
+    x+=width;
+  }
+}
+row(0,1,['Esc',['',4],'F1','F2','F3','F4',['',2],'F5','F6','F7','F8',['',2],'F9','F10','F11','F12']);
+row(0,3,['`',...'1234567890-=',['Back',8]]);
+row(0,4,[['Tab',6],...'QWERTYUIOP[]',['\\',6]]);
+row(0,5,[['Caps',7],..."ASDFGHJKL;'",['Enter',9]]);
+row(0,6,[['LShift',9],...'ZXCVBNM,./',['RShift',11]]);
+row(0,7,[['LCtrl',5],['LWin',5],['LAlt',5],['Space',25],['RAlt',5],['RWin',5],['Menu',5],['RCtrl',5]]);
+row(1,1,['Print','Scroll','Pause']);
+row(1,3,['Ins','Home','PgUp']);
+row(1,4,['Del','End','PgDn']);
+row(1,6,['Up'],4);
+row(1,7,['Left','Down','Right']);
+row(2,3,['NumLock','Num/','Num*','Num-']);
+row(2,4,['Num7','Num8','Num9',['Num+',4,2]]);
+row(2,5,['Num4','Num5','Num6']);
+row(2,6,['Num1','Num2','Num3',['NumEnter',4,2]]);
+row(2,7,[['Num0',8],'Num.']);
+const label=id=>names[id]??id.replace(/^Num/,'');
+function chord(id,layer){
+  let name=label(id);
+  if(/^Num/.test(id)&&id!=='NumLock')name='Num '+name;
+  if(/^[LR](Shift|Alt|Ctrl|Win)$/.test(id))name=(id[0]==='L'?'左 ':'右 ')+name;
+  return (layer==='普通'?'':layer+' + ')+name;
+}
+function splitCombo(combo){
+  const match=/^(Alt|Ctrl|Shift)\+(.+)$/.exec(combo);
+  return match?match.slice(1):['普通',combo];
+}
+function bindings(scene,layer){
+  const result=new Map();
+  for(const group of scenes[scene][2].split(' ')){
+    const local=new Map();
+    for(const [combo,...action] of groups[group]){
+      const [mod,id]=splitCombo(combo);
+      if(mod!==layer)continue;
+      if(!local.has(id))local.set(id,[]);
+      local.get(id).push(action);
+    }
+    for(const [id,actions] of local)result.set(id,actions);
+  }
+  return result;
+}
+const get=id=>document.getElementById(id);
+function add(parent,tag,cls='',text=''){
+  const el=document.createElement(tag);
+  el.className=cls;
+  el.textContent=text;
+  parent.append(el);
+  return el;
+}
+const scene=get('scene'),board=get('board'),index=get('index');
+const banks=[60,12,16].map(n=>{
+  const bank=add(board,'div','bank');
+  bank.style.setProperty('--cols',n);
+  return bank;
+});
+const strip=add(board,'div','mouse');
+const caps=new Map();
+function key(parent,id){
+  const button=add(parent,'button','cap');
+  add(button,'b',label(id).length>4?'long':'',label(id));
+  add(button,'span');
+  button.onclick=()=>selectKey(id);
+  caps.set(id,button);
+  return button;
+}
+for(const {id,bank,x,y,width,height} of keys){
+  const el=key(banks[bank],id);
+  el.style.gridArea=y+' / '+(x+1)+' / span '+height+' / span '+width;
+}
+for(const id of mouse)key(strip,id);
+const legend=add(strip,'div','legend');
+add(legend,'i','dot');
+add(legend,'span','','同键待核');
+for(const [id,[title]] of Object.entries(scenes))add(scene,'option','',title).value=id;
+const tabs=layers.map(layer=>{
+  const button=add(get('layers'),'button','',layer);
+  button.onclick=()=>render(scene.value,layer,selected);
+  return button;
+});
+let active,selected,current;
+const links=new Map();
+function selectKey(id){
+  selected=id;
+  for(const [key,btn] of caps)btn.setAttribute('aria-pressed',String(key===id));
+  for(const [key,btn] of links)btn.setAttribute('aria-current',String(key===id));
+  const actions=current.get(id)||[];
+  get('chord').replaceChildren();
+  add(get('chord'),'kbd','',chord(id,active));
+  if(actions.length>1)add(get('chord'),'small','','同键待核');
+  get('actions').replaceChildren();
+  if(!actions.length)add(get('actions'),'p','','无专用绑定');
+  for(const [,detail,source] of actions){
+    const line=add(get('actions'),'div','line');
+    add(line,'span','',detail);
+    add(line,'span','source',source);
+  }
+  const hash=[scene.value,active,id].map(encodeURIComponent).join('/');
+  if(location.hash!=='#'+hash)location.replace('#'+hash);
+}
+function render(id,layer,preferred,exact=false){
+  scene.value=id;
+  active=layer;
+  current=bindings(id,layer);
+  tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',String(layers[i]===layer)));
+  index.replaceChildren();
+  links.clear();
+  const focusGroup=scenes[id][2].split(' ').at(-1);
+  const special=new Set(groups[focusGroup].map(([c])=>splitCombo(c)[1]));
+  for(const [key,btn] of caps){
+    const a=current.get(key)||[];
+    const held=layer!=='普通'&&label(key)===layer;
+    btn.className='cap'+(a.length?' bound':'')+(a.length>1?' check':'')+
+      (a.length&&special.has(key)?' special':'')+(held?' held':'');
+    btn.lastElementChild.textContent=a[0]?.[0]||'';
+    btn.title=chord(key,layer)+' · '+(a.map(row=>row[1]).join(' / ')||'无专用绑定');
+    btn.setAttribute('aria-label',btn.title);
+    if(!a.length)continue;
+    const link=add(index,'button','binding');
+    add(link,'kbd','',chord(key,layer));
+    add(link,'span','',[...new Set(a.map(row=>row[0]))].join(' / '));
+    if(a.length>1)add(link,'i','dot');
+    link.onclick=()=>{
+      selectKey(key);
+      btn.scrollIntoView({block:'nearest',inline:'center'});
+      get('chord').scrollIntoView({block:'nearest'});
+    };
+    links.set(key,link);
+  }
+  legend.hidden=![...current.values()].some(a=>a.length>1);
+  const first=[...special].find(k=>current.has(k))||current.keys().next().value;
+  selectKey(caps.has(preferred)&&(exact||current.has(preferred))?preferred:first||preferred||scenes[id][1]);
+}
+scene.onchange=()=>render(scene.value,active,scenes[scene.value][1]);
+function restore(){
+  let parts=[];
+  try{parts=location.hash.slice(1).split('/').map(decodeURIComponent)}catch{}
+  const id=Object.hasOwn(scenes,parts[0])?parts[0]:'play';
+  const layer=layers.includes(parts[1])?parts[1]:'普通';
+  const key=caps.has(parts[2])?parts[2]:scenes[id][1];
+  if(id!==scene.value||layer!==active||key!==selected)render(id,layer,key,true);
+}
+window.addEventListener('hashchange',restore);
+restore();
+</script>
+</html>
