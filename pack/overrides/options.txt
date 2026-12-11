@@ -178,7 +178,7 @@ key_key.yes_steve_model.extra_animation.4.desc:key.keyboard.unknown
 key_key.yes_steve_model.extra_animation.5.desc:key.keyboard.unknown
 key_key.yes_steve_model.extra_animation.6.desc:key.keyboard.unknown
 key_key.yes_steve_model.extra_animation.7.desc:key.keyboard.unknown
-key_chloride.zoom:key.keyboard.c
+key_chloride.zoom:key.keyboard.grave.accent
 key_create.keyinfo.toolmenu:key.keyboard.f4
 key_create.keyinfo.toolbelt:key.keyboard.left.alt
 key_create.keyinfo.ponder:key.keyboard.w
@@ -188,6 +188,8 @@ key_key.maid_storage_manager.roll_special_mode:key.keyboard.left.alt
 key_key.ftbteams.open_gui:key.keyboard.delete
 key_key.ftbchunks.map:key.keyboard.m
 key_key.mute_microphone:key.keyboard.m:ALT
+key_key.voice_chat_group:key.keyboard.unknown
+key_key.hide_icons:key.keyboard.unknown
 key_key.ftbchunks.toggle_minimap:key.keyboard.unknown
 key_key.ftbchunks.claim_manager:key.keyboard.unknown
 key_key.ftbchunks.minimap.zoomIn:key.keyboard.equal
@@ -199,6 +201,7 @@ key_key.jade.show_overlay:key.keyboard.keypad.1
 key_key.jade.toggle_liquid:key.keyboard.keypad.2
 key_key.jade.show_recipes:key.keyboard.r
 key_key.jade.show_uses:key.keyboard.u
+key_key.picturesign.copy_sign:key.keyboard.u:ALT
 key_key.jade.narrate:key.keyboard.keypad.5
 key_key.jade.show_details:key.keyboard.left.shift
 key_key.createrailwaysnavigator.route_overlay_options:key.keyboard.r:CONTROL

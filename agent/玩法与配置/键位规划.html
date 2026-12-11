@@ -20,6 +20,7 @@ button{padding:0;border:0;background:none}
 label{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px}
 select,.tabs{height:44px;border:1px solid #ccd6d0;border-radius:11px}
 select{background:white;padding:0 36px 0 14px;color:var(--ink);font-size:15px;font-weight:600;min-width:166px}
+#profile{min-width:0}
 .tabs{display:flex;padding:3px;background:#e8ede8}
 .tabs button{height:100%;border-radius:8px;min-width:64px;font-weight:600;font-size:14px}
 .tabs button:hover{background:#f9fbf9}
@@ -68,7 +69,7 @@ main{width:94%}.controls,.tabs{width:100%}.tabs button{flex:1;min-width:0}
 <main>
 <header>
 <h1><svg width="45" height="40" viewBox="0 0 45 40" aria-hidden="true"><rect x="1" y="2" width="43" height="36" rx="11" fill="#183b37"/><path stroke="#f8faf6" stroke-width="4" stroke-dasharray="5 3" d="M9 12h29M9 20h21"/><path stroke="#ffac46" stroke-width="4" d="M33 20h5M13 28h19"/></svg>键位规划</h1>
-<div class="controls"><label>状态<select id="scene"></select></label><div class="tabs" id="layers"></div></div>
+<div class="controls"><label>状态<select id="scene"></select></label><label>方案<select id="profile"><option value="default" selected>默认</option><option value="personal" disabled>个人</option></select></label><div class="tabs" id="layers"></div></div>
 </header>
 <div class="scroll"><div class="board" id="board"></div></div>
 <section class="detail" aria-live="polite">
@@ -100,21 +101,20 @@ const groups={
   ],
   world:[
     ['Esc','菜单','打开游戏菜单',mc],['F1','界面','显示或隐藏游戏界面',mc],
-    ['F3','调试','显示或隐藏调试信息',mc],['F5','视角','切换视角',mc],
+    ['F3','调试','显示或隐藏调试信息',mc],['F5','视角','切换视角',mc],['F6','模型','切换第一人称下自己的身体模型','First-person Model'],
     ['Tab','玩家','查看在线玩家列表',mc],['T','聊天','打开聊天栏',mc],
     ['/','命令','打开命令输入栏',mc],['P','社交','打开社交互动界面',mc],
-    ['L','进度','打开进度界面',mc],['E','背包','打开背包，可点击邮箱按钮进入邮箱',mc+' · Inbox'],
+    ['L','进度','打开进度界面',mc],['E','背包','打开背包',mc],
     ['F','换手','交换主手与副手物品',mc],['Q','丢弃','丢弃手中一件物品',mc],
     ['Ctrl+Q','丢弃','丢弃手中整组物品',mc],
     ['M','地图','打开 FTB 区块地图','FTB Chunks'],['Ctrl+M','地图','打开世界地图','Xaero’s World Map'],
     ['-','缩小','缩小小地图','FTB Chunks'],['=','放大','放大小地图','FTB Chunks'],
     ['Del','队伍','打开队伍界面','FTB Teams'],['Alt+G','饰品','打开饰品栏','Curios'],
     ['Alt+M','静音','切换麦克风静音',voice],['N','语音','启用或停用语音聊天',voice],
-    ['H','图标','显示或隐藏语音图标',voice],['G','群组','打开语音群组',voice],
     ['V','语音','打开语音聊天菜单',voice],
     ['G','背包','切换喷气背包开关','Create Jetpack'],['H','悬停','切换喷气背包悬停模式','Create Jetpack'],
-    ['C','缩放','按住放大视野','Chloride'],['C','女仆','让骑乘的女仆下来','车万女仆'],
-    ['C','保存','创造模式下配合数字键保存快捷栏',mc],['X','加载','创造模式下配合数字键加载快捷栏',mc],
+    ['`','缩放','按住放大视野','Chloride'],['C','女仆','让骑乘的女仆下来','车万女仆'],
+    ['C','保存','创造模式下配合数字键保存快捷栏',mc,'digit'],['X','加载','创造模式下配合数字键加载快捷栏',mc,'digit'],
     ['K','光影','切换光影开关','Oculus'],['O','光影','选择光影包','Oculus'],
     ['Alt+R','重载','重新加载光影','Oculus'],
     ['Z','动作','打开动画轮盘',ysm],['Alt+Y','模型','选择玩家模型',ysm],
@@ -124,7 +124,7 @@ const groups={
     ['Num2','流体','切换流体信息显示','Jade'],['Num5','朗读','朗读目标信息','Jade'],
     ['R','配方','查看目标方块配方','Jade'],['Ctrl+R','路线','打开路线叠加层选项','Create Railways Navigator'],
 
-    ['U','用途','查看目标方块用途','Jade'],['U','复制','复制图片告示牌','PictureSign'],
+    ['U','用途','查看目标方块用途','Jade'],['Alt+U','复制','复制图片告示牌','PictureSign'],
     ['LAlt','工具箱','打开附近的工具箱',create],['LAlt','转向架','打开转向架菜单','Steam ’n’ Rails'],
     ['LAlt','轮换','打开轮换菜单','Steam ’n’ Rails'],['LAlt','搬运','配合交互搬运目标','Carry On'],
     ['LAlt','填充','填充伪装方块','Copycats+'],['LAlt','材料','请求材料','女仆仓储管理'],
@@ -233,6 +233,11 @@ function splitCombo(combo){
   const match=/^(Alt|Ctrl|Shift)\+(.+)$/.exec(combo);
   return match?match.slice(1):['普通',combo];
 }
+// 同一键帽可列出不同组合。未标额外按键的动作仍互相核对。
+function hasSameTrigger(actions){
+  const extraKeys=new Set(actions.map(([, , , extraKey])=>extraKey));
+  return extraKeys.size<actions.length;
+}
 function bindings(scene,layer){
   const result=new Map();
   for(const group of scenes[scene][2].split(' ')){
@@ -294,7 +299,7 @@ function selectKey(id){
   const actions=current.get(id)||[];
   get('chord').replaceChildren();
   add(get('chord'),'kbd','',chord(id,active));
-  if(actions.length>1)add(get('chord'),'small','','同键待核');
+  if(hasSameTrigger(actions))add(get('chord'),'small','','同键待核');
   get('actions').replaceChildren();
   if(!actions.length)add(get('actions'),'p','','无专用绑定');
   for(const [,detail,source] of actions){
@@ -316,8 +321,9 @@ function render(id,layer,preferred,exact=false){
   const special=new Set(groups[focusGroup].map(([c])=>splitCombo(c)[1]));
   for(const [key,btn] of caps){
     const a=current.get(key)||[];
+    const conflict=hasSameTrigger(a);
     const held=layer!=='普通'&&label(key)===layer;
-    btn.className='cap'+(a.length?' bound':'')+(a.length>1?' check':'')+
+    btn.className='cap'+(a.length?' bound':'')+(conflict?' check':'')+
       (a.length&&special.has(key)?' special':'')+(held?' held':'');
     btn.lastElementChild.textContent=a[0]?.[0]||'';
     btn.title=chord(key,layer)+' · '+(a.map(row=>row[1]).join(' / ')||'无专用绑定');
@@ -326,7 +332,7 @@ function render(id,layer,preferred,exact=false){
     const link=add(index,'button','binding');
     add(link,'kbd','',chord(key,layer));
     add(link,'span','',[...new Set(a.map(row=>row[0]))].join(' / '));
-    if(a.length>1)add(link,'i','dot');
+    if(conflict)add(link,'i','dot');
     link.onclick=()=>{
       selectKey(key);
       btn.scrollIntoView({block:'nearest',inline:'center'});
@@ -334,7 +340,7 @@ function render(id,layer,preferred,exact=false){
     };
     links.set(key,link);
   }
-  legend.hidden=![...current.values()].some(a=>a.length>1);
+  legend.hidden=![...current.values()].some(hasSameTrigger);
   const first=[...special].find(k=>current.has(k))||current.keys().next().value;
   selectKey(caps.has(preferred)&&(exact||current.has(preferred))?preferred:first||preferred||scenes[id][1]);
 }
