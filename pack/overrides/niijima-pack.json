@@ -60,6 +60,11 @@
         "path": "local/ftbchunks/data",
         "label": "FTB地图数据",
         "mode": "mergeFtbMaps"
+      },
+      {
+        "path": "schematics",
+        "label": "Create 玩家蓝图",
+        "mode": "copyDirectory"
       }
     ]
   }
