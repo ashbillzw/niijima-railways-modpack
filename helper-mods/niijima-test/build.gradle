@@ -11,6 +11,7 @@ dependencies {
 }
 
 jar.archiveFileName = 'niijima-client-test.jar'
+jar.manifest.attributes('MixinConfigs': 'niijima-test.mixins.json')
 
 tasks.register('stageTestMod', Copy) {
     dependsOn 'reobfJar'

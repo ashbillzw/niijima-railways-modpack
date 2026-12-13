@@ -69,8 +69,13 @@ python session.py $session --close
 | `createWorld` | 用 `seed`（默认 1）创建独立的创造模式、和平难度、允许指令的单人世界。 |
 | `waitWorld` | 等本次世界、玩家、所在区块和 HUD 就绪，且玩家已落地。 |
 | `command` | 将不带前导斜杠的 `command` 作为玩家指令发送。 |
+| `key` | 在本轮私有单人世界按下再松开单键或组合键，例如 `{"op":"key","key":"CTRL+M","holdMs":160}`。默认按住 100 毫秒，按渲染帧检查，至少跨一帧。超时或出错也会释放。 |
 | `rightClick` | 在本轮世界的 HUD 中按一次「使用」键，由游戏处理当前准星目标。用 `/tp` 指定站位和朝向，用 `expectBlock` 或 `waitScreen` 等待交互结果。 |
 | `expectBlock` | 等玩家脚下加 `dx/dy/dz` 偏移处的方块变为指定的 `block`。 |
+
+[双地图示例](key-maps.json) 可用于 `run.py --plan` 或常驻会话的 `session.py --plan`。使用默认键位，Ctrl+M 打开 Xaero，按 Escape 后单按 M 打开 FTB，再关闭。两次分别等待对应界面并截图，可检查修饰键是否残留。
+
+键名不区分大小写，使用 Minecraft 的 `key.keyboard.` 后缀，如 `G`、`ESCAPE`、`RIGHT.SHIFT`。组合键用加号连接，修饰键在前，`CTRL`、`ALT`、`SHIFT`、`SUPER` 默认取左侧。测试模组调用游戏键盘处理器，并在按住期间补充当前窗口的 `InputConstants.isKeyDown` 状态。不会向桌面发送按键，不模拟系统自动连发。绕开游戏直接轮询 GLFW 的模组需要另验。
 
 本机接口使用实例目录中的一次性请求文件。客户端启动时认领该请求，正常手动启动时不注册执行步骤的渲染监听。用例只能在其新建的私有单人世界中执行指令。截图及建图由测试 JAR 处理，炼药锅旧工位仍可沿用 Minescript。
 

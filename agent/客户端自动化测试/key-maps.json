@@ -1,0 +1,16 @@
+[
+  {"op":"preparePlayer"},
+  {"op":"waitScreen","screen":"hud","stableMs":650,"timeout":6},
+  {"op":"key","key":"CTRL+M","holdMs":160},
+  {"op":"waitScreen","screen":"GuiMap","stableMs":1250,"timeout":9},
+  {"op":"screenshot"},
+  {"op":"key","key":"ESCAPE","holdMs":100},
+  {"op":"waitScreen","screen":"hud","stableMs":650,"timeout":6},
+  {"op":"screenshot"},
+  {"op":"key","key":"M","holdMs":160},
+  {"op":"waitScreen","screen":"ScreenWrapper","stableMs":1250,"timeout":8},
+  {"op":"screenshot"},
+  {"op":"key","key":"ESCAPE","holdMs":100},
+  {"op":"waitScreen","screen":"hud","stableMs":650,"timeout":6},
+  {"op":"screenshot"}
+]

@@ -205,6 +205,11 @@ public final class ClientTest {
                     requireWorld();
                     mc.player.connection.sendCommand(step.get("command").getAsString());
                 }
+                case "key" -> {
+                    requireWorld();
+                    return TestKeys.step(mc, step.get("key").getAsString(),
+                            step.has("holdMs") ? step.get("holdMs").getAsLong() : 100);
+                }
                 case "rightClick" -> {
                     requireWorld();
                     if (mc.screen != null || mc.getOverlay() != null)
@@ -235,6 +240,12 @@ public final class ClientTest {
         }
 
         void finish(String error) {
+            try {
+                TestKeys.release(mc);
+            } catch (RuntimeException e) {
+                if (error == null) error = e.toString();
+                LogUtils.getLogger().error("Cannot release test keys", e);
+            }
             finished = true;
             JsonObject result = new JsonObject();
             result.addProperty("passed", error == null);
