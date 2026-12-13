@@ -19,9 +19,9 @@ ItemEvents.tooltip(event => {
 };
   event.addAdvanced(/create_things_and_misc:.*/, (stack, advanced, lines) => {
     for (let i = 0; i < lines.size(); i++) {
-      const line = lines.get(i);
+      let line = lines.get(i);
       if (line == null || typeof line.getString !== "function") continue;
-      const key = replacements[String(line.getString())];
+      let key = replacements[String(line.getString())];
       if (key) lines.set(i, Text.translate(key));
     }
   });

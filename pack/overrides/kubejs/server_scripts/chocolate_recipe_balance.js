@@ -12,7 +12,7 @@ ServerEvents.recipes(event => {
     event.forEachRecipe({ id: 'farmersdelight:integration/create/filling/chocolate_pie' }, recipe => {
         const ingredients = recipe.json.getAsJsonArray('ingredients').deepCopy();
         for (let i = 0; i < ingredients.size(); i++) {
-            const ingredient = ingredients.get(i).getAsJsonObject();
+            let ingredient = ingredients.get(i).getAsJsonObject();
             if (ingredient.has('fluidTag') && ingredient.get('fluidTag').getAsString() === 'forge:chocolate') {
                 ingredient.add('amount', JsonParser.parseString('250'));
             }
