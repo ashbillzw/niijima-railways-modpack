@@ -1,0 +1,14 @@
+{
+  "type": "create:compacting",
+  "conditions": [
+    { "type": "forge:item_exists", "item": "atmospheric:aloe_leaves" },
+    { "type": "forge:item_exists", "item": "create_central_kitchen:aloe_gel_bucket" }
+  ],
+  "ingredients": [
+    { "item": "atmospheric:aloe_leaves" },
+    { "item": "atmospheric:aloe_leaves" },
+    { "item": "atmospheric:aloe_leaves" },
+    { "item": "atmospheric:aloe_leaves" }
+  ],
+  "results": [{ "fluid": "create_central_kitchen:aloe_gel", "amount": 250 }]
+}

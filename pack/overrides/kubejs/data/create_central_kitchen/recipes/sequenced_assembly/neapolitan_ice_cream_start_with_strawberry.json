@@ -1,0 +1,35 @@
+{
+  "type": "create:sequenced_assembly",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "create_central_kitchen"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "neapolitan"
+    }
+  ],
+  "ingredient": { "item": "neapolitan:vanilla_ice_cream" },
+  "loops": 1,
+  "results": [{ "item": "neapolitan:neapolitan_ice_cream" }],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        { "item": "create_central_kitchen:incomplete_neapolitan_ice_cream_strawberry" },
+        { "tag": "forge:fruits/strawberry" }
+      ],
+      "results": [{ "item": "create_central_kitchen:incomplete_neapolitan_ice_cream_strawberry" }]
+    },
+    {
+      "type": "create:filling",
+      "ingredients": [
+        { "item": "create_central_kitchen:incomplete_neapolitan_ice_cream_strawberry" },
+        { "fluid": "create:chocolate", "amount": 250 }
+      ],
+      "results": [{ "item": "create_central_kitchen:incomplete_neapolitan_ice_cream_strawberry" }]
+    }
+  ],
+  "transitionalItem": { "item": "create_central_kitchen:incomplete_neapolitan_ice_cream_strawberry" }
+}
