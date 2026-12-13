@@ -1,6 +1,6 @@
 # Server Shop：彩蛋商店构想
 
-初记于 2026-11-06，更新于 2026-12-10。AshBill 已确认稀有度概率与档内等概率规则。各档选品方向见下文，具体清单和指令仍待讨论，暂不实现。
+初记于 2026-11-06，更新于 2026-12-13。AshBill 已确认稀有度概率与档内等概率规则。各档选品方向见下文，具体清单和指令仍待讨论，暂不实现。
 
 ## 用户已提出的玩法
 
@@ -29,6 +29,16 @@
 
 - 车万女仆 1.5.3 的 `ItemGarageKit` 和 `BlockGarageKit` 用 `EntityInfo` 在手办物品和方块之间传递数据。手办渲染器有 YSM 分支，兼容代码读取 `IsYsmModel`、`YsmModelId` 和 `YsmModelTexture` 等字段。可先验证预填物品数据的做法，尚未实测具体模型。
 - Immersive Paintings 0.6.13 的 `ImmersivePaintingItem` 在放置时会应用物品上的实体数据，`ImmersivePaintingEntity` 保存画作、画框和材质（`Motive`、`Frame`、`Material`）。普通破坏掉落只传入物品类型，未回写画作数据。后续需补齐收藏画掉落保留内容的逻辑，再验证完整往返。以上仅查本包 JAR，未修改模组或进游戏。
+
+## 方块小镇收藏品候选（2026-12-13）
+
+保留整合包对明星礼物盒（`yuushya:idol_gift_box`）的禁用。下列物品只列为彩蛋候选，尚未定档或加入奖池。若采用，直接发放选中的物品，沿用现有两阶段抽取规则。注册 ID 均以 `yuushya:` 开头。
+
+- 原礼盒中的猫和头饰有瞌睡橘猫（`sleeping_orange_cat`）、瞌睡布偶（`sleeping_ragdoll`）、蝴蝶（`butterfly`）、圣诞帽（`christmas_hat`）、路障头（`conehead`）、风扇头（`fan_head`）、铁桶（`head_bucket`）、头顶植物园（`symbol_of_love`）、马桶头（`toilet_head`）、三脚凳（`tri_legged_chair`）和莉格露（`wriggle_nightbug`）。
+- 同一礼盒还含油漆工（`pictor`）。包内已移除其合成配方，切石配方也已改用货币。选品时单独确认是否值得作为收藏品发放。
+- 另有四件未找到普通生存来源的角色头饰，分别为藤原妹红（`fujiwara_no_mokou`）、博丽灵梦（`hakurei_reimu`）、蓬莱山辉夜（`horaisan_kaguya`）和射命丸文（`shameimaru_aya`）。
+
+来源见[生存获取复核](../物品整合/生存获取复核-20261213.md)。礼盒入口中断不能证明每件物品都没有其他获取途径。
 
 ## 早期大奖候选（2026-11-28）
 
