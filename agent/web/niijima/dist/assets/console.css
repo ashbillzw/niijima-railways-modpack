@@ -186,7 +186,7 @@
 .map-outage img { height: auto; width: auto; max-width: calc(100% - 2ch); max-height: 100%; image-rendering: pixelated; }
 
 .in-game .footer-links a { cursor: default; }
-.in-game .console .more-links a[aria-disabled="true"] {
+.in-game .console .more-links :is(a[aria-disabled="true"], .opening-link:disabled) {
   color: #66665f; opacity: .65; background: transparent; cursor: default;
 }
 .game-download-notice {

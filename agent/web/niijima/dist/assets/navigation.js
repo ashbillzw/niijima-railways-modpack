@@ -6,7 +6,7 @@ if (inGame) {
   };
   document.addEventListener('click', event => {
     const control = event.target.closest('button, a[href], summary, [role="button"]');
-    if (control && !control.matches(':disabled, [aria-disabled="true"]')) window.niijimaClick();
+    if (control && !control.closest('.opening-tools') && !control.matches(':disabled, [aria-disabled="true"]')) window.niijimaClick();
   }, true);
 
   for (const link of document.querySelectorAll('a[href], .downloads a.action')) {

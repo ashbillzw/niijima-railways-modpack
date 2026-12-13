@@ -232,7 +232,20 @@ function opening() {
   start.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;background:transparent;cursor:pointer';
   start.onclick = enterHome;
   cover.append(start);
-  if(!local){
+  if(local){
+    const tools = document.querySelector('.opening-tools');
+    const change = tools.querySelector('#change-disc');
+    change.disabled = false;
+    change.setAttribute('aria-disabled', 'true');
+    tools.querySelector('#close').setAttribute('aria-label', '退出游戏');
+    for (const [id, action] of [['settings', 'settings'], ['close', 'quit']]) {
+      const button = tools.querySelector('#' + id);
+      button.disabled = !nativeOpeningActions;
+      button.onclick = () => { if (active) execute(action); };
+    }
+    tools.hidden = false;
+    cover.append(tools);
+  } else {
     videoFrame=document.createElement('iframe');
     videoFrame.dataset.silent=String(!active);
     videoFrame.src='/v3/opening.html';

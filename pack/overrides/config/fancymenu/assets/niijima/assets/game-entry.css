@@ -17,8 +17,6 @@
 .entry-art .route:hover rect { fill:#fff6dc55; }
 .entry-art .automatic:hover, .entry-art .native-single:hover { filter:brightness(1.13); }
 .game-home:not(.compact-navigation) .site-navigation .more-menu { display: block; }
-.more-links .native-multi { width:100%; padding:8px 18px; border:0; background:transparent; color:inherit; text-align:left; font:inherit; font-weight:600; white-space:nowrap; cursor:pointer; }
-.more-links .native-multi:hover { background:#c4cbbb; }
 .game-home .screen { position:relative; }
 .game-home .screen.game-active .map-outage { visibility:hidden; }
 .game-home .home .map-section { padding-bottom:0; }

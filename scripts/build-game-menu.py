@@ -51,6 +51,15 @@ text = re.sub(r'<template\b.*?</template>', '', text, flags=re.S)
 # Keep the offline controls in their usual positions. Network destinations are unavailable.
 text = re.sub(r'(<a\b[^>]*?) href="[^"]+"', r'\1 aria-disabled="true"', text)
 text = text.replace('type="button" data-', 'type="button" disabled data-')
+text = text.replace('class="opening-link" type="button"', 'class="opening-link" type="button" disabled')
+# Freeze the player's toolbar only. The homepage already scales the whole document.
+player = (site / 'opening.html').read_text(encoding='utf8')
+css_start = player.index('.opening-tools {')
+css = player[css_start:player.index('</style>', css_start)].rstrip()
+tools_start = player.index('<div class="opening-tools"')
+tools = player[tools_start:player.index('</div>', tools_start) + len('</div>')]
+text = text.replace('</head>', f'  <style>\n    {css}\n    #game-opening .opening-tools {{ zoom: 1; }}\n  </style>\n</head>')
+text = text.replace('</body>', f'  {tools}\n</body>')
 for url in re.findall(r'(?:src|href)="(/v3/assets/[^"]+)"', text):
     asset(url[4:])
     text = text.replace(url, url[4:])
