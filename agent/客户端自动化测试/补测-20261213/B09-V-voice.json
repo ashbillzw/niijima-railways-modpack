@@ -1,0 +1,16 @@
+[
+  {"op":"waitScreen","screen":"hud","stableMs":600,"timeout":7},
+  {"op":"screenshot"},
+  {"op":"key","key":"V","holdMs":160},
+  {"op":"waitScreen","screen":"VoiceChatScreen","stableMs":850,"timeout":7},
+  {"op":"screenshot"},
+  {"op":"key","key":"ESCAPE","holdMs":160},
+  {"op":"waitScreen","screen":"hud","stableMs":600,"timeout":7},
+  {"op":"screenshot"},
+  {"op":"key","key":"V","holdMs":160},
+  {"op":"waitScreen","screen":"VoiceChatScreen","stableMs":600,"timeout":7},
+  {"op":"screenshot"},
+  {"op":"key","key":"ESCAPE","holdMs":160},
+  {"op":"waitScreen","screen":"hud","stableMs":600,"timeout":7},
+  {"op":"screenshot"}
+]

@@ -1,0 +1,7 @@
+[
+  {"op":"waitScreen","screen":"hud","stableMs":600,"timeout":7},
+  {"op":"screenshot"},
+  {"op":"key","key":"V","holdMs":450},
+  {"op":"screenshot"},
+  {"op":"screenshot"}
+]

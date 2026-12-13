@@ -1,0 +1,20 @@
+[
+  {"op":"waitScreen","screen":"hud","stableMs":600,"timeout":7},
+  {"op":"screenshot"},
+  {"op":"command","command":"scoreboard objectives add njDoorDz dummy"},
+  {"op":"command","command":"scoreboard players reset @s njDoorDz"},
+  {"op":"command","command":"scoreboard players reset #before njDoorDz"},
+  {"op":"command","command":"execute store result score #before njDoorDz run data get entity @s Pos[2] 100"},
+  {"op":"key","key":"W","holdMs":820},
+  {"op":"waitScreen","screen":"hud","stableMs":750,"timeout":7},
+  {"op":"screenshot"},
+  {"op":"command","command":"execute store result score @s njDoorDz run data get entity @s Pos[2] 100"},
+  {"op":"command","command":"scoreboard players operation @s njDoorDz -= #before njDoorDz"},
+  {"op":"command","command":"scoreboard players get @s njDoorDz"},
+  {"op":"expectBlock","dx":0,"dy":4,"dz":0,"block":"minecraft:air","timeout":2},
+  {"op":"command","command":"execute if score @s njDoorDz matches 15..125 if block ~ ~4 ~ minecraft:air run setblock ~ ~4 ~ minecraft:lime_wool"},
+  {"op":"expectBlock","dx":0,"dy":4,"dz":0,"block":"minecraft:lime_wool","timeout":4},
+  {"op":"screenshot"},
+  {"op":"command","command":"execute if block ~ ~4 ~ minecraft:lime_wool run setblock ~ ~4 ~ minecraft:air"},
+  {"op":"command","command":"scoreboard objectives remove njDoorDz"}
+]
