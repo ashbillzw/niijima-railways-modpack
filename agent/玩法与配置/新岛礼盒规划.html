@@ -1,0 +1,942 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新岛礼盒 · 奖池规划</title>
+<style>
+:root{--ink:#183b37;--muted:#546961;--line:#d5ded9;--gold:#ffb549;--teal:#006c60;
+  font:16px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--ink);background:#f5f6f2;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}
+body,h1,h2,p,ul,dl,dd{margin:0}
+main{width:min(1080px,92%);margin:auto;padding:clamp(22px,5vh,56px) 0}
+header,header div,.heading,h2,li,footer{display:flex;align-items:center;gap:14px}
+header,.heading{justify-content:space-between}
+header{flex-wrap:wrap;margin-bottom:21px}
+h1{font-size:clamp(22px,4vw,34px);letter-spacing:.04em}
+header p,small,footer p,.heading p{color:var(--muted)}
+header svg{width:42px;height:42px}
+.heading{margin:32px 0 14px;flex-wrap:wrap;gap:6px 20px}
+h2{font-size:22px;gap:10px}
+h2 b{background:var(--gold);padding:1px 9px;font-size:17px;border-radius:6px}
+.heading p{font-size:15px}
+strong{color:var(--ink)}
+ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+li{padding:18px 16px;background:white;border:1px solid var(--line);border-radius:12px;min-height:106px}
+li svg{width:54px;height:54px;flex:none;stroke:#213536;stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}
+li span{min-width:0;overflow-wrap:anywhere;font-weight:680;font-size:17px}
+small{display:block;margin-top:3px;font-size:13px;font-weight:400}
+em{font:650 17px/1.4 system-ui;margin-left:auto;color:var(--teal);white-space:nowrap}
+footer{margin-top:24px;border-block:1px solid var(--line);padding:17px 0;gap:12px 24px;flex-wrap:wrap}
+footer strong{color:var(--teal)}
+footer p{font-size:15px}
+@media(max-width:1040px){ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){
+  ul{grid-template-columns:1fr;gap:8px}
+  li{min-height:0;padding:11px 13px;gap:12px}
+  li svg{width:46px;height:46px}
+  li span{font-size:16px}
+  .heading{margin-top:22px}header p,.heading p,footer p{font-size:14px}
+}
+@media print{main{width:100%;padding:0}body{background:white;print-color-adjust:exact}
+  ul{grid-template-columns:repeat(2,minmax(0,1fr))}li{min-height:0;break-inside:avoid;padding:12px}}
+.review{margin-top:32px;scroll-margin-top:14px}
+.tools,.filters,.choice,.qty,.actions{display:flex;align-items:center;gap:6px}
+.tools{flex-wrap:wrap;justify-content:space-between;gap:10px;padding:12px 0;background:#f5f6f2;margin-bottom:4px}
+.tools h2{margin-right:auto}
+@media(min-height:540px){.tools{position:sticky;top:0;z-index:1}}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);border-radius:7px;background:#fff;min-height:34px;padding:5px 12px;font-size:14px;font-weight:600}
+button:hover{border-color:var(--teal)}
+button:focus-visible,input:focus-visible{outline:3px solid #e39d36;outline-offset:2px}
+.filters button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+.filters output{margin-left:5px;opacity:.84;font-weight:400}
+.export,.actions button[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--teal)}
+#pool li{align-items:stretch;flex-direction:column;gap:14px;padding:15px;min-height:0}
+#pool li[hidden]{display:none}
+#pool li[data-state=in]{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal);background:#effaf6}
+#pool li[data-state=out]{background:#f3f0eb;border-color:#d6c7bf}
+#pool li[data-state=out] .choice{opacity:.68}
+#pool li[data-state=out] button[aria-pressed=true]{background:#934626;border-color:#934626}
+.choice{gap:14px;flex:1}
+.choice svg{width:48px;height:48px}
+.choice span{line-height:1.4;overflow-wrap:anywhere}
+.choice small{line-height:1.5}
+.actions{margin-top:auto}
+.qty{border-radius:7px;border:1px solid #cbd7d1;background:white;gap:0;margin-right:auto}
+.qty button{padding:0;width:31px;min-height:32px;font-size:17px;border:none;background:none}
+.qty button:hover{background:#e8eeea}
+.qty input{width:52px;font-weight:650;font-size:15px;text-align:center;border:0;appearance:textfield;background:transparent;padding:1px}
+.qty input::-webkit-inner-spin-button,.qty input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+@media(max-width:700px){.review{margin-top:18px}.tools{gap:8px}.filters{width:100%;order:3;display:grid;grid-template-columns:repeat(4,1fr)}
+.filters button{padding:5px 0;font-size:13px}.filters output{margin-left:3px}#pool li{padding:12px;gap:10px}.actions>button{padding:5px 11px}}
+@media(max-width:350px){.qty button{width:24px}.qty input{width:44px}.actions>button{padding-inline:7px}}
+@media print{.tools{position:static}.tools button,.actions button{display:none}.qty{border:0}}
+
+.tiers{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--ink);border-radius:13px;box-shadow:0 3px 12px #183b3714}
+.tiers button{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;min-width:0;padding:15px clamp(12px,2vw,25px);background:none;color:white;border:0;border-radius:0;font-size:18px}
+.tiers button:first-child{border-radius:13px 0 0 13px}
+.tiers button:last-child{border-radius:0 13px 13px 0}
+.tiers button+button{border-left:1px solid #fff3}
+.tiers button:hover{background:#ffffff18}
+.tiers button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+.tiers strong{color:inherit;font-size:24px;letter-spacing:-.02em}
+.tiers output{font-weight:500;font-size:13px;padding:1px 7px;border-radius:10px;background:#fff2}
+.tiers button[aria-pressed=true] output{background:#fff6}
+.tiers span{display:flex;align-items:center;gap:8px}
+.tiers button:focus-visible{outline-offset:-4px;outline-color:white}
+.bin{margin-top:22px;border-radius:14px;scroll-margin-top:95px}
+.bin h2{font-size:19px}
+.bin .heading{margin:0 0 10px}
+.bin ul{grid-template-columns:repeat(auto-fill,minmax(218px,1fr));gap:9px;min-height:94px;align-content:start}
+#picked ul{background:#e8eeea;border:1px dashed #aec3b8;border-radius:14px;padding:12px}
+#spare{padding-bottom:16px;border-bottom:1px solid var(--line)}
+.bin ul:empty:after{content:'+';display:grid;place-items:center;border:1px dashed #98b4a9;border-radius:10px;color:#668278;height:64px;font-size:24px}
+.bin li{display:block;min-height:0;padding:0;border:none;background:none}
+.category{display:flex;align-items:center;width:100%;height:100%;gap:9px;min-height:65px;text-align:left;padding:9px 10px;border-radius:10px;font-size:15px;line-height:1.35;cursor:grab;user-select:none;box-shadow:0 2px 0 #183b3708}
+.category>*{pointer-events:none}
+.category svg{width:37px;height:37px}
+.category:before{content:'';width:7px;height:17px;flex:none;background:radial-gradient(circle,#90a59e 1px,transparent 1.4px) 0 0/4px 6px}
+.category:hover{box-shadow:0 2px 6px #183b3712;background:#fffcf5}
+.category:active{cursor:grabbing}
+.category.dragging{opacity:.45}
+.tiers button.over,.bin.over ul{outline:3px solid #007a68;outline-offset:-3px;background:#d4f5e8;color:var(--ink)}
+dialog{width:min(395px,92vw);padding:22px;color:var(--ink);border:none;border-radius:16px;box-shadow:0 14px 55px #122b2940}
+dialog::backdrop{background:#102e2955}
+dialog h2{font-size:19px;padding-right:32px}
+dialog p{font-size:14px;margin-top:8px;color:var(--muted)}
+dialog p:empty{display:none}
+dialog form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:18px}
+dialog form button{padding:7px 4px}
+dialog form button:nth-last-child(-n+2){grid-column:span 2}
+#held{margin-top:0;padding:0;border-radius:0}
+#held summary{padding:16px 0;color:var(--muted)}
+#held.over summary{background:#d4f5e8;outline:2px solid var(--teal);border-radius:9px}
+#held ul{padding-bottom:16px}
+dialog button:disabled{background:var(--ink);color:white;cursor:default}
+dialog .close{position:absolute;top:14px;right:12px;border:none;font-size:23px;line-height:1}
+details{border-bottom:1px solid var(--line);padding:16px 0}
+summary{cursor:pointer;font-size:18px;font-weight:700}
+summary b{background:var(--gold);font-size:16px;border-radius:6px;padding:2px 8px;margin-right:7px}
+details .heading{margin:14px 0}
+details .heading p{margin-right:auto}
+#review{margin-top:0;scroll-margin-top:84px}
+#review .tools{top:72px}
+.history{display:flex;gap:5px;margin-top:14px;flex-wrap:wrap}
+.history a{padding:3px 13px;border-radius:7px;text-decoration:none;border:1px solid var(--line);color:inherit;font-weight:600}
+.history a[aria-current=page]{background:var(--ink);color:white}
+@media(max-width:730px){
+ .tiers button{flex-direction:column;gap:2px;padding:10px 2px;font-size:15px}
+ .tiers strong{font-size:17px}
+ .tiers span{gap:4px}
+ .tiers output{padding:0 5px;font-size:12px}
+ .bin ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #picked ul{padding:6px}
+ .category{gap:6px;font-size:14px;padding:8px;min-height:58px}
+ .category svg{width:30px;height:30px}
+ .category:before{display:none}
+ #review .tools{position:static}
+}
+@media(max-width:360px){.bin ul{grid-template-columns:1fr}}
+#plan-status{color:#457667;margin-right:6px}
+@media print{#plan-status{display:none}.tiers{position:static}.category:before,#plan-export{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="#183b37" stroke-width="2.5" stroke-linejoin="round">
+        <path d="M20 13C2 14 7-5 16 6L20 13C38 14 33-5 24 6Z" fill="#ffb549"/>
+        <path fill="#ffb549" d="M6 19H34V36H6Z"/><path fill="#ffe7ae" d="M3 13H37V21H3Z"/>
+        <path fill="#00796a" d="M17 13H23V36H17Z"/>
+      </svg>
+      <h1>新岛礼盒 · 奖池规划</h1>
+    </div>
+    <p>先抽稀有度，再在档内等概率抽取</p>
+  </header>
+  <nav class="tiers">
+    <button data-to="R"><span>R <output></output></span><strong>80%</strong></button>
+    <button data-to="SR"><span>SR <output></output></span><strong>15%</strong></button>
+    <button data-to="SSR"><span>SSR <output></output></span><strong>4%</strong></button>
+    <button data-to="UR"><span>UR <output></output></span><strong>1%</strong></button>
+  </nav>
+  <section class="bin" id="picked" data-to="SR">
+    <div class="heading">
+      <h2><b>SR</b>已选类别</h2>
+      <div><small id="plan-status" role="status"></small> <button id="plan-export">导出结果</button></div>
+    </div>
+    <ul></ul>
+  </section>
+  <section class="bin" id="spare" data-to="">
+    <div class="heading"><h2>候选</h2></div>
+    <ul></ul>
+  </section>
+  <details class="bin" id="held" data-to="暂时排除">
+    <summary>暂时排除</summary>
+    <ul></ul>
+  </details>
+  <dialog id="assign" aria-labelledby="idea-title">
+    <button class="close" type="button">×</button>
+    <h2 id="idea-title"></h2>
+    <p></p>
+    <form method="dialog">
+      <button value="R">R</button><button value="SR">SR</button>
+      <button value="SSR">SSR</button><button value="UR">UR</button>
+      <button value="">候选</button>
+      <button value="暂时排除">暂时排除</button>
+    </form>
+  </dialog>
+  <details id="confirmed">
+    <summary><b>UR</b>已选奖品</summary>
+    <div class="heading">
+      <p>共 <strong id="award-count">16</strong> 项　每项单抽概率 <strong id="odds">1/1600</strong>（约 <span id="percent">0.0625%</span>）</p>
+    </div>
+    <ul id="awards">
+      <li>
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path fill="#6e8487" d="M3 12H7V8H22V11H27V23H22V26H8V22H3Z"/>
+          <path fill="#b5cfc9" d="M7 8V5H20V8ZM8 12H19V21H8Z"/>
+          <path d="M11 12V21M15 12V21M27 15H30V22H27" fill="#849599"/>
+          <path fill="#ffbe47" d="M24 7L18 17H22L20 24L28 13H24Z"/>
+        </svg>
+        <span>创造引擎<small>飞车奇匠</small></span><em>×1</em>
+      </li>
+      <li>
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path fill="#fffbdf" d="M6 4H26V28H6Z"/><path fill="#e06965" d="M6 4H26V9H6Z"/>
+          <path d="M10 15H22L19 12M22 21H10L13 24" fill="none" stroke-width="2"/>
+        </svg>
+        <span>主人转让工具<small>东方女仆 · 使用时记日志</small></span><em>×1</em>
+      </li>
+      <li>
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path fill="#9c94ce" d="M16 11L10 5L7 7L2 24L4 27L13 23L16 13L19 23L28 27L30 24L25 7L22 5Z"/>
+          <path fill="#c8c4ee" d="M4 27L10 11L13 13L10 23ZM28 27L22 11L19 13L22 23Z"/>
+          <path fill="#ffdb68" d="M18 2L19 6L23 7L19 8L18 12L17 8L13 7L17 6Z"/>
+        </svg>
+        <span>鞘翅<small>耐久 III · 经验修补</small></span><em>×1</em>
+      </li>
+      <li>
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path fill="#675e62" d="M3 9L16 3L29 9V23L16 29L3 23Z"/>
+          <path fill="#9d8e91" d="M3 9L16 3L29 9L16 15Z"/><path fill="#4d4551" d="M16 15L29 9V23L16 29Z"/>
+          <path fill="none" d="M3 12L16 18L29 12M3 20L16 26L29 20M9 15V23M23 15V23"/>
+        </svg>
+        <span>下界合金块<small>原版</small></span><em>×1</em>
+      </li>
+      <li>
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path fill="#483c60" d="M3 22L16 16L29 22V25L16 30L3 25Z"/>
+          <path fill="#d7fbf5" fill-opacity=".68" d="M3 8L16 2L29 8V22L16 27L3 22Z"/>
+          <path fill="#38c9b8" d="M8 12L16 8L24 12V20L16 23L8 20Z"/>
+          <path fill="#a6fff1" d="M8 12L16 8L24 12L16 16Z"/><path d="M16 16V23"/>
+        </svg>
+        <span>信标<small>原版</small></span><em>×1</em>
+      </li>
+      <li>
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path fill="#ffbd37" d="M16 11L10 9L5 12L4 18L7 25L12 29L16 27L20 29L25 25L28 18L27 13L22 9Z"/>
+          <path d="M16 11L15 4M16 8Q19 1 25 4Q23 9 16 8" fill="#80b756"/>
+          <path d="M9 18L11 14H14" fill="none" stroke="#fff4a8" stroke-width="2.5"/>
+          <path fill="#ecb6ff" d="M25 5L26 9L30 10L26 11L25 15L24 11L20 10L24 9Z"/>
+        </svg>
+        <span>附魔金苹果<small>原版</small></span><em>×16</em>
+      </li>
+      <li>
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path fill="#b8574d" d="M5 18L9 8L13 3H19L23 8L27 18V23L22 28H10L5 23Z"/>
+          <path fill="#43ac9c" d="M5 18L9 8L13 3H19L23 8L26 16H20V13H16V18H10V15H8V18Z"/>
+          <path fill="#e89778" stroke="none" d="M10 21H14V25H10ZM18 19H21V22H18Z"/>
+        </svg>
+        <span>嗅探兽蛋<small>原版</small></span><em>×2</em>
+      </li>
+      <li>
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path fill="#302a42" d="M5 18H7V12H10V7H13V3H19V7H22V12H25V18H27V24H24V27H20V29H12V27H8V24H5Z"/>
+          <path fill="#a56aca" stroke="none" d="M11 13H14V16H11ZM17 7H19V10H17ZM18 19H22V21H18ZM10 22H12V24H10Z"/>
+        </svg>
+        <span>龙蛋<small>原版</small></span><em>×1</em>
+      </li>
+      <li>
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path fill="#504653" d="M5 6H12V9H20V6H27V24H20V21H12V24H5Z"/>
+          <path fill="#9b909a" d="M4 8H12V21H4ZM20 8H28V21H20Z"/>
+          <path fill="#ffc469" d="M4 13H12V16H4ZM20 13H28V16H20ZM6 24H10L8 30ZM22 24H26L24 30Z"/>
+          <path d="M15 12H17M15 15H17" stroke="#f5e8bd"/>
+        </svg>
+        <span>下界合金喷气背包<small>保护 IV · 荆棘 III · 扩容 III</small></span><em>×1</em>
+      </li>
+      <li>
+        <svg viewBox="0 0 32 32" aria-hidden="true" color="#916eb4"><use href="#tank"/></svg>
+        <span>下界合金背罐<small>保护 IV · 荆棘 III · 扩容 III</small></span><em>×1</em>
+      </li>
+      <li>
+        <svg viewBox="0 0 32 32" aria-hidden="true" color="#916eb4"><use href="#potato"/></svg>
+        <span>土豆加农炮<small>力量 V · 冲击 II · 火矢 · 抢夺 III · 土豆回收 III · 耐久 III · 经验修补</small></span><em>×1</em>
+      </li>
+      <li data-item="kaleidoscope_cookery:netherite_kitchen_knife">
+        <svg viewBox="0 0 32 32" aria-hidden="true" color="#b69fe3"><use href="#chef"/></svg>
+        <span>下界合金菜刀<small>快刀手 II · 锋利 V · 抢夺 III · 耐久 III · 经验修补</small></span><em>×1</em>
+      </li>
+      <li data-item="yuushya:hakurei_reimu">
+        <svg viewBox="0 0 32 32" aria-hidden="true" color="#c94049"><use href="#ribbon"/></svg>
+        <span>博丽灵梦<small>方块小镇 · 头饰</small></span><em>×1</em>
+      </li>
+      <li data-item="yuushya:toilet_head">
+        <svg viewBox="0 0 32 32" aria-hidden="true" color="#e0edf1"><use href="#wc"/></svg>
+        <span>马桶头<small>方块小镇 · 头饰</small></span><em>×1</em>
+      </li>
+      <li data-item="yuushya:butterfly">
+        <svg viewBox="0 0 32 32" aria-hidden="true" color="#9196e8"><use href="#fly"/></svg>
+        <span>蝴蝶<small>方块小镇 · 头饰</small></span><em>×1</em>
+      </li>
+      <li id="selected-pick">
+        <svg viewBox="0 0 32 32" aria-hidden="true" color="#ceb2f4"><use href="#pick"/></svg>
+        <span>下界合金镐<small>效率 V · 耐久 III · 经验修补</small></span><em>×1</em>
+      </li>
+    </ul>
+  </details>
+  <details class="review" id="review">
+    <summary>历次审核</summary>
+    <nav class="history"></nav>
+    <div class="tools">
+      <h2><b>UR</b>候选</h2>
+      <div class="filters">
+        <button data-filter="all" aria-pressed="true">全部<output></output></button>
+        <button data-filter="pending" aria-pressed="false">待审<output></output></button>
+        <button data-filter="in" aria-pressed="false">入选<output></output></button>
+        <button data-filter="out" aria-pressed="false">排除<output></output></button>
+      </div>
+      <button class="export">导出结果</button>
+    </div>
+    <ul id="pool"></ul>
+  </details>
+  <template id="card">
+    <li>
+      <div class="choice">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><use></use></svg>
+        <span><b></b><small></small></span>
+      </div>
+      <div class="actions">
+        <div class="qty">
+          <button data-step="-1" aria-label="减少数量">−</button>
+          <input type="number" min="1" step="1" inputmode="numeric" required>
+          <button data-step="1" aria-label="增加数量">+</button>
+        </div>
+        <button data-state="in" aria-pressed="false">入选</button>
+        <button data-state="out" aria-pressed="false">排除</button>
+      </div>
+    </li>
+  </template>
+  <footer>
+    <strong>JEI · 新岛礼盒</strong>
+    <p>礼盒按 U 查奖池　·　奖品按 R 查来源</p>
+    <p>按稀有度分页，悬停查看单项概率</p>
+  </footer>
+</main>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <g id="box"><path fill="currentColor" d="m3 9 13-6 13 6v14l-13 6-13-6z"/><path fill="#fff6" d="m3 9 13-6 13 6-13 6z"/><path fill="#0002" d="M16 15v14l13-6V9z"/><path d="m6 14 7 3m-7 0 3 1" stroke="#fff9"/></g>
+      <g id="handle"><path fill="#b78957" d="M3 26 22 7l3 3L6 29H3z"/><path fill="currentColor" d="m25 19 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/></g>
+      <g id="pick"><use href="#handle"/><path fill="#63596e" d="M5 6h9V4h7l7 7v9l-2 5-4-11-5-5z"/><path d="M10 7h9l6 6v5" fill="none" stroke="currentColor"/></g>
+      <g id="helmet"><path fill="#766580" d="M4 21V11l6-7h12l6 7v10l-5 5H9z"/><path fill="#ddb675" d="M6 24h20v4H6z"/><circle cx="16" cy="15" r="8" fill="#e8b85c"/><circle cx="16" cy="15" r="5" fill="#73bec7"/><path stroke="white" d="m13 15 3-3"/></g>
+      <g id="tank"><path fill="#cc9a55" d="M14 9V6h-4V3h12v3h-4v3z"/><rect x="7" y="8" width="18" height="21" rx="5" fill="#74637b"/><path fill="#e4b16a" d="M6 11h20v3H6zm0 12h20v3H6z"/><circle cx="16" cy="18" r="4" fill="#e4f2ef"/><path d="m16 18 2-2"/></g>
+      <g id="boots"><path fill="#766580" d="M6 6h10v17H2V17l4-2zm14 2h9v19H15v-7l5-2z"/><path fill="currentColor" d="M5 5h12v4H5zm14 2h11v4H19zM2 20h14v3H2zm13 4h14v3H15z"/></g>
+      <g id="disc"><circle fill="currentColor" cx="16" cy="16" r="13"/><circle fill="#172f34" cx="16" cy="16" r="10"/><circle fill="#ffca57" cx="16" cy="16" r="5"/><circle cx="16" cy="16" r="1"/><path stroke="#fff" d="m8 13 5-5"/></g>
+      <g id="cap">
+        <path fill="#655b72" d="M4 26V10l6-6h12l6 6v16h-6v-8H10v8Z"/>
+        <path fill="currentColor" d="m4 10 6-6h12l6 6v3H4Z"/>
+        <path d="M7 16h18M7 19v4m18-4v4" fill="none" stroke="currentColor"/>
+      </g>
+      <g id="armor">
+        <path fill="#685977" d="M3 6 10 3l6 6 6-6 7 3v10h-4v12H7V16H3Z"/>
+        <path fill="currentColor" d="M3 6 10 3l6 6 6-6 7 3-6 5-7 6-7-6Z"/>
+        <path d="M10 18l6 5 6-5" fill="none" stroke="#f0deff"/>
+      </g>
+      <g id="legs">
+        <path fill="#695d78" d="M6 4h20v25h-8V16h-4v13H6Z"/>
+        <path fill="currentColor" d="M6 4h20v6H6Zm0 15h8v5H6zm12 0h8v5h-8Z"/>
+        <path fill="#ffcb5b" d="M13 5h6v4h-6Z"/>
+      </g>
+      <g id="axe"><use href="#handle"/><path fill="#695d78" d="M7 7 17 3l12 11-5 9-5-8-9-2Z"/><path d="m10 8 6-2 10 9-2 4" fill="none" stroke="currentColor" stroke-width="2"/></g>
+      <g id="hoe"><use href="#handle"/><path fill="#695d78" d="M5 7 16 3l11 10-4 4-9-8Z"/><path d="m11 7 5-1 8 7" fill="none" stroke="currentColor" stroke-width="2"/></g>
+      <g id="rod"><path fill="#a68155" d="M3 27 12 12 26 3l1 3-12 9-9 15Z"/><path d="M26 6v16" fill="none"/><path fill="#f98061" d="m22 21 4-5 4 5-4 5Z"/><circle fill="currentColor" cx="10" cy="22" r="4"/></g>
+      <g id="sherd"><path fill="currentColor" d="M6 4h20v16l-4 2-2 6H9L5 16Z"/><path d="m10 10 6 10 6-10-6 3Z" fill="#674233"/><path d="M9 7h14M11 24h8" stroke="#ffda8a"/></g>
+      <g id="horn"><path fill="currentColor" d="M3 10 13 4l5 11 6 5 5-3-2 7-9 3-9-5Z"/><path fill="#956b53" d="M3 10 13 4l3 5-10 6Z"/><path fill="none" d="m9 20 9-5m-3 9 6-6"/></g>
+      <g id="pair"><use href="#box" transform="translate(0 1) scale(.66)"/><use href="#box" color="#645275" transform="translate(11 11) scale(.66)"/></g>
+      <g id="potato"><path fill="#cd955a" d="M3 18 7 8l10-4 9 6 3 9-4 6-11 3-8-3Z"/><path fill="#ffe7a0" stroke="none" d="m7 16 3-6 7-3-3 6Z"/><path d="M10 20h2m6-5h2m-1 7h3"/><use href="#glint"/></g>
+      <g id="glint"><path fill="#edc8ff" d="M25 1l1 5 5 1-5 2-1 5-2-5-5-2 5-1Z"/></g>
+      <g id="train"><rect x="5" y="2" width="22" height="25" rx="5" fill="#e1e6e3"/><path fill="#244352" d="M7 8h18v9H7z"/><path d="M16 8v9M10 27l-2 3m14-3 2 3" stroke-width="2"/><path fill="currentColor" d="M5 18h22v3H5zM12 4h8v2h-8z"/><path d="M8 23h4m8 0h4" stroke="#d29124" stroke-width="2"/></g>
+      <g id="grip"><path fill="#d5a15b" d="m2 24 7-7 6 6-7 7zM14 9l1-6h3l1 6 5-6 3 2-4 6 6-2 1 3-9 6-5-3z"/><path d="m9 18 6-6m-2 10 6-6m-8 0 5 2m-3-4 5 2" stroke-width="2" fill="none"/></g>
+      <g id="uniform"><path d="M3 13 2 8 16 3l14 5-1 5-4 3H7z" fill="currentColor"/><path fill="#263746" d="M6 15h20v6l-6 5h-8l-6-5z"/><path fill="#f7c868" d="M6 16h20v3H6zM13 9h6v4h-6z"/></g>
+      <g id="cat"><path fill="#f4cc8b" d="M4 20V7l8 7h8l8-7v16l-7 6H11l-7-6z"/><path stroke-width="2" d="M10 19v2m12-2v2m-7 2h2"/><use href="#uniform" transform="translate(6 0) scale(.64)" color="#37526d"/></g>
+      <g id="book"><path fill="#fce4b1" d="M3 8 20 3l9 5v16l-17 6-9-6Z"/><path fill="currentColor" d="M3 7 20 2l9 6-17 6-9-5zm9 7 17-6v13l-17 6Z"/><path d="m18 16 4 6 3-9m-8 5 10-4" stroke="#ffec92" stroke-width="1.7" fill="none"/></g>
+      <g id="glue"><path fill="#ba7748" d="M12 10V7l3-5h2l3 5v3Z"/><path fill="#a2d478" d="M9 9h14v4l3 4v10l-2 2H8l-2-2V17l3-4z"/><path fill="#fff3cd" d="M6 18h20v7H6z"/><path stroke-width="2" d="M9 13h14m-11 8h8"/></g>
+      <g id="heart"><path d="M6 10 11 5h10l5 5v19H6Z" fill="currentColor"/><path fill="#ffeab3" d="M10 18v-3h4l2 2 2-2h4v3l-6 6z"/><path d="M16 10C4-1 28-1 16 10ZM7 11h18M7 26h18" fill="none"/></g>
+      <g id="chip"><path d="M8 4v24M16 4v24M24 4v24M4 8h24M4 16h24M4 24h24" stroke-width="2.5"/><rect x="6" y="6" width="20" height="20" rx="3" fill="#253942"/><path d="M9 16h3l2-5 3 10 3-7 2 2h1" stroke="currentColor" fill="none" stroke-width="2"/></g>
+      <g id="horse"><path fill="#947853" d="m8 5 3-3 9 6 8 9v11H16L13 13Z"/><path fill="currentColor" d="M9 9 9 3l6 5 6 3 3 16H12l3-10-9 4-4-6z"/><path d="m5 13 4 6m-2-3 11 6 4-5" stroke="#bd813a" stroke-width="2" fill="none"/><circle cx="12" cy="12" r="1.3"/></g>
+      <g id="tickets"><path fill="#76b3ac" d="m2 14 17-12 9 12-17 12z"/><path fill="currentColor" d="M4 12h25v5l-2 3 2 3v5H4v-5l2-3-2-3z"/><path stroke-dasharray="2 2" d="M22 13v15"/><path d="M9 18h8m-8 4h5"/></g>
+      <g id="swap"><path fill="currentColor" d="M3 3h13v13H3z"/><path fill="#f5ad67" d="M16 16h13v13H16z"/><path d="M7 9v2m5-2v2m8 11v2m5-2v2M20 6h6v6l-3-3M12 26H6v-6l3 3" fill="none" stroke-width="2"/></g>
+      <g id="food"><rect x="3" y="9" width="26" height="20" rx="4" fill="currentColor"/><path d="M11 9V4h10v5M3 14h26" fill="none" stroke-width="2"/><path d="M10 19q6 10 12 0" stroke-width="2.5" fill="none"/></g>
+      <g id="mapart"><path fill="#ffe3b0" d="m2 7 10-4 8 4 10-4v22l-10 4-8-4-10 4Z"/><path d="m4 22 6-8 6 4 6-7 6-1" stroke="currentColor" fill="none" stroke-width="4"/><path d="M12 3v22m8-18v22" opacity=".6"/><circle fill="#f6874d" cx="16" cy="17" r="3"/></g>
+      <g id="picture"><path fill="#996336" d="M2 5h28v22H2z"/><path fill="currentColor" d="M5 8h22v16H5z"/><circle fill="#fed887" cx="21" cy="13" r="3"/><path fill="#92b866" d="M5 20l6-8 7 9 4-4 5 5v2H5Z"/></g>
+      <g id="frame"><path fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3" d="M3 3h26v26H3z"/><path fill="#f6cb71" d="m16 5 3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/></g>
+      <g id="returncar"><use href="#train" transform="translate(6 0) scale(.8)"/><path fill="#f9c566" d="m1 21 9-7v4h6q10 0 10 11-3-6-10-5h-6v5z"/></g>
+      <g id="goggles"><path d="M2 10h28v11H2Z" fill="#784b3b"/><path fill="#e8ac50" d="M3 8h11l2 4 2-4h11v14l-4 3h-5l-4-6-4 6H7l-4-3Z"/><path fill="currentColor" d="M6 12h6v8H6zm14 0h6v8h-6z"/></g>
+      <g id="stamp"><path d="M12 17Q13 12 10 9a6 6 0 1 1 12 0q-3 3-2 8Z" fill="#cb5950"/><path fill="currentColor" d="M5 17h22v7H5z"/><path fill="#ab4443" d="M7 24h18v4H7z"/></g>
+      <g id="watch"><circle cx="16" cy="5" r="4" fill="none" stroke-width="2"/><circle cx="16" cy="18" r="12" fill="currentColor"/><circle cx="16" cy="18" r="9" fill="#fff3cf"/><path d="M16 12v6l5 3" fill="none" stroke-width="2"/></g>
+      <g id="elixir"><path fill="#d1efef" d="M12 4h8v8l6 5v8l-5 4H11l-5-4v-8l6-5z"/><path fill="#7275cb" d="M9 18h14v6l-3 2h-8l-3-2z"/><path fill="#cb8753" d="M11 3h10v5H11z"/></g>
+      <g id="spots"><path fill="currentColor" d="M11 3h10v3h3v5h3v6h2v7h-4v4H8v-3H4v-6h1v-6h3V8h3z"/><path stroke="none" fill="#fff9" d="M12 7h5v5h-5zm6 13h5v4h-5zM7 17h4v5H7z"/><path fill="#302a355c" stroke="none" d="M19 10h4v6h-4zM11 22h5v4h-5z"/></g>
+      <g id="plate"><path fill="currentColor" d="M6 3h20l3 4-3 20-4 3H9l-5-4L3 7Z"/><path fill="#74dbd2" d="M8 15 16 6l8 9h-5v8h-6v-8Z"/><path d="M8 26h15" opacity=".5"/></g>
+      <g id="deep"><use href="#box"/><path d="m5 10 11 5 11-5M5 21l11 5 11-5M16 16v9M6 12v7m20-7v7" fill="none" stroke-width="2.5" stroke="#bbc5b6"/><path d="m9 16 4 2m6 0 4-2" stroke="#75c6ae" stroke-width="2"/></g>
+      <g id="nap"><path d="M2 21q2-12 13-12t15 11v5H3z" fill="currentColor"/><path d="M5 24V10l5 4h5l5-4v13l-4 3H9Z" fill="currentColor"/><path d="M8 20h3m3 0h3m-6 3h3m10-6q5 4-3 6" fill="none" stroke-width="1.7"/><path d="M20 5h5l-5 4h5" fill="none"/></g>
+      <g id="cone"><path d="M5 24 14 3h4l9 21Z" fill="currentColor"/><path d="M9 16h14l2 5H7zm4-9h6l2 5H11Z" fill="#fff"/><path fill="#414651" d="M2 24h28v5H2z"/></g>
+      <g id="fan"><circle cx="16" cy="16" r="14" fill="#f7f7ee"/><path fill="currentColor" d="M16 16C1 9 19-4 16 16C21 0 37 18 16 16C34 22 13 37 16 16C10 32-4 13 16 16Z"/><circle cx="16" cy="16" r="3" fill="#ddb465"/></g>
+      <g id="wc"><path fill="currentColor" d="M4 4h8v10H4zm1 10h24q0 8-10 9l1 5H7l2-6Z"/><path d="M4 8h8m-5 9h21" stroke="#7697ac" stroke-width="2"/></g>
+      <g id="ribbon"><path fill="currentColor" d="m13 16-7 13 6-2 2 3 2-12 3 12 2-3 6 2-8-14Z"/><path fill="currentColor" d="M15 11 4 5 2 20l13-4h2l13 4-2-15-11 6z"/><rect x="13" y="10" width="6" height="8" rx="2" fill="#ffce67"/><path d="M7 9 6 16m19-7 1 7" stroke="#fff" stroke-width="1.7"/></g>
+      <g id="stool"><path fill="#926443" d="M14 12h4v13h-4zM8 13h4L8 29H4zm12 0h4l4 16h-4z"/><ellipse cx="16" cy="12" rx="13" ry="6" fill="#9a6037"/><ellipse cx="16" cy="9" rx="13" ry="6" fill="currentColor"/></g>
+      <g id="pail"><path fill="currentColor" d="M7 6h18l4 20H3z"/><ellipse cx="16" cy="6" rx="9" ry="3" fill="#e3edf0"/><path d="M5 16Q16 31 27 16M11 12l-1 6" fill="none" stroke-width="2"/><path fill="#7d8f96" d="M2 25h28v3H2z"/></g>
+      <g id="plant"><path d="M16 21v-8" fill="none" stroke-width="3"/><path fill="currentColor" d="M16 17Q3 19 3 7q13-1 13 10Zm0-3Q15 2 28 3q0 12-12 11Z"/><path d="M7 19h18l-3 10H10Z" fill="#c77450"/><rect x="6" y="18" width="20" height="4" fill="#f4ae77"/></g>
+      <g id="xmas"><path fill="currentColor" d="M3 23 11 5l9-2 9 10-7 1-4-3 6 12Z"/><rect x="2" y="21" width="24" height="7" rx="3" fill="#fff"/><circle cx="26" cy="14" r="4" fill="#fff"/></g>
+      <g id="fly"><path fill="currentColor" d="M16 15C0-8-3 14 9 18 0 25 12 33 16 20c4 13 16 5 7-2C35 14 32-8 16 15Z"/><path d="M16 22V12l-4-5m4 5 4-5" stroke-width="2" fill="none"/><path d="M7 10l4 4m14-4-4 4" stroke="#ffe7a5" stroke-width="3"/></g>
+      <g id="paint"><path fill="currentColor" d="M4 9h22v6H4z"/><path d="M26 12h3v6l-14 3v4" stroke-width="2" fill="none"/><path d="M12 21h6v9h-6z" fill="#a67543"/><rect x="3" y="4" width="22" height="11" rx="3" fill="#e79964"/><path d="M6 6h16" stroke="#ffe0a1" stroke-width="2"/></g>
+      <g id="chimp"><path fill="currentColor" d="M6 4h20v7h5v9h-5v8H6v-8H1v-9h5z"/><path fill="#e7b990" d="M8 10h6l2 2 2-2h6v14H8Z"/><path d="M12 14v2m8-2v2m-6 5h4" stroke-width="2"/></g>
+      <g id="prism"><path fill="currentColor" d="M2 16 10 4h13l7 12-9 12H9Z"/><path fill="#b395ed" d="m2 16 10-4 9 16H9Z"/><path fill="#f3bb66" d="m10 4 2 8 18 4-7-12Z"/><path d="m8 11 3-4h7" stroke="white" fill="none" stroke-width="2"/></g>
+      <g id="chef"><path d="M3 26 14 15l4 4L7 30H3Z" fill="#714235"/><path d="M11 13 22 2l9 9-9 10-3 1Z" fill="currentColor"/><path d="m19 20 10-10" stroke="white" stroke-width="2"/><use href="#glint"/></g>
+      <g id="steve"><path fill="#bd8662" d="M4 4h24v24H4z"/><path fill="#503627" d="M4 4h24v9h-3v-3H7v3H4zm6 18h3v3h6v-3h3v6H10z"/><path d="M7 17h6m6 0h6" stroke="white" stroke-width="3"/><path d="M10 17h3m6 0h3" stroke="#52448b" stroke-width="3"/><path d="M13 20h6" stroke="#855039" stroke-width="3"/></g>
+      <g id="slab"><path fill="currentColor" d="m2 13 14-7 14 7v7l-14 7-14-7z"/><path d="m2 13 14 7 14-7m-14 7v7M7 11l14 7m-9-10 14 7" fill="none"/><path fill="#0003" d="M16 20 30 13v7l-14 7z"/></g>
+      <g id="frogspawn"><path fill="currentColor" d="M2 15 16 7l14 8-14 9z"/><path stroke="#403339" stroke-linecap="round" stroke-width="3" d="M8 15h1m3-3h1m2 4h1m2-5h1m3 4h1m-7 4h1"/></g>
+      <g id="pitaya"><path fill="currentColor" d="M4 15 12 8l11 1 5 9-5 9-12 2-6-6z"/><path fill="#8bda92" d="M12 10 9 2l7 4 6-4-2 8-5 3zM6 22l-4-8 9 4zm16 1-4-6 11-5z"/></g>
+      <g id="gear"><path fill="currentColor" d="M13 2h6l1 5 3 1 5-1 2 6-4 3v2l3 4-4 5-5-2-2 1-1 4h-6l-1-5-3-2-4 1-2-6 4-3v-2l-2-4 5-4 4 3z"/><circle cx="15.5" cy="16" r="7" fill="#ac7746"/><circle cx="15.5" cy="16" r="4" fill="#fdf8e8"/></g>
+      <g id="car"><path fill="currentColor" d="M2 17l4-2 5-8h12l4 8 3 2v7H2z"/><path fill="#d4f0f1" d="M9 15l4-6h8l3 6z"/><path d="M16 9v6" stroke-width="2"/><circle cx="8" cy="24" r="3.5" fill="#3e4948"/><circle cx="24" cy="24" r="3.5" fill="#3e4948"/><path d="M26 18h3" stroke="#fff1cb" stroke-width="3"/></g>
+      <g id="figure"><ellipse cx="16" cy="28" rx="12" ry="2" fill="#deb779"/><path fill="currentColor" d="M12 15h8l5 10H7z"/><path d="M14 17l2 4 2-4m-8 6h12" fill="none" stroke="white" stroke-width="2"/><rect x="7" y="5" width="18" height="12" rx="4" fill="#ffd9b4"/><path fill="#675478" d="M6 15V6l4-3h12l4 3v10l-4-7h-5l-2-2-1 2H9z"/><path d="M12 11v3m8-3v3" stroke-width="2.2"/><path fill="white" d="M7 5 10 1l6 2 6-2 3 4-4 1-5-1-5 1z"/></g>
+      <g id="plane"><path fill="currentColor" d="M2 15 13 11 20 3l4 1-3 7 7-1 2 2-9 5-2 12-4-1-1-9-7 2-3 4-2-1 2-6Z"/><path d="m8 16 8-2" stroke="#fff" stroke-width="2"/></g>
+      <g id="seat"><rect x="5" y="4" width="22" height="17" rx="5" fill="currentColor"/><path fill="#ccdada" d="M10 4h12v6H10zM4 16h4v5h16v-5h4v9H4z"/><path d="M8 25v4m16-4v4" stroke-width="3"/></g>
+      <g id="board_sign"><path d="M7 10v19m18-19v19" stroke-width="3"/><rect x="2" y="5" width="28" height="16" rx="2" fill="#fffaf0"/><path stroke="currentColor" d="M3 16h26" stroke-width="4"/><path d="M10 10h12m0 3 4 3-4 3" fill="none"/></g>
+      <g id="kitty"><path fill="currentColor" d="M4 21V4l8 7h8l8-7v17l-6 6H10Z"/><path d="M10 16v3m12-3v3m-8 1h4" stroke-width="2"/><path d="M1 20h7m-6 4 6-2m23-2h-7m6 4-6-2"/></g>
+      <g id="aquarium"><rect x="2" y="6" width="28" height="21" rx="2" fill="currentColor"/><path fill="#ffca70" d="m7 13 5 3q6-8 13 1-7 8-13 2l-5 3Z"/><path d="M3 10h26" stroke="white"/><circle cx="21" cy="16" r="1"/></g>
+      <g id="chess"><path fill="currentColor" d="M3 3h26v26H3z"/><path fill="#334a43" stroke="none" d="M4 4h8v8H4zm16 0h8v8h-8zm-8 8h8v8h-8zm8 8h8v8h-8zM4 20h8v8H4z"/></g>
+      <g id="notes"><path d="M11 23V8l16-4v16" fill="none" stroke-width="3"/><path d="M12 12 27 8" stroke-width="2"/><ellipse cx="7" cy="24" rx="5" ry="4" fill="currentColor"/><ellipse cx="23" cy="20" rx="5" ry="4" fill="currentColor"/></g>
+      <g id="speaker"><rect x="6" y="2" width="20" height="28" rx="2" fill="currentColor"/><circle cx="16" cy="20" r="7" fill="#34444d"/><circle cx="16" cy="20" r="3" fill="#adbac7"/><circle cx="16" cy="8" r="3" fill="#34444d"/></g>
+      <g id="camera"><path fill="currentColor" d="M2 9h7l3-4h8l3 4h7v17H2z"/><circle cx="16" cy="17" r="7" fill="#edf9ee"/><circle cx="16" cy="17" r="4" fill="#35585e"/><path d="M5 12h3" stroke="white"/></g>
+      <g id="flag"><path fill="currentColor" d="M6 5q6-4 12 0t10 0v14q-6 4-12 0T6 19Z"/><path d="M6 3v26" stroke-width="3"/></g>
+      <g id="yuushya_gift"><path d="M16 11C1 11 8 -3 16 10C24 -3 31 11 16 11" fill="none" stroke="#efae39" stroke-width="3"/><path fill="currentColor" d="M4 13h24v16H4z"/><path d="M4 14h24v4H4z" fill="#0002"/><path fill="currentColor" d="M2 9h28v6H2z"/><path fill="#ffe6a4" d="M13 9h6v20h-6z"/></g>
+      <g id="spark"><path d="m9 11 2 6 12-6-2-6z" fill="currentColor"/><path d="m11 17-7 9m15-11-4 12m11-12 2 4M5 7l-2-3m10 3-1-4m12 20 1 4" stroke="currentColor" stroke-width="3"/><path d="m15 8 2 6" stroke="white" stroke-width="2"/></g>
+      <g id="cup"><path d="M22 15q10-2 6 5l-6 1" fill="none" stroke-width="3"/><path fill="currentColor" d="M4 13h20l-3 12H8Z"/><path d="M3 28h24M10 10q3-2 0-7m7 7q3-2 0-7" stroke-width="2" fill="none"/></g>
+      <g id="wine"><path fill="#fff4dc" d="M9 3h14q5 17-7 17Q4 20 9 3z"/><path fill="currentColor" d="M8 10h16q0 10-8 10T8 10Z"/><path d="M16 20v8m-7 0h14" stroke-width="2"/></g>
+      <g id="lamp"><path d="M11 10V6a5 5 0 0 1 10 0v4" fill="none"/><path d="M7 9h18v17H7z" fill="currentColor"/><path d="M4 10h24M5 27h22" stroke-width="3"/><path d="M12 14v8m7-8v8" stroke="#fffbcf" stroke-width="3"/></g>
+
+      <g id="cart98"><path fill="currentColor" d="M2 9h28l-4 14H6z"/><path fill="#fff6" d="M4 11h24l-1 4H5z"/><path d="M2 9h28M5 23h22" stroke="#3b4748" stroke-width="2"/><circle cx="9" cy="26" r="3" fill="#404951"/><circle cx="23" cy="26" r="3" fill="#404951"/></g>
+      <g id="handcart"><path d="M16 22V9M4 12l24-6" stroke="#35464c" stroke-width="3"/><path d="M2 18h28v6H2z" fill="currentColor"/><circle cx="8" cy="25" r="4" fill="#405156"/><circle cx="24" cy="25" r="4" fill="#405156"/></g>
+      <g id="whistle98"><path d="M9 10a5 5 0 0 1 10 0v15H9zM6 24h16v4H6z" fill="currentColor"/><path d="M8 15h12M8 21h12" stroke="#804928" stroke-width="2.5"/><path d="M12 8v5M22 10l4-5m-3 9h6" stroke="#f4d799" stroke-width="2"/></g>
+      <g id="shop98"><path d="M4 12h24v16H4z" fill="currentColor"/><path fill="#fff5cf" d="M7 17h10v8H7zM20 17h5v11h-5zM2 10l4-6h20l4 6v4H2z"/><path fill="#d46553" d="M6 4h4l-2 6v4H2v-4zm8 0h4l1 6v4h-6v-4zm8 0h4l4 6v4h-6v-4z"/></g>
+      <g id="tool98"><path d="M10 11V6h12v5" fill="none" stroke="#4c4947" stroke-width="3"/><rect x="2" y="10" width="28" height="17" rx="3" fill="currentColor"/><path fill="#713d304f" d="M2 17h28v8H2z"/><path fill="#fcebb5" d="M7 15h4v6H7zm14 0h4v6h-4z"/></g>
+      <g id="pass98"><rect x="1" y="6" width="30" height="21" rx="4" fill="currentColor"/><path fill="none" d="M3 22h8l8-9h10" stroke="#ddfaec" stroke-width="3"/><circle cx="19" cy="13" r="3" fill="#ffcd77"/><path d="M5 11h7m10 11h5" stroke="white" stroke-width="2"/></g>
+      <g id="bell98"><path d="M4 23h24l-4-6v-5a8 8 0 0 0-16 0v5z" fill="currentColor"/><path d="M11 17V12q0-4 4-4" stroke="#ffefb8" fill="none" stroke-width="2"/><path d="M12 25a4 4 0 0 0 8 0z" fill="#a65d30"/></g>
+      <g id="roll98"><rect x="1" y="7" width="30" height="18" rx="2" fill="currentColor"/><path fill="#fff5dd" d="M3 10h26v12H3z"/><path d="M5 13h5v6H5zm9 0h12m-12 3h8m-8 3h10" stroke="currentColor" stroke-width="2" fill="none"/></g>
+      <g id="snow98"><circle cx="16" cy="14" r="12" fill="currentColor"/><path fill="#e4fbff" d="M6 20l6-8 4 5 4-7 6 10-8 6h-5z"/><path d="M7 24h18l2 5H5z" fill="#805343"/><circle cx="11" cy="9" r="2" fill="white"/><circle cx="17" cy="6" r="1" fill="white"/></g>
+      <g id="stick98"><path d="M8 26 21 6" stroke="#34415c" stroke-width="5"/><path d="M12 19 22 4" stroke="currentColor" stroke-width="8"/><path d="M11 18 21 4M5 9h6M8 6v6m14 6h6m-3-3v6" stroke="#ffe0fa" stroke-width="2"/></g>
+      <g id="foot98" fill="currentColor"><ellipse cx="9" cy="10" rx="5" ry="7"/><ellipse cx="9" cy="21" rx="4" ry="3"/><ellipse cx="23" cy="16" rx="5" ry="7"/><ellipse cx="23" cy="27" rx="4" ry="3"/></g>
+      <g id="bubble98" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="17" r="6"/><path d="m8 22-5 7" stroke-width="3"/><circle cx="22" cy="8" r="5"/><circle cx="25" cy="20" r="3"/></g>
+      <g id="ship98"><path fill="currentColor" opacity=".35" d="M3 12h6l3-5h15l3 5v11l-3 4H11l-2-5H3z"/><path fill="#805543" d="M9 20h19l-4 5H13zM2 13h5v8H2z"/><path fill="currentColor" d="M17 9v10h-7zm2 0 8 10h-8z"/></g>
+    </defs>
+  </svg>
+<script>
+'use strict';
+// 首轮下界合金镐按完整附魔键保存。只读取入选项，不改写首轮记录。
+function picksFromFirstRound() {
+  let first;
+  try { first = JSON.parse(localStorage.getItem('niijima.gift.ur.review.v1')); } catch {}
+  const selected = [];
+  for (const enchant of ['时运 III', '精准采集']) {
+    const key = 'minecraft:netherite_pickaxe/效率 V · 耐久 III · 经验修补 · ' + enchant;
+    const record = first?.[key];
+    if (record?.state === 'in') {
+      selected.push({enchant, quantity: Number.isSafeInteger(record.quantity) && record.quantity > 0 ? record.quantity : 1});
+    }
+  }
+  return selected;
+}
+function showPicks(picks) {
+  const original = document.querySelector('#selected-pick');
+  for (const [i, pick] of picks.entries()) {
+    const row = i ? original.cloneNode(true) : original;
+    if (i) {
+      row.removeAttribute('id');
+      original.after(row);
+    }
+    row.querySelector('small').textContent = '效率 V · 耐久 III · 经验修补 · ' + pick.enchant;
+    row.querySelector('em').textContent = '×' + pick.quantity;
+    row.querySelector('svg').style.color = pick.enchant === '精准采集' ? '#80d9cf' : '#ceb2f4';
+  }
+  const count = document.querySelector('#awards').children.length;
+  document.querySelector('#award-count').textContent = count;
+  document.querySelector('#odds').textContent = '1/' + (count * 100);
+  document.querySelector('#percent').textContent = (1 / count).toFixed(4) + '%';
+}
+showPicks(picksFromFirstRound());
+
+// 前五列为 ID、名称、数量、图标、颜色。第二批另列附魔、套装说明，第三批另列规格，第四、五批另列来源。
+const second = [
+  ["minecraft:netherite_helmet", "下界合金头盔", 1, "cap", "#cda2ed", "保护 IV · 水下呼吸 III · 水下速掘 · 荆棘 III · 耐久 III · 经验修补"],
+  ["minecraft:netherite_chestplate", "下界合金胸甲", 1, "armor", "#cda2ed", "保护 IV · 荆棘 III · 耐久 III · 经验修补"],
+  ["minecraft:netherite_leggings", "下界合金护腿", 1, "legs", "#cda2ed", "保护 IV · 迅捷潜行 III · 荆棘 III · 耐久 III · 经验修补"],
+  ["minecraft:netherite_boots", "下界合金靴子", 1, "boots", "#cda2ed", "深海探索者 III · 灵魂疾行 III · 摔落缓冲 IV · 保护 IV · 荆棘 III · 耐久 III · 经验修补"],
+  ["minecraft:netherite_boots", "下界合金靴子", 1, "boots", "#74e0ef", "冰霜行者 II · 灵魂疾行 III · 摔落缓冲 IV · 保护 IV · 荆棘 III · 耐久 III · 经验修补"],
+  ["minecraft:netherite_axe", "下界合金斧", 1, "axe", "#cda2ed", "效率 V · 精准采集 · 锋利 V · 耐久 III · 经验修补"],
+  ["minecraft:netherite_hoe", "下界合金锄", 1, "hoe", "#cda2ed", "效率 V · 时运 III · 耐久 III · 经验修补"],
+  ["minecraft:fishing_rod", "钓鱼竿", 1, "rod", "#a692cf", "海之眷顾 III · 饵钓 III · 耐久 III · 经验修补"],
+  ["minecraft:turtle_helmet", "海龟壳", 1, "cap", "#86cc86", "水下呼吸 III · 水下速掘 · 保护 IV · 荆棘 III · 耐久 III · 经验修补"],
+  ["bundle:diving", "下界合金潜水头盔＋潜水靴", 1, "helmet", "#cda2ed", null, "机械动力 · 满附各一，水下呼吸 III／深海探索者 III"],
+  ["bundle:records", "音乐唱片全套", 1, "disc", "#9c64a6", null, "原版 1.20.1 · 16 款各一张"],
+  ["bundle:sherds", "陶片全套", 1, "sherd", "#bb7651", null, "原版 1.20.1 · 20 种各一"],
+  ["bundle:horns", "山羊角全套", 1, "horn", "#ecd69a", null, "原版 1.20.1 · 8 种音色各一"],
+  ["bundle:casings", "光辉机壳＋暗影机壳", 1, "pair", "#efd388", null, "机械动力 · 各 64 个"]
+];
+const third = [
+  ["idea:train_model", "列车模型兑换券", 1, "train", "#ec9a42", "新岛定制 · 选自己的一列车，做成保留涂装和车号的桌上模型"],
+  ["create:extendo_grip", "不坏的伸缩机械手", 1, "grip", "#f3ba61", "机械动力 · 空背也能一直用，背着气罐时仍优先耗气"],
+  ["idea:conductor_cat", "猫站长任命书", 1, "cat", "#e79a47", "新岛定制 · 给自己的猫戴上站长帽，头顶显示任职站名"],
+  ["minecraft:enchanted_book", "时运 IV 附魔书", 1, "book", "#ac78d7", "原版超限 · 用铁砧把一把时运 III 的工具升到 IV，需适配"],
+  ["create:super_glue", "不坏的强力胶", 1, "glue", "#8bd097", "机械动力 · 整列车从车头粘到车尾，一管反复用"],
+  ["idea:maid_bond", "女仆的结缘御守", 1, "heart", "#e67689", "女仆定制 · 让自己的一位女仆好感度直接满级，用完消耗"],
+  ["idea:sound_chip", "牵引音源芯片", 1, "chip", "#51b7a6", "新岛定制 · 解锁一款礼盒专属的列车起步和制动音色"],
+  ["railways:red_conductor_cap", "末班车的列车长帽", 1, "uniform", "#cc4143", "铁路定制 · 戴着赶车，站台附近疾跑速度提升 30%"],
+  ["minecraft:horse_spawn_egg", "三围满值的白马", 1, "horse", "#fdf7e9", "原版特制 · 生命、速度、跳跃均取天然上限，出生即驯服"],
+  ["idea:couple_ticket", "同行票", 1, "tickets", "#e7ba64", "新岛定制 · 一对同号车票，分给朋友一张，双方确认后会合一次"],
+  ["idea:portrait_tag", "串门用的名牌", 1, "swap", "#82bfde", "新岛定制 · 和朋友互换一分钟外观，头顶名字照旧"],
+  ["idea:meituan_order", "全服请客券", 1, "food", "#fec43a", "美团定制 · 自选一道菜，请当前在线的每个人吃一份"],
+  ["minecraft:filled_map", "新岛旧城航拍图", 1, "mapart", "#5baf92", "原版锁定地图 · 从老存档取景，拼成 3×3 的旧城全景"],
+  ["netmusic:music_cd", "新岛站现场录音母带", 1, "disc", "#d98251", "网络音乐机 · 实录一次完整的进站、开门、关门和发车"],
+  ["bundle:elements", "四元素画作", 1, "picture", "#689bd9", "原版隐藏画 · 风、火、水、土各一幅，指定画面"],
+  ["minecraft:potion", "夜班工务段特饮", 8, "elixir", "#75c6e8", "原版特制 · 急迫 II、夜视、水下呼吸，各 30 分钟"],
+  ["minecraft:glow_item_frame", "隐形发光物品展示框", 64, "frame", "#e4af61", "原版特制 · 把站牌和线路图贴上墙，只留下画面"],
+  ["idea:train_return", "回送车票", 1, "returncar", "#71b2bb", "新岛定制 · 绑定自己的一列车，一次性回到停站的车上"],
+  ["create:goggles", "夜视工程师护目镜", 1, "goggles", "#5cc7bf", "机械动力定制 · 兼顾应力读数和常驻夜视，摘下就恢复"],
+  ["idea:chef_stamp", "主厨的金印", 1, "stamp", "#e29b43", "森罗定制 · 把一整组能做出品质的菜提到极佳，用完消耗"],
+  ["idea:rail_watch", "列车长的怀表", 1, "watch", "#edbd64", "新岛定制 · 绑定一列车，随身看它正开往哪站、还有多远"]
+];
+const fourth = [
+  ["touhou_little_maid:favorability_tool_full", "好感度工具（加满）", 1, "heart", "#ea8089", "东方女仆"],
+  ["minecraft:shulker_spawn_egg", "潜影贝刷怪蛋", 2, "spots", "#a081b7", "原版"],
+  ["minecraft:netherite_upgrade_smithing_template", "下界合金升级锻造模板", 16, "plate", "#b95e58", "原版"],
+  ["yuushya:sleeping_orange_cat", "瞌睡橘猫", 1, "nap", "#e5a552", "方块小镇 · 头饰"],
+  ["yuushya:sleeping_ragdoll", "瞌睡布偶", 1, "nap", "#bdb2a4", "方块小镇 · 头饰"],
+  ["minecraft:reinforced_deepslate", "强化深板岩", 64, "deep", "#53625e", "原版"],
+  ["minecraft:villager_spawn_egg", "村民刷怪蛋", 2, "spots", "#c5926c", "原版"],
+  ["minecraft:mooshroom_spawn_egg", "哞菇刷怪蛋", 2, "spots", "#ce5a52", "原版"],
+  ["yuushya:conehead", "路障头", 1, "cone", "#eb7438", "方块小镇 · 头饰"],
+  ["yuushya:fan_head", "风扇头", 1, "fan", "#8fc8bc", "方块小镇 · 头饰"],
+  ["yuushya:toilet_head", "马桶头", 1, "wc", "#e0edf1", "方块小镇 · 头饰"],
+  ["yuushya:hakurei_reimu", "博丽灵梦", 1, "ribbon", "#c94049", "方块小镇 · 头饰"],
+  ["yuushya:shameimaru_aya", "射命丸文", 1, "ribbon", "#536272", "方块小镇 · 头饰"],
+  ["yuushya:fujiwara_no_mokou", "藤原妹红", 1, "ribbon", "#dc9075", "方块小镇 · 头饰"],
+  ["yuushya:horaisan_kaguya", "蓬莱山辉夜", 1, "ribbon", "#aa80c1", "方块小镇 · 头饰"]
+];
+const fifth = [
+  ["yuushya:pilatory", "霸*育发液", 8, "elixir", "#9285da", "方块小镇"],
+  ["yuushya:tri_legged_chair", "三脚凳", 1, "stool", "#d28e48", "方块小镇 · 头饰"],
+  ["yuushya:head_bucket", "铁桶", 1, "pail", "#b8ced3", "方块小镇 · 头饰"],
+  ["yuushya:wriggle_nightbug", "莉格露·奈特巴格", 1, "ribbon", "#74ba76", "方块小镇 · 头饰"],
+  ["yuushya:symbol_of_love", "头顶植物园", 1, "plant", "#80b952", "方块小镇 · 头饰"],
+  ["yuushya:christmas_hat", "圣诞帽", 1, "xmas", "#cb4646", "方块小镇 · 头饰"],
+  ["yuushya:butterfly", "蝴蝶", 1, "fly", "#9196e8", "方块小镇 · 头饰"],
+  ["yuushya:pictor", "油漆工", 1, "paint", "#f5c361", "方块小镇 · 头饰"],
+  ["neapolitan:chimpanzee_head", "黑猩猩头颅", 1, "chimp", "#7b5b47", "Neapolitan"],
+  ["create:chromatic_compound", "异彩化合物", 16, "prism", "#90d7cf", "机械动力"]
+];
+const sixth = [
+  ["kaleidoscope_cookery:netherite_kitchen_knife", "下界合金菜刀", 1, "chef", "#b69fe3", "森罗物语：厨房", null, "快刀手 II · 锋利 V · 抢夺 III · 耐久 III · 经验修补"],
+  ["bundle:conductor_caps", "列车长帽全套", 1, "uniform", "#319698", "机械动力：汽鸣铁道 · 16 色各一顶", ["railways:black_conductor_cap", "railways:blue_conductor_cap", "railways:brown_conductor_cap", "railways:cyan_conductor_cap", "railways:gray_conductor_cap", "railways:green_conductor_cap", "railways:light_blue_conductor_cap", "railways:light_gray_conductor_cap", "railways:lime_conductor_cap", "railways:magenta_conductor_cap", "railways:orange_conductor_cap", "railways:pink_conductor_cap", "railways:purple_conductor_cap", "railways:red_conductor_cap", "railways:white_conductor_cap", "railways:yellow_conductor_cap"]],
+  ["minecraft:player_head", "玩家的头", 1, "steve", "#b77855", "原版 · Steve"],
+  ["bundle:extra_records", "模组唱片套装", 1, "disc", "#dc805e", "Vanilla Backport、Neapolitan、锦致装饰 · 共 5 张", ["minecraft:music_disc_lava_chicken", "minecraft:music_disc_tears", "minecraft:music_disc_bounce", "neapolitan:music_disc_hullabaloo", "supplementaries:music_disc_heave_ho"]],
+  ["design_decor:capitalism_block", "资本主义方块", 64, "box", "#f6bd40", "Design n’ Decor"],
+  ["atmospheric:ender_dragon_fruit", "末影龙果", 16, "pitaya", "#b06ce5", "Atmospheric"],
+  ["minecraft:frogspawn", "青蛙卵", 16, "frogspawn", "#c0ddc8", "原版"],
+  ["minecraft:petrified_oak_slab", "石化橡木台阶", 64, "slab", "#c99a64", "原版"]
+];
+const rounds = { 2: second, 3: third, 4: fourth, 5: fifth, 6: sixth };
+const requested = new URLSearchParams(location.search).get('round');
+const round = Object.hasOwn(rounds, requested) ? Number(requested) : 6;
+// 文件版沿用浏览器存储。本机服务把工作区中已保存的数据放在这里。
+const workspace = null;
+const pending = new Map();
+const pendingKey = 'niijima.gift.unsaved.v1';
+let writing = false;
+let retryDelay = 2000;
+
+function rememberPending() {
+  try { localStorage.setItem(pendingKey, JSON.stringify([...pending])); }
+  catch (error) { console.warn(error); }
+}
+
+function queueChange(scope, key, value) {
+  pending.set(scope + '/' + key, {scope, key, value});
+  rememberPending();
+  flushChanges();
+}
+
+async function flushChanges() {
+  if (writing) return;
+  writing = true;
+  const status = document.querySelector('#plan-status');
+  status.textContent = '';
+  try {
+    while (pending.size) {
+      const [id, change] = pending.entries().next().value;
+      const response = await fetch('/save', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(change), keepalive:true, signal:AbortSignal.timeout(8000)
+      });
+      if (response.status !== 204) throw new Error(response.status);
+      if (pending.get(id) === change) pending.delete(id);
+      rememberPending();
+    }
+    retryDelay = 2000;
+    status.textContent = '已保存';
+    writing = false;
+  } catch (error) {
+    status.textContent = '未写入工作区，正在重试';
+    setTimeout(() => { writing = false; flushChanges(); }, retryDelay);
+    retryDelay = Math.min(retryDelay * 2, 30000);
+  }
+}
+if (workspace) {
+  try {
+    for (const [id, change] of JSON.parse(localStorage.getItem(pendingKey) || '[]')) {
+      workspace[change.scope][change.key] = change.value;
+      pending.set(id, change);
+    }
+  } catch (error) { console.warn(error); }
+  flushChanges();
+}
+
+const candidates = rounds[round];
+const storageKey = 'niijima.gift.ur.review.v' + round;
+const filters = document.querySelectorAll('[data-filter]');
+const pool = document.querySelector('#pool');
+const template = document.querySelector('#card');
+let filter = 'all';
+let saved = workspace?.[round];
+if (!workspace) try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch {}
+const entries = candidates.map(([id, name, initial, icon, color, detail, contents, preset]) => {
+  const enchants = round === 2 ? detail : preset;
+  const key = enchants ? id + '/' + enchants : id;
+  const prior = saved?.[key];
+  const quantity = Number.isSafeInteger(prior?.quantity) && prior.quantity > 0 ? prior.quantity : initial;
+  const state = ['in', 'out'].includes(prior?.state) ? prior.state : 'pending';
+  const source = round === 2 ? (contents || '原版') : detail;
+  const card = template.content.firstElementChild.cloneNode(true);
+  const title = enchants ? name + ' · ' + enchants : name;
+  card.querySelector('use').setAttribute('href', '#' + icon);
+  card.querySelector('svg').style.color = color;
+  card.querySelector('b').textContent = name;
+  card.querySelector('small').textContent = enchants ? source + ' · ' + enchants : source;
+  card.querySelector('input').value = quantity;
+  card.querySelector('input').setAttribute('aria-label', title + ' 数量');
+  card.querySelector('.actions').setAttribute('role', 'group');
+  card.querySelector('.actions').setAttribute('aria-label', title);
+  pool.append(card);
+  return { key, id, name, source, enchants, contents, initial, quantity, state, card };
+});
+
+function render() {
+  const counts = { all: entries.length, pending: 0, in: 0, out: 0 };
+  for (const { card, state } of entries) {
+    counts[state]++;
+    card.hidden = filter !== 'all' && filter !== state;
+    card.dataset.state = state;
+    for (const button of card.querySelectorAll('button[data-state]')) {
+      button.setAttribute('aria-pressed', button.dataset.state === state);
+    }
+  }
+  for (const button of filters) {
+    button.setAttribute('aria-pressed', button.dataset.filter === filter);
+    button.querySelector('output').textContent = counts[button.dataset.filter];
+  }
+}
+function save(item) {
+  if (workspace) return queueChange(String(round), item.key, {quantity:item.quantity, state:item.state});
+  const data = Object.fromEntries(entries.map(({ key, quantity, state }) => [key, { quantity, state }]));
+  try { localStorage.setItem(storageKey, JSON.stringify(data)); }
+  catch (error) { console.warn(error); }
+}
+for (const item of entries) {
+  const input = item.card.querySelector('input');
+  function setQuantity(n) {
+    if (!Number.isSafeInteger(n) || n < 1 || n === item.quantity) return;
+    item.quantity = n;
+    save(item);
+  }
+  input.addEventListener('input', () => setQuantity(input.valueAsNumber));
+  input.addEventListener('blur', () => { input.value = item.quantity; });
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') input.blur(); });
+  for (const button of item.card.querySelectorAll('button')) {
+    button.addEventListener('click', () => {
+      if (button.dataset.step) {
+        setQuantity(item.quantity + Number(button.dataset.step));
+        input.value = item.quantity;
+        return;
+      }
+      item.state = button.dataset.state === item.state ? 'pending' : button.dataset.state;
+      save(item);
+      render();
+    });
+  }
+}
+for (const button of filters) {
+  button.addEventListener('click', () => {
+    filter = button.dataset.filter;
+    render();
+  });
+}
+document.querySelector('.export').addEventListener('click', () => {
+  const labels = { pending: '待审', in: '入选', out: '排除' };
+  const rows = entries.map(({ id, name, source, enchants, contents, quantity, state }) =>
+    ({ id, 物品: name, 来源: round >= 4 ? source : undefined, 规格: round === 3 ? source : undefined, 附魔: enchants, 每套内容: contents, 数量: quantity, 审核: labels[state] }));
+  downloadJSON('新岛礼盒-UR候选-0' + round + '.json', rows);
+});
+function downloadJSON(filename, rows) {
+  const file = new Blob([JSON.stringify(rows, null, 2)], { type: 'application/json' });
+  const link = document.createElement('a');
+  link.download = filename;
+  link.href = URL.createObjectURL(file);
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+}
+render();
+</script>
+<script>
+// 类别草案独立于逐件审核和 UR 奖品。空字符串表示候选。
+const planKey = 'niijima.gift.categories.v1';
+const tabs = [...document.querySelectorAll('.tiers button')];
+const tiers = tabs.map(tab => tab.dataset.to);
+const picked = document.querySelector('#picked');
+const spare = document.querySelector('#spare');
+const held = document.querySelector('#held');
+const bins = [picked, spare, held];
+const destinations = [...tiers, spare.dataset.to, held.dataset.to];
+const assign = document.querySelector('#assign');
+const confirmed = document.querySelector('#confirmed');
+const archive = document.querySelector('#review');
+const ideas = [
+  ["supplies", "日常消耗品", "R", "elixir", "#65bccc"],
+  ["blocks", "普通建材", "R", "box", "#cca66a"],
+  ["tools", "普通实用品", "R", "pick", "#92b4c3"],
+  ["meals", "各种餐品", "R", "food", "#f3b449"],
+  ["records", "各种唱片", "SSR", "disc", "#dd9663"],
+  ["art", "各种 im@s 卡图画", "SSR", "picture", "#78b4e6"],
+  ["hats", "各种头饰", "暂时排除", "fly", "#af91dc"],
+  ["heads", "稀有生物头颅", "暂时排除", "chimp", "#a97859"],
+  ["rail", "铁路零件", "R", "train", "#ec9a42"],
+  ["machines", "机械动力零件", "R", "gear", "#dca552"],
+  ["maid_gear", "女仆背包与饰品", "暂时排除", "heart", "#ee869c"],
+  ["enchanted_tools", "附魔工具", "SR", "axe", "#bb9ae6"],
+  ["figures", "各种女仆手办", "SSR", "figure", "#8665be"],
+  ["cars", "普通整车", "SR", "car", "#4fa69c"],
+  ["model_switcher", "模型切换器", "暂时排除", "swap", "#78c5b6"],
+  ["armor", "满附装备", "暂时排除", "armor", "#ba99ec"],
+  ["diving", "下界合金潜水套装", "暂时排除", "helmet", "#ae8bcd"],
+  ["caps", "列车长帽全套", "暂时排除", "uniform", "#378f87"],
+  ["materials", "稀有材料", "暂时排除", "prism", "#90d7cf"],
+  ["animals", "稀有生物", "暂时排除", "spots", "#9bc4a7"],
+  ["sherds", "各种陶片", "暂时排除", "sherd", "#c9804b"],
+  ["horns", "各种山羊角", "暂时排除", "horn", "#e4c77f"],
+  ["special_blocks", "特殊建筑方块", "暂时排除", "deep", "#687889"],
+  ["maid_items", "女仆特殊道具", "暂时排除", "ribbon", "#db7862"]
+];
+// 这批独立点子已全部暂时排除，名称和说明仍沿用第三批审核记录。
+for (const [id, name, , icon, color, description] of third) {
+  ideas.push([id, name, '暂时排除', icon, color, description]);
+}
+const moreIdeas = [
+  ["aircraft", "各种飞机", "SR", "plane", "#60b6cf"],
+  ["car_parts", "机动车改装件", "SR", "gear", "#eb9951"],
+  ["cabin", "车厢内装套组", "暂时排除", "seat", "#598a93"],
+  ["stations", "站台设施套组", "暂时排除", "train", "#cd7044"],
+  ["signage", "各种车站标牌", "暂时排除", "board_sign", "#6f9a83"],
+  ["schematics", "各种建筑蓝图", "SSR", "mapart", "#91bce5"],
+  ["plushcats", "方块小镇猫摆件", "暂时排除", "kitty", "#edb874"],
+  ["aquarium", "水族箱套组", "暂时排除", "aquarium", "#65bfcc"],
+  ["games", "各种棋类", "暂时排除", "chess", "#d6b481"],
+  ["instruments", "各种乐器", "暂时排除", "notes", "#bb7995"],
+  ["listening", "音响设备套组", "暂时排除", "speaker", "#708897"],
+  ["photography", "摄影套组", "暂时排除", "camera", "#8e89b3"],
+  ["posters", "各种海报", "暂时排除", "picture", "#eb9182"],
+  ["banners", "各种旗帜图案", "暂时排除", "flag", "#5bafa4"],
+  ["trims", "各种盔甲纹饰", "暂时排除", "plate", "#bd866d"],
+  ["pyro", "特殊烟花", "SSR", "spark", "#de8458"],
+  ["yuushya_gifts", "方块小镇礼盒", "SR", "yuushya_gift", "#da685e"],
+  ["flowers", "各种盆栽", "暂时排除", "plant", "#7cc286"],
+  ["scents", "各种香薰", "暂时排除", "elixir", "#cd92d8"],
+  ["tea", "各种茶饮", "暂时排除", "cup", "#89ad6e"],
+  ["wine", "各种酒酿与调酒", "SR", "wine", "#b26488"],
+  ["cafe", "咖啡馆套组", "暂时排除", "cup", "#aa7958"],
+  ["farm", "农场种苗套组", "暂时排除", "plant", "#a6c44a"],
+  ["picnic", "野餐套组", "暂时排除", "food", "#f5ba50"],
+  ["kitchen", "厨房用具套组", "暂时排除", "chef", "#8296aa"],
+  ["spells", "各种附魔书", "SR", "book", "#ad80c9"],
+  ["potions", "各种药水", "R", "elixir", "#5fafdf"],
+  ["redstone", "红石开关与仪表", "暂时排除", "watch", "#d76761"],
+  ["light", "各种装饰灯具", "暂时排除", "lamp", "#edb955"],
+  ["handcar", "人力轨道车", "SR", "handcart", "#d88041"],
+  ["rail_carts", "特种矿车", "暂时排除", "cart98", "#628894"],
+  ["whistles", "便携汽笛", "暂时排除", "whistle98", "#cf923f"],
+  ["plane_parts", "飞机升级件", "SR", "plane", "#6387be"],
+  ["jetpack", "普通喷气背包", "暂时排除", "tank", "#c37748"],
+  ["trade", "开店套组", "暂时排除", "shop98", "#489b82"],
+  ["toolkits", "预装工程工具箱", "暂时排除", "tool98", "#dc8049"],
+  ["storage", "彩色潜影盒", "SR", "box", "#a984c9", "每次 1 个"],
+  ["maid_logistics", "女仆仓储设备", "暂时排除", "chip", "#ba8e64"],
+  ["banquets", "森罗极佳宴席", "暂时排除", "chef", "#c27c43"],
+  ["party", "派对道具", "暂时排除", "spark", "#da7e9a"],
+  ["expedition", "探险家地图", "暂时排除", "mapart", "#bf8d50"],
+  ["design:ic", "线路纪念 IC 卡", "SSR", "pass98", "#48a485"],
+  ["design:stamps", "车站纪念章", "暂时排除", "stamp", "#cd6556"],
+  ["design:melody", "车站发车铃", "暂时排除", "bell98", "#cf9e41"],
+  ["design:rollsign", "可切换的列车方向幕", "暂时排除", "roll98", "#51827a"],
+  ["design:livery", "新岛限定涂装整车", "UR", "car", "#da5f65"],
+  ["design:globe", "新岛地标雪景球", "暂时排除", "snow98", "#66a7c4"],
+  ["design:neon", "玩家店铺霓虹招牌", "暂时排除", "board_sign", "#c56abe"],
+  ["design:cheer", "应援手灯", "SSR", "stick98", "#dd7ab5"],
+  ["design:footsteps", "特殊足迹粒子", "暂时排除", "foot98", "#9671c6"],
+  ["design:bubble", "特效泡泡环", "暂时排除", "bubble98", "#58b3c5"],
+  ["design:pop", "立体机关书", "暂时排除", "book", "#af7450"],
+  ["design:ship", "新岛船只瓶中景", "暂时排除", "ship98", "#538daf"]
+];
+ideas.push(...moreIdeas);
+
+let stored = workspace?.plan;
+if (!workspace) try { stored = JSON.parse(localStorage.getItem(planKey)); } catch {}
+const plan = new Map(ideas.map(([id, name, initial, icon, color, description]) => {
+  const value = stored?.[id];
+  const tier = destinations.includes(value) ? value : initial;
+  return [id, { id, name, tier, icon, color, description }];
+}));
+
+function categoryCard(item) {
+  const li = document.createElement('li');
+  const card = document.createElement('button');
+  card.className = 'category';
+  card.dataset.idea = item.id;
+  card.draggable = true;
+  card.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><use/></svg>';
+  card.querySelector('use').setAttribute('href', '#' + item.icon);
+  card.querySelector('svg').style.color = item.color;
+  card.append(item.name);
+  if (item.description) card.title = item.description;
+  li.append(card);
+  return li;
+}
+
+function displayTier(tier) {
+  picked.dataset.to = tier;
+  picked.querySelector('h2 b').textContent = tier;
+  const groups = Object.fromEntries(destinations.map(key => [key, []]));
+  for (const item of plan.values()) groups[item.tier].push(item);
+  for (const tab of tabs) {
+    tab.setAttribute('aria-pressed', tab.dataset.to === tier);
+    tab.querySelector('output').textContent = groups[tab.dataset.to].length;
+  }
+  for (const bin of bins) {
+    bin.querySelector('ul').replaceChildren(...groups[bin.dataset.to].map(categoryCard));
+  }
+}
+function setTier(id, tier) {
+  const item = plan.get(id);
+  if (!item || tier === item.tier || !destinations.includes(tier)) return;
+  item.tier = tier;
+  if (workspace) queueChange('plan', id, tier);
+  else try {
+    localStorage.setItem(planKey, JSON.stringify(Object.fromEntries(
+      [...plan].map(([key, idea]) => [key, idea.tier]))));
+  } catch (error) { console.warn(error); }
+  displayTier(picked.dataset.to);
+}
+for (const tab of tabs) {
+  tab.addEventListener('click', () => {
+    displayTier(tab.dataset.to);
+    confirmed.open = tab.dataset.to === 'UR';
+    if (picked.getBoundingClientRect().top < tab.getBoundingClientRect().bottom) picked.scrollIntoView({block:'start'});
+  });
+}
+
+// 只接受本页卡片。拖到其他档位后保留当前视图，方便连续分配。
+let dragging;
+for (const bin of bins) {
+  bin.addEventListener('dragstart', e => {
+    const card = e.target.closest('[data-idea]');
+    if (!card) return;
+    dragging = card;
+    e.dataTransfer.setData('text/plain', card.dataset.idea);
+    e.dataTransfer.effectAllowed = 'move';
+    card.classList.add('dragging');
+  });
+  bin.addEventListener('click', e => {
+    const card = e.target.closest('[data-idea]');
+    if (!card) return;
+    const item = plan.get(card.dataset.idea);
+    assign.dataset.idea = item.id;
+    assign.querySelector('h2').textContent = item.name;
+    assign.querySelector('p').textContent = item.description || '';
+    for (const button of assign.querySelectorAll('form button')) button.disabled = button.value === item.tier;
+    assign.showModal();
+  });
+}
+assign.querySelector('.close').addEventListener('click', () => assign.close());
+assign.querySelector('form').addEventListener('submit', e => {
+  e.preventDefault();
+  assign.close();
+  setTier(assign.dataset.idea, e.submitter.value);
+});
+const dropZones = [...tabs, ...bins];
+function endDrag() {
+  dragging?.classList.remove('dragging');
+  dragging = null;
+  for (const zone of dropZones) zone.classList.remove('over');
+}
+document.addEventListener('dragend', endDrag);
+for (const zone of dropZones) {
+  zone.addEventListener('dragover', e => {
+    if (!dragging) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    zone.classList.add('over');
+  });
+  zone.addEventListener('dragleave', e => {
+    if (!zone.contains(e.relatedTarget)) zone.classList.remove('over');
+  });
+  zone.addEventListener('drop', e => {
+    if (!dragging) return;
+    e.preventDefault();
+    const id = dragging.dataset.idea;
+    endDrag();
+    setTier(id, zone.dataset.to);
+  });
+}
+document.querySelector('#plan-export').addEventListener('click', () => {
+  downloadJSON('新岛礼盒-类别规划.json', [...plan.values()].map(item =>
+    ({ id: item.id, 类别: item.name, 稀有度: item.tier || '候选' })));
+});
+for (const n of Object.keys(rounds)) {
+  const link = document.createElement('a');
+  link.href = '?round=' + n + '#review';
+  link.textContent = n;
+  if (Number(n) === round) link.setAttribute('aria-current','page');
+  archive.querySelector('.history').append(link);
+}
+displayTier('SR');
+function showArchive() {
+  if (location.hash !== '#review') return;
+  archive.open = true;
+  archive.scrollIntoView();
+}
+window.addEventListener('hashchange', showArchive);
+showArchive();
+</script>
+</body>
+</html>
