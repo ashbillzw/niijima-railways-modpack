@@ -5,7 +5,7 @@
   {"op":"command","command":"item replace entity @s armor.chest with create_jetpack:jetpack"},
   {"op":"command","command":"setblock $x 210 2 create:red_toolbox"},
   {"op":"waitScreen","screen":"hud","stableMs":600,"timeout":7},
-  {"op":"expectBlock","dx":0,"dy":0,"dz":2,"block":"minecraft:red_toolbox","timeout":4},
+  {"op":"expectBlock","dx":0,"dy":0,"dz":2,"block":"create:red_toolbox","timeout":4},
   {"op":"screenshot"},
   {"op":"key","key":"ALT+G","holdMs":160},
   {"op":"waitScreen","screen":"CuriosScreenV2","stableMs":750,"timeout":7},
