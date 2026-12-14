@@ -136,7 +136,20 @@ body { height: calc(100 * var(--page-vh)); }
 }
 
 .screen > .live-rail-picker {
-  position: absolute; top: 8px; right: 10px; z-index: 1;
+  position: absolute; top: 10px; right: 58px; z-index: 1;
   background: #f2f2ef; border-radius: 3px; padding-inline: 6px;
 }
 .screen.game-active > .live-rail-picker { display: none; }
+
+.rail-help {
+  display: none; position: absolute; left: 10px; bottom: 10px; max-width: calc(100% - 130px);
+  flex-wrap: wrap; gap: 6px 16px; padding: 7px 11px; border-radius: 5px;
+  color: #fafbf9; background: rgb(18 27 26 / 82%); box-shadow: 0 1px 4px #0004;
+  font: 500 13px/18px "Noto Sans SC", sans-serif; pointer-events: none; user-select: none;
+}
+.screen:not(.game-active) > #map.ready + .live-rail-picker:not([hidden]) + .rail-help { display: flex; }
+.rail-help span { display: flex; align-items: center; gap: 6px; }
+.rail-help svg {
+  flex: none; width: 17px; height: 17px; fill: none; stroke: currentColor;
+  stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+}
