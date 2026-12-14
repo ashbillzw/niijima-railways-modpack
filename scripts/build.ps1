@@ -120,6 +120,31 @@ function Set-TestOptions($Pack) {
     Write-Host 'Test defaults: music 10%, FOV 110 degrees, mouse sensitivity 50%.'
 }
 
+function Test-MigrationDefaults($Pack) {
+    $root = Join-Path $Pack 'overrides'
+    try {
+        $meta = Get-Content -LiteralPath (Join-Path $root 'niijima-pack.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+        $settings = $meta.migration.files | Where-Object { $_.path -eq 'options.txt' }
+        $last = 0
+        foreach ($rule in $settings.defaults) {
+            if ($rule.channel -and $rule.channel -ne 'master') { continue }
+            foreach ($range in $rule.fromPackIds) {
+                if ($range -match '^(?:@[1-9]\d*-)?([1-9]\d*)$' -and [uint64]$Matches[1] -gt $last) {
+                    $last = [uint64]$Matches[1]
+                    $file = $rule.file
+                }
+            }
+        }
+        if (!$last -or $file -notmatch '^ashbill/migration/options\.txt\.defaults\.\d+$') { throw '缺少可核对的普通版基准' }
+        $old = $Utf8.GetString([IO.File]::ReadAllBytes((Join-Path $root $file))).Replace("`r`n", "`n")
+        $new = $Utf8.GetString([IO.File]::ReadAllBytes((Join-Path $root 'options.txt'))).Replace("`r`n", "`n")
+        if ($old.Length -and $old.Equals($new)) { return }
+        Write-Warning "当前 options.txt 与 master/$last 的 $file 不同。请核对实际发行包，手动补充迁移基准和编号。"
+    } catch {
+        Write-Warning "无法核对 options.txt 迁移基准，请手动检查编号范围。$_"
+    }
+}
+
 function Set-TestWorldRules($Pack) {
     $path = Join-Path $Pack 'overrides/kubejs/server_scripts/test_world_defaults.js'
     if (Test-Path -LiteralPath $path) { throw "Reserved test script already exists: $path" }
@@ -194,6 +219,7 @@ function Build-Pack($Branch, $Suffix, $Label, [string]$Kind) {
                 Copy-Item -LiteralPath $minescript -Destination (Join-Path $pack 'overrides/mods')
             }
         }
+        if (!$Branch -or $Branch -eq 'master') { Test-MigrationDefaults $pack }
         Compress-Pack $pack $name $work
         if ($Kind -eq 'test') { [IO.File]::WriteAllText($sequencePath, [string]$sequence, $Utf8) }
     } finally {

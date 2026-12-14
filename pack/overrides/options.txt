@@ -180,7 +180,8 @@ key_key.yes_steve_model.extra_animation.6.desc:key.keyboard.unknown
 key_key.yes_steve_model.extra_animation.7.desc:key.keyboard.unknown
 key_chloride.zoom:key.keyboard.grave.accent
 key_create.keyinfo.toolmenu:key.keyboard.f4
-key_create.keyinfo.toolbelt:key.keyboard.left.alt
+key_create.keyinfo.toolbelt:key.keyboard.i
+key_supplementaries.keybind.quiver:key.keyboard.j
 key_create.keyinfo.ponder:key.keyboard.w
 key_key.maid_storage_manager.request_ingredient:key.keyboard.left.alt
 key_key.maid_storage_manager.see_through_mark_box:key.keyboard.left.alt

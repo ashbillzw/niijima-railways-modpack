@@ -10,9 +10,27 @@
             "fromPackIds": [
               "@2-11",
               "13",
-              "@18-64"
+              "@18-151"
             ],
-            "file": "ashbill/migration/options.txt.defaults.2"
+            "file": "ashbill/migration/options.txt.effective.2"
+          },
+          {
+            "fromPackIds": [
+              "@152-154"
+            ],
+            "file": "ashbill/migration/options.txt.effective.152"
+          },
+          {
+            "fromPackIds": [
+              "@155-158"
+            ],
+            "file": "ashbill/migration/options.txt.effective.155"
+          },
+          {
+            "fromPackIds": [
+              "@159-161"
+            ],
+            "file": "ashbill/migration/options.txt.defaults.159"
           },
           {
             "fromLegacyVersions": [
@@ -22,7 +40,7 @@
               "1.5.1.f",
               "1.5.1.m"
             ],
-            "file": "ashbill/migration/options.txt.defaults.1.5.1"
+            "file": "ashbill/migration/options.txt.effective.1.5.1"
           },
           {
             "fromLegacyVersions": [
