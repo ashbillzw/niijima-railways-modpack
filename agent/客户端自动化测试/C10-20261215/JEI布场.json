@@ -1,0 +1,18 @@
+{
+  "gamemode": "survival",
+  "steps": [
+    {"op":"command","command":"fill $x-2 199 -3 $x+4 199 3 minecraft:stone"},
+    {"op":"command","command":"tp @s $x+0.5 200 0.5 -90 25"},
+    {"op":"waitWorld"},
+    {"op":"expectBlock","dx":1,"dy":0,"dz":2,"block":"minecraft:air","timeout":5},
+    {"op":"command","command":"setblock ~2 ~ ~ minecraft:crafting_table"},
+    {"op":"expectBlock","dx":2,"dy":0,"dz":0,"block":"minecraft:crafting_table","timeout":5},
+    {"op":"command","command":"item replace entity @s hotbar.1 with kaleidoscope_cookery:oil 1"},
+    {"op":"command","command":"item replace entity @s hotbar.2 with minecraft:oak_planks 2"},
+    {"op":"command","command":"execute if entity @s[nbt={Inventory:[{Slot:1b,id:\"kaleidoscope_cookery:oil\",Count:1b},{Slot:2b,id:\"minecraft:oak_planks\",Count:2b}]}] run setblock ~1 ~ ~2 minecraft:lime_concrete"},
+    {"op":"expectBlock","dx":1,"dy":0,"dz":2,"block":"minecraft:lime_concrete","timeout":5},
+    {"op":"rightClick"},
+    {"op":"waitScreen","screen":"CraftingScreen","stableMs":800,"timeout":10},
+    {"op":"screenshot"}
+  ]
+}

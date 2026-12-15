@@ -1,0 +1,33 @@
+{
+  "gamemode": "survival",
+  "steps": [
+    {"op":"command","command":"fill $x-2 199 -3 $x+6 199 3 minecraft:stone"},
+    {"op":"command","command":"tp @s $x+0.5 200 0.5 -90 0"},
+    {"op":"waitWorld"},
+    {"op":"expectBlock","dx":1,"dy":0,"dz":2,"block":"minecraft:air","timeout":5},
+    {"op":"expectBlock","dx":3,"dy":-1,"dz":0,"block":"minecraft:stone","timeout":10},
+    {"op":"command","command":"setblock ~3 ~1 ~ kaleidoscope_cookery:oil_pot"},
+    {"op":"expectBlock","dx":3,"dy":1,"dz":0,"block":"kaleidoscope_cookery:oil_pot","timeout":5},
+    {"op":"command","command":"setblock ~3 ~2 ~ minecraft:hopper[facing=down]{Items:[{Slot:0b,id:\"kaleidoscope_cookery:oil\",Count:8b}]}"},
+    {"op":"expectBlock","dx":3,"dy":2,"dz":0,"block":"minecraft:hopper","timeout":5},
+    {"op":"waitScreen","screen":"hud","stableMs":6500,"timeout":20},
+    {"op":"command","command":"data get block ~3 ~2 ~ Items"},
+    {"op":"command","command":"data get block ~3 ~1 ~ OilCount"},
+    {"op":"screenshot"},
+    {"op":"command","command":"execute if block ~3 ~2 ~ minecraft:hopper unless data block ~3 ~2 ~ Items[0] if block ~3 ~1 ~ kaleidoscope_cookery:oil_pot{OilCount:8} run setblock ~1 ~ ~2 minecraft:cyan_concrete"},
+    {"op":"expectBlock","dx":1,"dy":0,"dz":2,"block":"minecraft:cyan_concrete","timeout":5},
+    {"op":"command","command":"setblock ~4 ~ ~ minecraft:barrel"},
+    {"op":"command","command":"setblock ~3 ~ ~ minecraft:hopper[facing=east]"},
+    {"op":"expectBlock","dx":3,"dy":0,"dz":0,"block":"minecraft:hopper","timeout":5},
+    {"op":"waitScreen","screen":"hud","stableMs":7000,"timeout":20},
+    {"op":"command","command":"data get block ~3 ~1 ~ OilCount"},
+    {"op":"command","command":"data get block ~3 ~ ~ Items"},
+    {"op":"command","command":"data get block ~4 ~ ~ Items"},
+    {"op":"screenshot"},
+    {"op":"command","command":"execute if block ~3 ~1 ~ kaleidoscope_cookery:oil_pot{OilCount:0} if block ~3 ~ ~ minecraft:hopper unless data block ~3 ~ ~ Items[0] unless data block ~3 ~2 ~ Items[0] run setblock ~1 ~ ~2 minecraft:yellow_concrete"},
+    {"op":"expectBlock","dx":1,"dy":0,"dz":2,"block":"minecraft:yellow_concrete","timeout":5},
+    {"op":"command","command":"execute if block ~4 ~ ~ minecraft:barrel{Items:[{id:\"kaleidoscope_cookery:oil\",Count:8b}]} unless data block ~4 ~ ~ Items[1] unless entity @e[type=item,distance=..6] run setblock ~1 ~ ~2 minecraft:lime_concrete"},
+    {"op":"expectBlock","dx":1,"dy":0,"dz":2,"block":"minecraft:lime_concrete","timeout":5},
+    {"op":"screenshot"}
+  ]
+}
