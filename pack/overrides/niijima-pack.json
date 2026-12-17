@@ -29,7 +29,7 @@
           {
             "fromPackIds": [
               "@159-161",
-              "162"
+              "@162-168"
             ],
             "file": "ashbill/migration/options.txt.defaults.159"
           },
