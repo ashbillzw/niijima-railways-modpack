@@ -57,7 +57,9 @@ function heading(text) {
 function render() {
   nav.replaceChildren();
   let stage = "";
-  const active = board.groups.find(group => key(group) === selected) || board.groups[0];
+  const active = board.groups.find(group => key(group) === selected)
+    || board.groups.find(group => group.id === board.cards[0]?.group)
+    || board.groups[0];
   selected = key(active);
   for (const group of board.groups) {
     if (stage !== group.path[0]) {
