@@ -1,0 +1,19 @@
+[Unit]
+Description=Niijima wake request handler
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/python3 -I /usr/local/lib/niijima-wake/wake.py
+DynamicUser=yes
+Group=www-data
+RuntimeDirectory=niijima-wake
+RuntimeDirectoryMode=0750
+UMask=0007
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+PrivateTmp=yes
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

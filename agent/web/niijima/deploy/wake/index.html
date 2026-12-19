@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>远程启动</title>
+  <link rel="icon" href="/v3/assets/niijima-logo.jpg">
+  <link rel="stylesheet" href="/v3/assets/console.css">
+  <style>
+    body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; }
+    .panel { padding: 18px; border: 1px solid #888574; border-radius: 8px; box-shadow: inset 0 1px #fff9, 0 3px 5px #30291b55; }
+    button {
+      width: min(16em, 80vw); padding: 1em 0; border: 4px solid #777a6b; border-radius: 4px;
+      background: linear-gradient(#39845bc9, #123b25e0), url('/v3/assets/button-resin.png') center / cover;
+      background-color: #246849; color: #fffdec; font: bold 1.1rem system-ui, sans-serif;
+      box-shadow: inset 0 0 0 2px #162d20, inset 0 3px 3px #ffffff50, inset 0 -4px 4px #0006, 0 2px 3px #0004;
+      cursor: pointer;
+    }
+    button:enabled:hover { filter: brightness(1.1); }
+    button:active, button:disabled { filter: brightness(.9); transform: translateY(1px); cursor: default; }
+  </style>
+  <script src="/v3/assets/wake.js" defer></script>
+</head>
+<body class="console">
+  <main class="panel">
+    <button type="button" aria-live="polite">发送唤醒指令</button>
+  </main>
+</body>
+</html>
