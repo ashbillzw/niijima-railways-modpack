@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>服务器教程书</title>
+<link rel="stylesheet" href="/style.css">
+<script defer src="/app.js"></script>
+</head>
+<body>
+<header>
+  <h1><svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#163e42"/><path fill="#f9f6eb" d="M6 9q6-1 11 2v17q-5-3-11-2zm24 0q-6-1-11 2v17q5-3 11-2z"/><path d="M10 13v9m0-9 4 9v-8" fill="none" stroke="#dc791e" stroke-width="2"/><path d="M23 7v12l2-2 2 2V7Z" fill="#f5a23b"/></svg>服务器教程书</h1>
+  <nav><a href="#current">现状</a><a href="#plan">完整方案</a></nav>
+  <label class="search"><span data-icon="search"></span><input type="search" id="search" placeholder="搜索" aria-label="搜索"><kbd>/</kbd></label>
+  <span id="status" role="status"></span>
+  <button id="export" data-icon="download">导出</button>
+</header>
+<main>
+  <section id="canvas">
+    <div class="tools group">
+      <button data-icon="open" id="expand">展开全部</button>
+      <button data-icon="close" id="collapse">收起全部</button>
+    </div>
+    <div class="manage group" hidden>
+      <button id="rank" data-icon="sort">综合排序</button>
+      <button id="undo" data-icon="undo">撤销</button>
+    </div>
+    <div id="viewport"><div id="bounds"><div id="scene"></div></div></div>
+    <div class="zoom group">
+      <button id="minus" aria-label="−">−</button><button id="scale">100%</button><button id="plus" aria-label="+">+</button>
+      <button id="fit" data-icon="fit" aria-label="⊡"></button>
+    </div>
+  </section>
+  <aside><div id="detail"></div></aside>
+</main>
+<dialog id="editor">
+  <form id="editForm">
+    <h2 id="action"></h2>
+    <input name="title" maxlength="100" required aria-label="提纲" autocomplete="off">
+    <textarea name="body" rows="5" placeholder="提纲" aria-label="提纲"></textarea>
+    <label>移至<select name="parent"></select></label>
+    <div id="ratings"></div>
+    <footer><button type="button" id="cancel">取消</button><button class="primary" type="submit">保存</button></footer>
+  </form>
+</dialog>
+</body>
+</html>
