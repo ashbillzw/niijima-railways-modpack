@@ -77,6 +77,7 @@ function selectTab(index) {
   document.querySelector('.form-heading').textContent = journal ? '投稿「新岛通讯」' : 'Bug反馈 / 功能建议';
   submitLabel.textContent = journal ? '提交投稿' : '提交反馈';
   updateEndpoint();
+  prefillName?.();
   updateIdWarning();
   renderFiles();
   dirty();
@@ -165,9 +166,42 @@ form.addEventListener('submit', async event => {
   showResult(submitted);
 });
 
+// Feedback and journal reuse one input but keep separate, editable drafts.
+function setupNamePrefill(input, refreshWarning) {
+  if (new URLSearchParams(location.search).get('in_game') !== '1' ||
+      typeof window.niijimaServerStatus !== 'function' || input.dataset.namePrefill) return;
+  input.dataset.namePrefill = '1';
+  const edited = new Set();
+  const markEdited = () => edited.add(input.autocomplete);
+  input.addEventListener('input', markEdited);
+  input.addEventListener('compositionstart', markEdited);
+  input.form.addEventListener('submit', markEdited);
+  let name = '';
+  function fill() {
+    if (!name || input.value || edited.has(input.autocomplete) || input.matches(':disabled')) return;
+    input.value = name;
+    refreshWarning();
+  }
+  const deadline = performance.now() + 1000;
+  try {
+    window.niijimaServerStatus({ request: 'playerName', onSuccess: json => {
+      if (performance.now() > deadline) return;
+      try {
+        const value = JSON.parse(json)?.name;
+        if (typeof value !== 'string' || !value.trim() || value.length > input.maxLength) return;
+        name = value;
+        fill();
+      } catch { /* Invalid response: keep manual entry. */ }
+    }, onFailure: () => {} });
+  } catch { /* Older or unavailable client bridge. */ }
+  return fill;
+}
+
+let prefillName;
 const requestedTab = query.get('tab');
 const initialTab = tabs.findIndex(tab => tab.dataset.kind === requestedTab);
 if (initialTab >= 0) selectTab(initialTab);
+prefillName = setupNamePrefill(inputs.playerId, updateIdWarning);
 const configController = new AbortController();
 const configTimeout = setTimeout(() => configController.abort(), 8000);
 try {
