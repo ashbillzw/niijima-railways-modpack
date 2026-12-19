@@ -13,6 +13,7 @@
 ### 开发与整合
 
 - [ ] **C11 · 列车时刻表控制车门**。由 TrainResync 自行实现，支持主动打开或关闭指定侧车门，并可切换站控（默认）、列控、列控超控、股尾前科四种控制模式。（2026-12-11）
+  - 2026-12-19 [多车厢指定范围开关门及车站指令冲突](客户端自动化测试/待自动测试.md#c11-多车厢与车站指令冲突)已列入下一轮，尚未执行。
   - 2026-12-18 [并行执行与车门](玩法与配置/列车时刻表车门与录音-20261217.md#并行执行与车门实装)已进 test0177。六条件、门控及纯 Create 旧表升级离线通过，[test0177 合批验收](客户端自动化测试/待自动测试.md#test0177-合批验收)通过单车厢双站折返、行驶开门和超时取消，余多车厢、实车存读和编辑器及导航兼容。
   - 2026-12-17 [车门与录音交互草案](玩法与配置/列车时刻表车门与录音-20261217.md)。采用独立步骤，模式按时刻表持续到下次切换。
   - 参考 [Create: Railway Operations](https://modrinth.com/mod/create-railway-operations) 的[到站开门条件](https://github.com/yasui-i/Create-Railway-Operations/blob/225c32d32231a690ab5e8b21d0082ae7b883dbc7/src/main/java/com/railway/railway_operations/condition/DoorControlCondition.java)。可按方向或跟随车站开门、计时关门。要求 1.21.1 / NeoForge / Create 6，未找到车控、站控、BOTH 三模式的等价实现。
@@ -22,7 +23,8 @@
   - 2026-12-17　[途中执行与播放唱片](玩法与配置/列车时刻表车门与录音-20261217.md)已进 test0168。test0169 补齐物品栏收放和背景压暗，触发逻辑回归、中文实机编辑与保存重开通过。随车实听与多人播放尚未验收。
   - [Create: Train Announcing](https://www.curseforge.com/minecraft/mc-mods/create-train-announcing) 支持 1.20.1 Forge 的时刻表 MP3，未确认兼容 Create 0.5.1.j。[Railway Operations 播放器](https://github.com/yasui-i/Create-Railway-Operations/blob/225c32d32231a690ab5e8b21d0082ae7b883dbc7/src/main/java/com/railway/railway_operations/audio/ClientAudioPlayer.java) 跟踪实体中心的均值，和按听者在线段上取最近点有区别。
 
-- [ ] **C13 · 给网络音乐机增加音频上传**（2026-12-17）。文件存入自有 copyparty，按玩家分目录。限制单文件大小、每玩家总容量，上传带宽按玩家合计设非常保守的 Mbps 上限。比较原生游戏界面与 FancyMenu 内嵌 Chromium，核对上传后如何写入 Net Music 唱片。[方案及待定额度](玩法与配置/列车时刻表车门与录音-20261217.md#音乐机上传方案比较)
+- [ ] **C13 · 给网络音乐机增加音频上传**（2026-12-17）。文件存入自有 copyparty，按玩家分目录。限制单文件大小和每玩家总容量。为保证播放稳定，控制供音乐机和列车播放的音频码率，具体上限待定。比较原生游戏界面与 FancyMenu 内嵌 Chromium，核对上传后如何写入 Net Music 唱片。[方案及待定额度](玩法与配置/列车时刻表车门与录音-20261217.md#音乐机上传方案比较)
+  - 2026-12-19 [MCEF 文件选择与焦点恢复](客户端自动化测试/待自动测试.md#c13-文件选择与焦点恢复)已排入下一轮，窗口化、全屏均待测。上传架构尚未定案。
 
 - [ ] **C14 · 游戏内官网自动预填反馈游戏 ID 与投稿署名**（2026-12-18）。两项均可独立修改、清空。TrainResync dx 和网页已本地实现，[test0177 合批验收](客户端自动化测试/待自动测试.md#test0177-合批验收)已测反馈两入口及建议共用 ID，未出现投稿表单，署名独立性待测，官网未发布。玩家名不作身份验证。[接口与验收](玩法与配置/列车时刻表车门与录音-20261217.md#玩家名预填)
 
