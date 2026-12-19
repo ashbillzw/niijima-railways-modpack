@@ -27,6 +27,8 @@ import java.util.concurrent.TimeUnit;
 
 @Mod("niijima_client_test")
 public final class ClientTest {
+    public static boolean muteBrowser;
+
     @Mod.EventBusSubscriber(modid = "niijima_client_test", value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
     public static final class Setup {
         @SubscribeEvent
@@ -49,6 +51,7 @@ public final class ClientTest {
                             LogUtils.getLogger().error("Cannot record client shutdown", e);
                         }
                     }));
+                    muteBrowser = !plan.has("webAudio") || !plan.get("webAudio").getAsBoolean();
                     Session session = new Session(mc, run, plan);
                     MinecraftForge.EVENT_BUS.addListener(session::render);
                 } catch (Exception e) {

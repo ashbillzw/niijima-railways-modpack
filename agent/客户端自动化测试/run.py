@@ -8,6 +8,7 @@ import subprocess
 import sys
 import time
 import uuid
+import zipfile
 
 
 def read(path):
@@ -60,6 +61,17 @@ def wait_for(path, deadline, process=None, stopped=None, crashes=None, started=0
     return path
 
 
+def mute_game(game):
+    path = game / "options.txt"
+    raw = path.read_bytes() if path.exists() else b""
+    key = b"soundCategory_master:0.0"
+    updated, count = re.subn(rb"(?m)^soundCategory_master:[^\r\n]*", key, raw)
+    if not count:
+        updated = raw + (b"\n" if raw and not raw.endswith(b"\n") else b"") + key + b"\n"
+    if updated != raw:
+        path.write_bytes(updated)
+
+
 def run(args, output, run_id):
     launcher = [str(args.launcher.resolve())]
     if args.data_dir:
@@ -82,6 +94,13 @@ def run(args, output, run_id):
     if not (game / "mods/niijima-client-test.jar").is_file():
         raise ValueError("Installed release does not contain the client test mod")
 
+    if "iconKey=niijima-auto-test" not in (game.parent / "instance.cfg").read_text("utf-8-sig").splitlines():
+        raise ValueError("Expected an automatic test instance")
+    web_audio = getattr(args, "web_audio", False)
+    if not web_audio and any((game / "mods").glob("mcef*.jar")):
+        with zipfile.ZipFile(game / "mods/niijima-client-test.jar") as helper:
+            if "com/ashbill/niijima/clienttest/mixin/TestBrowserAudioMixin.class" not in helper.namelist():
+                raise ValueError("Browser mute requires the current niijima-client-test.jar")
     sessions = game / ".niijima-test"
     sessions.mkdir(exist_ok=True)
     lock = sessions / "runner.lock"
@@ -96,8 +115,11 @@ def run(args, output, run_id):
     try:
         if request.exists():
             raise RuntimeError("Instance already has a pending test")
+        mute_game(game)
         pending = sessions / (run_id + ".tmp")
         plan = {"run": run_id, "steps": steps, "heapMiB": args.heap_mib, "resident": args.resident}
+        if web_audio:
+            plan["webAudio"] = True
         if args.foreground:
             plan["background"] = False
         pending.write_text(json.dumps(plan), encoding="utf-8")
@@ -131,6 +153,7 @@ def run(args, output, run_id):
                 shutil.copyfile(report, output / report.name)
         # After a timeout the client may still be running. Keep its instance reserved.
         if process is None or launch_exit.exists() or process.poll() not in (None, 0):
+            mute_game(game)
             lock.unlink()
 
 
@@ -146,6 +169,7 @@ def main():
     parser.add_argument("--reuse", type=Path, help="installed.json from a previous dedicated test installation")
     parser.add_argument("--offline-name", help="Use the launcher's existing offline launch mode")
     parser.add_argument("--foreground", action="store_true", help="Use normal startup focus and window settings")
+    parser.add_argument("--web-audio", action="store_true", help="Allow browser audio for this run only")
     parser.add_argument("--heap-mib", type=int, help="Limit the Java heap for this test launch (MiB)")
     parser.add_argument("--timeout", type=int, default=600)
     args = parser.parse_args()

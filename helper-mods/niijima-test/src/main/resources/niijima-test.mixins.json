@@ -4,7 +4,8 @@
   "package": "com.ashbill.niijima.clienttest.mixin",
   "compatibilityLevel": "JAVA_17",
   "client": [
-    "InputConstantsMixin"
+    "InputConstantsMixin",
+    "TestBrowserAudioMixin"
   ],
   "injectors": {
     "defaultRequire": 1
