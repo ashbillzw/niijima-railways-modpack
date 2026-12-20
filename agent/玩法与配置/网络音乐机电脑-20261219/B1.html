@@ -19,7 +19,7 @@ input::selection{background:transparent;color:transparent}
 button{cursor:pointer}.cell{width:16px;height:16px}
 #tip,#held{position:fixed;z-index:5;pointer-events:none}
 #held{z-index:6}
-#url{width:114px}
+#url{width:96px}#url[data-speech]{width:114px}#tts{left:106px}
 .tool{top:13px;width:18px;height:18px}
 #pick,#back{left:124px}
 #fileName{position:absolute;top:14px;left:8px;width:116px;height:16px}
@@ -29,6 +29,7 @@ input:read-only,button:disabled{cursor:default}
 <div id="panel">
 <canvas id="art" width="704" height="864"></canvas>
 <input id="url" autocomplete="off" spellcheck="false" maxlength="32500" aria-label="输入歌曲 URL">
+<button class="tool" id="tts" aria-label="文字转语音"></button>
 <button class="tool" id="pick" aria-label="选择本地音频"></button>
 <input type="file" id="file" accept="audio/*,.mp3,.wav,.flac,.ogg,.m4a" hidden>
 <div id="fileName" hidden></div>
@@ -93,8 +94,9 @@ function label(c,str,x,y,color,shadow=false,italic=false){
 }
 function drawInput(f,k){
  if(k===0&&fields[0].hidden)return;
- const x=10,y=[18,39,61][k],width=[110,120,40][k],active=f===document.activeElement&&!f.readOnly,s=f.value;
- if(!s&&!active){label(g,f.ariaLabel||f.getAttribute('aria-label'),k===2?11:12,y,'#aaaaaa',false,true);return}
+ const x=10,y=[18,39,61][k],width=[source?.tts?110:92,120,40][k],locked=f.disabled||f.readOnly,active=f===document.activeElement&&!locked,s=f.value;
+ if(locked)box(g,7,[13,34,56][k],k===2?48:135,18,'#99999952');
+ if(!s&&!active){label(g,f.ariaLabel||f.getAttribute('aria-label'),k===2?11:12,y,locked?'#929292':'#aaaaaa',false,true);return}
  const a=f.selectionStart,b=f.selectionEnd,pos=f.selectionDirection==='backward'?a:b;
  let offset=+f.dataset.off||0;
  if(!active||pos<offset)offset=active?pos:0;
@@ -106,7 +108,7 @@ function drawInput(f,k){
  const at=i=>x+measure(s.slice(offset,Math.max(offset,Math.min(i,end))));
  g.save();g.beginPath();g.rect(x-1,y-2,width+3,13);g.clip();
  if(active&&a!==b)box(g,at(a),y-1,at(b)-at(a),10,'#2450a4');
- label(g,s.slice(offset,end),x,y,'#f3efe0',true);
+ label(g,s.slice(offset,end),x,y,locked?'#bdbdbd':'#f3efe0',true);
  if(active&&a===b&&Math.floor((performance.now()-blink)/360)%2===0){
   if(a<s.length||a===f.maxLength)box(g,at(a)-1,y-1,1,10,'#d0d0d0');
   else label(g,'_',at(a),y,'#f3efe0',true);
@@ -126,8 +128,9 @@ function button(){
   box(g,9,94,132,1,'#696969');box(g,140,80,1,14,'#696969');
  }
  label(g,action,7+Math.floor((135-measure(action))/2),job||failure?84:83,failure?'#ff9090':job?'#d3d3d3':make.disabled?'#aaaaaa':'#ffffff',true);
- slice(g,'checkbox',lock.matches(':hover,:focus-visible')?20:0,ro?20:0,20,20,58,55);
- label(g,'只读',82,61,'#e0e0e0',true);
+ slice(g,'checkbox',!lock.disabled&&lock.matches(':hover,:focus-visible')?20:0,ro?20:0,20,20,58,55);
+ if(lock.disabled)box(g,58,55,20,20,'#99999952');
+ label(g,'只读',82,61,lock.disabled?'#9a9a9a':'#e0e0e0',true);
 }
 const lift=30;
 const panelHeight=216-lift;
@@ -182,6 +185,7 @@ function overlays(){
 const link=/^(http|ftp|https):\/\/[\w\-_]+(\.[\w\-_]+)+([\w\-.,@?^=%&:/~+#]*[\w\-@?^=%&/~+#])?$/;
 function canCraft(){
  if(!inv[0]||inv[0].ro||inv[1]||!fields[1].value.trim())return false;
+ if(source?.tts)return false;
  if(source)return !source.copy||!inv[0].name;
  return link.test(fields[0].value)&&/^\d+$/.test(fields[2].value);
 }
@@ -359,6 +363,7 @@ function startJob(track,fast){
  requestAnimationFrame(step);
 }
 
+const tts=$('tts');
 const pick=$('pick'),back=$('back'),file=$('file'),row=$('fileName');
 let source=null,previous=null,hint='',reading=false;
 const copyTarget=$('copyTarget');
@@ -368,21 +373,33 @@ function setLock(v){
 function syncForm(){
  const busy=!!job||reading;
  copyTarget.hidden=busy||!hand?.name||!!(source?.copy&&same(source,hand));
- pick.disabled=back.disabled=busy;
- pick.hidden=!!source||!copyTarget.hidden;
+ tts.disabled=pick.disabled=back.disabled=busy;
+ tts.hidden=pick.hidden=!!source||!copyTarget.hidden;
  make.disabled=busy||!!failure||!canCraft();
  lock.disabled=busy||!!source?.copy;
- fields[0].hidden=pick.hidden;
+ fields[0].hidden=!copyTarget.hidden||!!(source&&!source.tts);
  fields[0].disabled=busy;
  fields[1].readOnly=busy||!!source?.copy;
  fields[2].readOnly=busy||!!source;
- row.hidden=back.hidden=!source||!copyTarget.hidden;
+ back.hidden=!source||!copyTarget.hidden;
+ row.hidden=back.hidden||!!source?.tts;
  if(!hovered()&&hint)hint='';
 }
-function hovered(){return [pick,back,row].some(el=>!el.hidden&&!el.disabled&&el.matches(':hover'))}
+function hovered(){return [tts,pick,back,row].some(el=>!el.hidden&&!el.disabled&&el.matches(':hover'))}
 function choose(rec){
  clearFailure();
  if(!source)previous=[fields[1].value,fields[2].value,ro];
+ const entry=fields[0];
+ if(source?.tts){
+  entry.value=source.draft;
+  entry.removeAttribute('data-speech');
+  entry.setAttribute('aria-label','输入歌曲 URL');
+ }
+ if(rec?.tts){
+  entry.value='';
+  entry.setAttribute('data-speech','');
+  entry.setAttribute('aria-label','输入朗读文本');
+ }
  source=rec;
  if(rec){
   fields[1].value=rec.name;fields[2].value=String(rec.sec??'');
@@ -416,10 +433,11 @@ function burnSource(){
  hint='';
  startJob(stamp,!!source.copy||!!source.prepared);
 }
+tts.onclick=()=>{sound();choose({tts:true,name:'',draft:fields[0].value})};
 pick.onclick=()=>{sound();file.value='';file.click()};
 file.onchange=()=>selectFiles(file.files);
 back.onclick=()=>{sound();file.value='';choose(null)};
-for(let el of [pick,back,row]){
+for(let el of [tts,pick,back,row]){
  el.onpointerenter=e=>{mx=e.clientX;my=e.clientY;
   hint=el.disabled?'':el===row?(source?.fileName||''):el.getAttribute('aria-label');draw()};
  el.onpointerleave=()=>{hint='';draw()};
@@ -459,6 +477,15 @@ function folder(x,y){
  r(1,1,4,6,'#eba841');r(1,2,9,6,'#b67a35');r(2,3,8,4,'#fff9d8');
  r(1,4,10,5,'#eba84a');r(1,4,10,1,'#ffe695');r(1,5,9,3,'#ffcf65');
 }
+function speechIcon(){
+ tile(tts,106);
+ const pixels=[
+ '.##########.','#++++++++++#','#+++++++++=#','#+++++++++=#','#+##+##+##=#',
+ '#+++++++++=#','#+++++++++=#','#==========#','.##==######.','..#=#.......','..##........'
+ ];
+ const inks=tts.disabled?{'#':'#363636','+':'#929292','=':'#737373'}:{'#':'#243242','+':'#f5ffff','=':'#92ccdf','-':'#5898b7'};
+ pixels.forEach((line,y)=>[...line].forEach((c,x)=>{if(inks[c])box(g,109+x,16+y,1,1,inks[c])}));
+}
 function renderSource(){
  if(!copyTarget.hidden){
   const tint=copyTarget.matches(':hover,:focus-visible')?'#bbff8c':'#ffdf85';
@@ -466,12 +493,13 @@ function renderSource(){
   for(let i=0;i<3;i++)box(g,31+i,19+i,1,6-2*i,tint);
   label(g,'复制唱片',39,18,tint,true);
   label(g,shorten(hand.name,59),79,18,'#ffffff',true);
- }else if(!source){tile(pick,124);folder(127,17)}
+ }else if(!source){speechIcon();tile(pick,124);folder(127,17)}
  else{
   tile(back,124);
   for(let j=0;j<2;j++)for(let i=0;i<8;i++)for(let col of [0,1]){
    box(g,128+(col?7-i:i),18+i+j,2,1,j?'#373737':'#fff');
   }
+  if(source.tts)return;
   if(source.copy)slice(g,'item-music_cd',0,0,16,16,8,14);
   const start=source.copy?28:10;
   label(g,shorten(source.fileName,121-start),start,18,'#f3efe0',true);
