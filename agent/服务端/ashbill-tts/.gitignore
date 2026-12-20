@@ -1,0 +1,15 @@
+var/
+__pycache__/
+config.local.json
+*.wav
+*.mp3
+AshBillTTS.exe
+.venv/
+models/
+voice/
+*.pem
+*.key
+*.pfx
+*.onnx
+relay.json
+projects.json

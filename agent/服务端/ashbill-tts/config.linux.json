@@ -1,0 +1,22 @@
+{
+  "host": "127.0.0.1",
+  "port": 18791,
+  "model": "gpt-sovits-v2proplus",
+  "voice": "shizuka",
+  "engine": "cpu",
+  "prewarm": false,
+  "threads": 2,
+  "idleSeconds": 0,
+  "maxPending": 5,
+  "maxChars": 400,
+  "timeoutSeconds": 180,
+  "cacheMiB": 32,
+  "voiceRoot": "voice",
+  "onnxPack": "models",
+  "python": ".venv/bin/python",
+  "readings": {},
+  "role": "relay",
+  "probeTimeoutMs": 500,
+  "probeRetryMs": 100,
+  "home": null
+}

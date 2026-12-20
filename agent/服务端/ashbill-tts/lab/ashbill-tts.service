@@ -1,0 +1,21 @@
+[Unit]
+Description=AshBill TTS relay with on-demand CPU synthesis
+
+[Service]
+User=root
+WorkingDirectory=/opt/ashbill-tts
+ExecStart=/usr/bin/taskset -c 0,1 /opt/ashbill-tts/bin/node server.mjs /etc/ashbill-tts/relay.json
+StateDirectory=ashbill-tts
+StateDirectoryMode=0700
+Nice=15
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+Environment=HOME=/var/lib/ashbill-tts
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=15s
+
+[Install]
+WantedBy=multi-user.target

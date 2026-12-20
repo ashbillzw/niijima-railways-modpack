@@ -1,0 +1,19 @@
+{
+  "host": "127.0.0.1",
+  "port": 18791,
+  "voice": "shizuka",
+  "model": "gpt-sovits-v2proplus",
+  "engine": "auto",
+  "prewarm": true,
+  "threads": 4,
+  "idleSeconds": 300,
+  "maxPending": 5,
+  "maxChars": 400,
+  "timeoutSeconds": 90,
+  "cacheMiB": 32,
+  "voiceRoot": "../voice",
+  "onnxPack": "../amap-voice/ort/pack",
+  "cpuDeps": "../amap-voice/ort/deps",
+  "gpuDeps": "../ort-gpu",
+  "readings": {}
+}
