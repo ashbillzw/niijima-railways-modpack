@@ -29,7 +29,7 @@ if extra:
     assets = (config.parent / cfg[mode]['root']).resolve()
     os.environ['HF_HUB_CACHE'] = str(assets / 'hub')
     from multi import load
-    engine = load(mode, assets)
+    engine = load(mode, assets, cfg[mode])
 else:
     from synthesis import Engine
     engine = Engine(cfg, mode)

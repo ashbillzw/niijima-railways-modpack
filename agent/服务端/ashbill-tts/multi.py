@@ -42,7 +42,14 @@ def segments(text, limit):
 class Qwen:
     languages = dict(zh='Chinese', en='English', ja='Japanese', ko='Korean', ru='Russian')
 
-    def __init__(self, root):
+    def __init__(self, root, *, fast=False):
+        if fast:
+            sys.path.insert(0, str(root / 'fastpkg'))
+            from faster_qwen3_tts import FasterQwen3TTS
+            self.model = FasterQwen3TTS.from_pretrained(
+                str(root / 'model'), device='cuda', dtype=torch.bfloat16,
+                attn_implementation='sdpa')
+            return
         from qwen_tts import Qwen3TTSModel
         self.model = Qwen3TTSModel.from_pretrained(
             str(root / 'model'), device_map='cuda:0', dtype=torch.bfloat16,
@@ -53,6 +60,9 @@ class Qwen:
             waves, rate = self.model.generate_custom_voice(
                 text=part, language=self.languages[language], speaker=speaker,
                 max_new_tokens=1024)
+            # The graph backend returns a single silent sample if it emits no tokens.
+            if len(waves[0]) <= 1:
+                raise ValueError('no speech tokens')
             yield waves[0], rate
 
     def synthesize(self, voice, text):
@@ -61,7 +71,11 @@ class Qwen:
 
 
 class Irodori:
-    def __init__(self, root):
+    def __init__(self, root, *, batch_size=1, steps=None):
+        if batch_size not in (1, 2):
+            raise ValueError('invalid Irodori batch size')
+        self.batch_size = batch_size
+        self.steps = steps
         sys.path.insert(0, str(root / 'Irodori-TTS-4'))
         from irodori_tts.inference_runtime import InferenceRuntime, RuntimeKey, SamplingRequest
         self.request = SamplingRequest
@@ -73,10 +87,14 @@ class Irodori:
             raise RuntimeError('SilentCipher unavailable')
 
     def generate(self, actor, text):
-        for part in segments(text, 75):
-            result = self.runtime.synthesize(self.request(
-                text=part, ref_wav=str(actor / 'reference.wav'), lora_adapter=str(actor)))
-            yield result.audio, result.sample_rate
+        # Batch only segments of this utterance, in order and with the same LoRA.
+        requests = [self.request(text=part, ref_wav=str(actor / 'reference.wav'),
+                                 lora_adapter=str(actor), num_steps=self.steps)
+                    for part in segments(text, 75)]
+        for start in range(0, len(requests), self.batch_size):
+            batch = requests[start:start + self.batch_size]
+            for result in self.runtime.synthesize_batch(batch):
+                yield result.audio, result.sample_rate
 
     def synthesize(self, voice, text):
         _, name, lang = voice.split('-')
@@ -85,6 +103,8 @@ class Irodori:
         return wav32(self.generate(self.root / name, text))
 
 
-def load(mode, root):
+def load(mode, root, settings):
     torch.set_num_threads(2)
-    return {'qwen': Qwen, 'irodori': Irodori}[mode](root)
+    if mode == 'qwen':
+        return Qwen(root, fast=settings.get('fast', False))
+    return Irodori(root, batch_size=settings.get('batchSize', 1), steps=settings.get('steps'))

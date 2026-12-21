@@ -61,13 +61,18 @@ writeFileSync('station.wav',Buffer.from(await r.arrayBuffer()));
 
 ```json
 {
-  "qwen": {"root":"../tts-assets/qwen","python":"../tts-assets/qwen/env/Scripts/python.exe"},
-  "irodori": {"root":"../tts-assets/irodori","python":"../tts-assets/irodori/env/Scripts/python.exe"},
+  "qwen": {"root":"../tts-assets/qwen","python":"../tts-assets/qwen/env/Scripts/python.exe","fast":true},
+  "irodori": {"root":"../tts-assets/irodori","python":"../tts-assets/irodori/env/Scripts/python.exe","batchSize":2,"steps":32},
   "zhRoot":"../tts-assets/zh",
   "reorder":{"ahead":3,"skips":2,"waitMs":30000},
   "timeoutSeconds":120
 }
 ```
+
+以上为 2026-12-22 家中 4090 的配置。三项可选，删除后恢复原路径，修改后重启本机服务。
+
+- `qwen.fast` 为 true 时须在千问环境安装 [faster-qwen3-tts 0.3.2](https://pypi.org/project/faster-qwen3-tts/0.3.2/)，本机将对应 wheel 解压到千问 root 下的 fastpkg/，与既有 qwen-tts 共用权重和依赖。首次合成要创建 CUDA Graph。未安装时关闭 fast。
+- `irodori.batchSize` 取 1 或 2。只把同一次合成中的相邻文本段合在一起，不跨请求等待。省略时为 1。`steps` 仅针对当前 v4 Large 的 rf_velocity 采样，省略时沿用模型默认值。更换底模时先去掉该项。
 
 - Python 3.11，两个隔离环境用 uv 的同一硬链接缓存安装 torch 和 torchaudio 2.10.0+cu128。千问用 qwen-tts 0.1.1、transformers 4.57.3、accelerate 1.12.0。model/ 存 [CustomVoice 1.7B](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice)，保留 speech_tokenizer 子目录。
 - Irodori 用 [v4 代码](https://github.com/Aratako/Irodori-TTS/tree/v4) 放 Irodori-TTS-4/，transformers 5.27.1、peft 0.22.0、torchcodec 0.10.0，dacvae、silentcipher 按 v4 的 uv.lock。model/ 用 [v4 Large](https://huggingface.co/Aratako/Irodori-TTS-v4-Large/tree/2e0c55428ce97268a507f1feeb2478f8d9148e8b) 含 tokenizer，codec/weights.pth 用 Aratako/Semantic-DACVAE-Japanese-32dim。以 hub/ 为 HF_HUB_CACHE 缓存 sony/silentcipher 的 44_1_khz/73999_iteration。每个演员目录 nailong、huolong、zhupai、kulou 放对应的 adapter_config.json、adapter_model.safetensors 和 reference.wav。更换底模须重新核对四组 LoRA。
