@@ -4,6 +4,10 @@
 
 反馈页也用 `tab` 选择初始标签：`/v3/feedback/?tab=bug` 打开 Bug 反馈，`?tab=suggestion` 打开功能建议，`?tab=journal` 打开通讯投稿。省略或传入未知值时显示 Bug 反馈。
 
+## 2026-12-22 官网与收件箱
+
+新版静态文件已发布到 `/v3/`，旧站未加入口。反馈和投稿分别映射到 Copyparty 的 `/niijima/feedback-inbox/`、`/niijima/journal-inbox/`，网页仍通过 `/feedback-upload/`、`/journal-upload/` 收件。见[部署和回滚记录](入口与部署计划.md#2026-12-22-v3-与收件箱迁移)。
+
 ## 2026-11-28 进入游戏的三色磨砂玻璃
 
 v3 首页与包内 base 使用相同的玻璃图层。主服橙色和测试服浅绿透出 15%–39% 的底图，左下深绿透出 10%–26%。细高光在色块内侧，节点和按钮单独绘制。
@@ -22,7 +26,7 @@ v3 首页与包内 base 使用相同的玻璃图层。主服橙色和测试服�
 
 通讯首页为 `/v3/journal/`。主页显示器引用同一页，点刊名可打开独立页。最新一期展开全文，往期和每篇文章均有独立链接。还没有刊物时仅展示刊名和投稿入口。
 
-**收稿**。通讯页的「投稿」直达 `/v3/feedback/?tab=journal`。字段为署名、标题、正文（至少 100 个非空白字符）和至少一张配图。沿用附件合计 10 MiB、最终 ZIP 11 MiB。投稿 ZIP 中的 `journal.json` 保存署名、正文和原始文件名，配图放在 `attachments/`。部署时将两个现有反馈配置样例中新加的投稿段并入对应服务，准备 NAS 目录 `/synology/MCShare/journal-inbox`，并按既有反馈收件流程检查匿名只写及大小限制。网页提交到同源 `/journal-upload/?j=`，收件服务与公开站点分开。
+**收稿**。通讯页的「投稿」直达 `/v3/feedback/?tab=journal`。字段为署名、标题、正文（至少 100 个非空白字符）和至少一张配图。沿用附件合计 10 MiB、最终 ZIP 11 MiB。投稿 ZIP 中的 `journal.json` 保存署名、正文和原始文件名，配图放在 `attachments/`。部署时将两个现有反馈配置样例中新加的投稿段并入对应服务，准备 NAS 目录 `/synology/MCShare/niijima/journal-inbox`，并按既有反馈收件流程检查匿名只写及大小限制。网页提交到同源 `/journal-upload/?j=`，收件服务与公开站点分开。
 
 **人工发刊**。编辑从 NAS 取稿，审阅、校对、排版后将定稿保存为 `journal/issues/YYYY-MM-DD-slug.md`。首行为 `# 标题`，次行为 `署名：作者`，其后空一行写 Markdown 正文。图片使用已发布的同站绝对路径，原始投稿保持私有。安装 `journal/requirements.txt` 中的编辑端依赖后，在本目录执行 `python journal/publish.py`，将生成的 `dist/journal/`、定稿和配图一并保存，按网站原流程部署。文件名按日期倒序，同日多篇可在日期后加两位顺序号。撤稿时同时移除该期已生成的独立目录和线上副本。收件不会触发发刊。
 
