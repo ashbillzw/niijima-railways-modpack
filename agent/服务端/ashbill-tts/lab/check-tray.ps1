@@ -3,7 +3,7 @@ $root=Split-Path $PSScriptRoot -Parent
 $test=Join-Path $root ('var\tray-test-'+$PID)
 [void][IO.Directory]::CreateDirectory($test)
 Set-Location -LiteralPath $test
-foreach($name in 'AshBillTTS.exe','service.ps1','worker.py','synthesis.py','server.mjs','runtime.mjs','relay.mjs','graph.py','speak.ps1') {
+foreach($name in 'AshBillTTS.exe','service.ps1','worker.py','synthesis.py','server.mjs','runtime.mjs','voices.mjs','relay.mjs','graph.py','mandarin.py','multi.py','speak.ps1') {
     Copy-Item -LiteralPath (Join-Path $root $name) -Destination $test
 }
 $cfg=Get-Content -Encoding utf8 -Raw (Join-Path $root 'config.local.json')|ConvertFrom-Json

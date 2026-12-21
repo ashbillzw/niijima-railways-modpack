@@ -12,7 +12,6 @@ cfg = json.loads(config.read_text('utf-8-sig'))
 for key in ('voiceRoot', 'onnxPack', 'cpuDeps', 'gpuDeps', 'zhRoot'):
     if cfg.get(key):
         cfg[key] = str((config.parent / cfg[key]).resolve())
-from synthesis import Engine
 # Windows venv launchers can leave a stuck Python child after the parent is
 # stopped. Bound time in native code inside the actual worker as well.
 def watchdog(seconds):
@@ -21,17 +20,28 @@ def watchdog(seconds):
     timer.start()
     return timer
 
-timer = watchdog(44)
-if sys.argv[2] in ('graph','native') and os.environ.get('CUDA_VISIBLE_DEVICES') in ('','-1'):
+mode = sys.argv[2]
+extra = mode in ('qwen','irodori')
+timer = watchdog(min(cfg['timeoutSeconds'],119) if extra else 44)
+if (extra or mode in ('graph','native')) and os.environ.get('CUDA_VISIBLE_DEVICES') in ('','-1'):
     sys.exit(3)
-engine = Engine(cfg, sys.argv[2])
+if extra:
+    assets = (config.parent / cfg[mode]['root']).resolve()
+    os.environ['HF_HUB_CACHE'] = str(assets / 'hub')
+    from multi import load
+    engine = load(mode, assets)
+else:
+    from synthesis import Engine
+    engine = Engine(cfg, mode)
 timer.cancel()
 wire.write(b'RDY1')
 for line in sys.stdin.buffer:
     timer = watchdog(cfg['timeoutSeconds'])
     try:
         request = json.loads(line)
-        if isinstance(request, str):
+        if extra:
+            audio = engine.synthesize(request['voice'],request['text'])
+        elif isinstance(request, str):
             audio = engine.synthesize(request)
         elif request['voice'] == 'shizuka-zh':
             audio = engine.synthesize(request['text'], mandarin=True)

@@ -12,7 +12,7 @@ with tarfile.open(output,'w',dereference=True) as tf:
         if not src.is_file():
             raise FileNotFoundError(src)
         tf.add(src,arcname=name,recursive=False)
-    for fn in ['server.mjs','runtime.mjs','relay.mjs','worker.py','synthesis.py','lab/bench.py','lab/linux_sample.py','requirements-cpu.txt']:
+    for fn in ['server.mjs','runtime.mjs','voices.mjs','relay.mjs','worker.py','synthesis.py','lab/bench.py','lab/linux_sample.py','requirements-cpu.txt']:
         add(root/fn,fn)
     for wheel in sorted((root/'var/wheels').glob('*.whl')): add(wheel,'wheels/'+wheel.name)
     add(root/'config.linux.json','config.local.json')

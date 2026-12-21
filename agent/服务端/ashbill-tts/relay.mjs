@@ -79,7 +79,7 @@ export function homeClient(cfg,file){
       if(retry)await wait(probeRetryMs,undefined,{signal});
       retry=true;
       return request('/health',null,probeTimeoutMs,signal);
-    },()=>request('/v1/audio/speech',JSON.stringify({input,model:cfg.model,voice,response_format:'wav'}),
+    },()=>request('/v1/audio/speech',JSON.stringify({input,model:'tts-1',voice,response_format:'wav'}),
        cfg.timeoutSeconds*1000,signal));
   };
 }

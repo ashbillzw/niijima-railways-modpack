@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AshBill TTS</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23ff552e'/%3E%3Cpath stroke='white' stroke-width='3' stroke-linecap='round' d='M7 14v4m6-10v16m6-13v10m6-7v4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<main>
+  <header>
+    <svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#fc542e"/><path stroke="white" stroke-width="3.5" stroke-linecap="round" d="M9 17v6m7-13v20m8-17v14m7-10v6"/></svg>
+    <h1>AshBill <span>TTS</span></h1>
+    <svg id="signal" viewBox="0 0 330 48" aria-hidden="true"></svg>
+  </header>
+  <div class="studio">
+    <aside>
+      <h2 id="voicesLabel">音色</h2>
+      <div id="voices" role="group" aria-labelledby="voicesLabel"></div>
+    </aside>
+    <section>
+      <form>
+        <div class="row">
+          <h2 id="langLabel">语言</h2>
+          <div role="group" id="langs" aria-labelledby="langLabel"></div>
+        </div>
+        <textarea id="input" rows="5" spellcheck="false" maxlength="400" aria-label="输入要合成的文字" placeholder="输入要合成的文字" autocomplete="off"></textarea>
+        <footer>
+          <output id="count">0 / 400</output>
+          <span id="time"></span>
+          <button id="generate" disabled><span>生成</span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M6 4a1 1 0 0 1 1.5-.87l13 8a1 1 0 0 1 0 1.74l-13 8A1 1 0 0 1 6 20z"/></svg></button>
+        </footer>
+        <div id="error" role="alert"></div>
+      </form>
+      <div class="records"><h2>试听记录</h2><span id="total">0</span></div>
+      <div id="history" aria-live="polite"></div>
+    </section>
+  </div>
+</main>
+<template id="record"><article>
+  <div class="meta"><strong></strong><span class="tag"></span><small></small></div>
+  <p></p>
+  <div class="wave"><canvas width="1400" height="82" aria-hidden="true"></canvas></div>
+  <audio controls preload="metadata"></audio>
+  <div class="stats"><span></span><b></b></div>
+</article></template>
+</body></html>

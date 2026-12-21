@@ -1,6 +1,12 @@
 # AshBill TTS
 
-Windows 本机的静香语音合成服务。默认日语，可选中文。HTTP 层只依赖 Node.js，推理进程用已经配置好的 GPT-SoVITS 环境。其他项目通过 HTTP 调用，无需 Minecraft、导航应用或各自加载模型。
+Windows 本机的共享语音合成服务。HTTP 层用 Node.js 24。游戏、导航本机试听和日语教室都可以通过同一接口调用，推理进程按需使用各自的 Python 环境。
+
+## 本机实时试听（2026-12-22）
+
+在已安装的 TTS 目录中运行 `node "<本仓库中 ashbill-tts 目录>/demo/server.mjs"`，保持进程运行，打开 [试听页](http://127.0.0.1:18827/)。默认中文，可追加 `?lang=en` 或 `?lang=ja`。试听页独立启动，登录时只启动托盘及 API。仅限可信本机使用，18827 上的本机进程可调用合成，无需再次输入 API 密钥。
+
+页面从 18791 的音色目录读取可选项，每个音色首次选用目录首个语言，之后分别记住当前页选择。Node 从运行目录读取 `var/api.key`，只向固定的本机 TTS API 请求目录及 WAV。计时从提交到完整收到 WAV，含排队、换引擎及传输。实时生成、共用请求和命中缓存分开显示。试听记录在当前页面内存中，刷新后清空。API 仍沿用自己的音频缓存。
 
 ## 在这台机器上使用
 
@@ -29,7 +35,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\speak.ps1 -Text "ま�
 
 - `GET /health` 可匿名查询 API 进程、所选后端、在途请求数、缓存项数和 CPU 回退状态。监听成功不代表模型加载完毕。预热完成时日志写入 warmed。空闲释放后仍接受请求。
 - `GET /v1/models`、`GET /v1/voices` 和 `POST /v1/audio/speech` 使用 Bearer 凭据。首次启动生成 `var/api.key`。可另设 `var/projects.json`，以项目名为键、独立生成的随机令牌为值，每个至少 32 字符，重启生效。所有令牌均为本机合成权限。不要将密钥嵌入网页或玩家客户端。
-- 使用 [OpenAI speech 接口](https://developers.openai.com/api/reference/resources/audio/subresources/speech/methods/create) 的常用参数子集。model 为 gpt-sovits-v2proplus，兼容别名 tts-1。voice 必填，shizuka 按日语读，shizuka-zh 按普通话读，不做语言检测或翻译。input 默认最多 400 字符和 32 段。speed 为 0.25 至 4 的数值，默认 1，变速在后处理完成。response_format 默认 mp3，另有 wav、pcm、flac、opus、aac。WAV 为 32 kHz 单声道 16 位，裸 PCM 为 24 kHz 有符号 16 位小端。整段完成后返回二进制，不提供流式首包、instructions 或克隆音色接口。
+- 使用 [OpenAI speech 接口](https://developers.openai.com/api/reference/resources/audio/subresources/speech/methods/create) 的常用参数子集。model 填 tts-1 或所选音色返回的 model。voice 必填，shizuka 按日语读，shizuka-zh 按普通话读，不做语言检测或翻译。input 默认最多 400 字符，乌冬最多 32 段。speed 为 0.25 至 4 的数值，默认 1，变速在后处理完成。response_format 默认 mp3，另有 wav、pcm、flac、opus、aac。WAV 为 32 kHz 单声道 16 位，裸 PCM 为 24 kHz 有符号 16 位小端。整段完成后返回二进制，不提供流式首包、instructions 或克隆音色接口。
 - 调用示例（Node.js 24，先将本项目密钥路径赋给 ASHBILL_TTS_KEY_FILE）：
 
 ```js
@@ -47,6 +53,28 @@ writeFileSync('station.wav',Buffer.from(await r.arrayBuffer()));
 
 成功响应头 X-TTS-Engine 返回生成后端，X-TTS-Cache 区分 miss、shared、hit。失败返回 JSON 的 error.code。请求过大为 413，无法发音或过长为 422，排队已满为 429，后端不可用为 503，超时为 504。只对暂时性错误退避重试。日志不记正文、波形或密钥。缓存和在途合并按 voice 和去掉首尾空白的文本匹配，在同一服务的调用者间共享。输入敏感内容时可禁用缓存。
 
+## 多音色（2026-12-22）
+
+按 `GET /v1/voices` 的 voices 数组原序，以 group 分行、name 显示、language 选语言，提交对应 id。苏瑶、奶龙、乌冬、火龙、猪排、骷髅、十三、小野杏、晓东共 9 行。千问四人各有 zh/en/ja/ko/ru，Irodori 四人只有 ja，乌冬有 ja/zh。例子包括 `qwen-serena-zh`、`irodori-nailong-ja` 和旧 ID `shizuka`。调用方从列表取 ID，不根据别名反推。
+
+桌面配置可增加下列字段，路径相对 config.local.json。未配置的引擎不列出。两个新引擎仅使用 CUDA，离线读取本机资产。每套环境的模型、依赖、参考音频、凭据和运行文件均不入仓。
+
+```json
+{
+  "qwen": {"root":"../tts-assets/qwen","python":"../tts-assets/qwen/env/Scripts/python.exe"},
+  "irodori": {"root":"../tts-assets/irodori","python":"../tts-assets/irodori/env/Scripts/python.exe"},
+  "zhRoot":"../tts-assets/zh",
+  "reorder":{"ahead":3,"skips":2,"waitMs":30000},
+  "timeoutSeconds":120
+}
+```
+
+- Python 3.11，两个隔离环境用 uv 的同一硬链接缓存安装 torch 和 torchaudio 2.10.0+cu128。千问用 qwen-tts 0.1.1、transformers 4.57.3、accelerate 1.12.0。model/ 存 [CustomVoice 1.7B](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice)，保留 speech_tokenizer 子目录。
+- Irodori 用 [v4 代码](https://github.com/Aratako/Irodori-TTS/tree/v4) 放 Irodori-TTS-4/，transformers 5.27.1、peft 0.22.0、torchcodec 0.10.0，dacvae、silentcipher 按 v4 的 uv.lock。model/ 用 [v4 Large](https://huggingface.co/Aratako/Irodori-TTS-v4-Large/tree/2e0c55428ce97268a507f1feeb2478f8d9148e8b) 含 tokenizer，codec/weights.pth 用 Aratako/Semantic-DACVAE-Japanese-32dim。以 hub/ 为 HF_HUB_CACHE 缓存 sony/silentcipher 的 44_1_khz/73999_iteration。每个演员目录 nailong、huolong、zhupai、kulou 放对应的 adapter_config.json、adapter_model.safetensors 和 reference.wav。更换底模须重新核对四组 LoRA。
+- 每次调度立即从已到达的请求中选择。默认优先当前底模，最多前移 3 位，被超过 2 次或已等 30 秒的请求禁止再被越过。任一阈值设为 0 恢复先进先出。已执行任务不会被打断。千问换音色、Irodori 换 LoRA 和乌冬切语言均复用各自进程。缓存命中不切换。常驻启动预热乌冬，之后保留最近加载的引擎。新引擎加载上限为 120 秒，计入生成超时。
+- 宿主机中转更新代码后，按实际可用性在 home 下启用 qwen、irodori 和 mandarin 布尔项。仅乌冬日语可用宿主机 CPU 备用。其他音色在家中停用或离线时返回 503，不改用别人的声音。排队、满载、鉴权错误和提交后超时均不切 CPU。旧中转未更新时仍仅支持原有条目。
+- `node lab/check-queue.mjs` 验证列表、重排、公平性、取消与合并。配合 check-idle.mjs、check-route.mjs、check-home.mjs 检查保温和中转策略。
+
 ## 启用普通话（C69）
 
 1. Windows 的 `config.local.json` 保留 `"voice": "shizuka"`，引擎用 `auto` 或 `graph`。设置 `"zhRoot": "../GakuNavi/test-zh"`，按实际位置调整。相对路径从配置所在目录起算。该私有目录需有 `bert/{config.json,vocab.txt,pytorch_model.bin}` 和 `deps/`（cn2an 0.5.24、proces 0.1.7、pypinyin 0.56.0，也可安装在语音环境里）。拼音映射复用 `voiceRoot/GPT-SoVITS/GPT_SoVITS/text/opencpop-strict.txt`。服务不启动 GakuNavi，也不会在线下载权重。
@@ -58,7 +86,7 @@ writeFileSync('station.wav',Buffer.from(await r.arrayBuffer()));
 
 ## 后端和资源
 
-配置在 config.local.json，参考 config.example.json。单实例使用同一套静香权重，改名不会换权重。路径建议使用绝对路径。readings 可覆盖特定日语读音，例如把专有名词映射为片假名，按较长词优先匹配。引擎参数：
+配置在 config.local.json，参考 config.example.json。路径建议使用绝对路径。以下 engine 设置只控制乌冬。readings 可覆盖其特定日语读音，例如把专有名词映射为片假名，按较长词优先匹配。
 
 | engine | 用途 |
 |---|---|
@@ -68,7 +96,7 @@ writeFileSync('station.wav',Buffer.from(await r.arrayBuffer()));
 | hybrid | ONNX 量化语义模型走 CPU，音频解码走 GPU。冷启动较快。 |
 | cpu | ONNX 量化模型，默认 4 线程，适合偶尔合成或不想占用显卡的场景。 |
 
-托盘选择优先于 prewarm 和 idleSeconds。仅在没有 var/mode 的独立配置下，示例配置默认启动预热，空闲 300 秒后释放模型，下次未缓存的请求重新加载。设 idleSeconds 为 0 可持续驻留。设 prewarm 为 false 可延后首次加载。单推理进程串行处理，默认同时最多 5 个不同文本任务（含正在处理的任务），限制 10 个在途 HTTP 请求。相同文本共享一次推理。内存缓存默认 32 MiB，设 cacheMiB 为 0 可禁用。缓存保存原始 WAV，格式和语速可以不同。释放推理进程不清空缓存，重启才清空。单项推理默认超时 90 秒，排队时间另计。首轮加载上限约 45 秒。
+托盘选择优先于 prewarm 和 idleSeconds。仅在没有 var/mode 的独立配置下，示例配置默认启动预热，空闲 300 秒后释放模型，下次未缓存的请求重新加载。设 idleSeconds 为 0 可持续驻留。设 prewarm 为 false 可延后首次加载。单推理进程串行处理，默认同时最多 5 个不同任务（含正在处理的任务），限制 10 个在途 HTTP 请求。同音色、同语言且文本相同才共享推理。内存缓存默认 32 MiB，设 cacheMiB 为 0 可禁用。缓存保存原始 WAV，格式和语速可以不同。释放推理进程不清空缓存，重启才清空。单项推理超时按 timeoutSeconds 配置，排队时间另计。乌冬首轮加载上限约 45 秒。
 
 ## 环境及复现
 
@@ -84,7 +112,7 @@ Windows 桌面默认为独立模式，保持 127.0.0.1 的原接口。Linux 使�
 - 家中 API 的可选 lan 对象含 host（固定内网 IPv4）、peer（游戏宿主机 IPv4）、port、cert、key、keyFile（专用调用密钥）和 disabled。证书和私钥路径相对配置。只配置可信内网网卡，程序按来源地址限制连接。指定 disabled=true 时已鉴权的健康检查明确报告停用。托盘停用则关闭整个监听。配置未填写时没有网络入口。
 - 宿主机 home 对象含 origin（固定 HTTPS 源，证书名称须匹配）、ca（受信 CA 文件）和 keyFile（单独的项目凭据文件）。只读私有配置，勿将凭据打包。Linux API 仍需 Node.js、FFmpeg 与单独的本地调用密钥。未设置本机托盘模式文件。部署前单独限制推理进程的 CPU 资源。下面的 taskset 仅适用于这次基准。
 - 每个新合成任务先请求家中 /health。明确 disabled=true，或两次独立探测都无服务响应才跑本机。Linux 配置顶层 probeTimeoutMs 默认 500 毫秒，probeRetryMs 默认 100 毫秒。两次都等满约 1.1 秒。探测时间独立于合成超时，超时且未读到数据、连接被拒、主机或网络不可达记为无服务响应。DNS、证书、鉴权、HTTP 错误和格式错误不算静默。家中仍可响应时，在家中排队或返回失败。提交后超时或中断不补算。下一个新任务重新判断。宿主机模型在队列清空时释放。音频缓存命中无需推理。
-- 家中 4090 本机的 auto 模式仍可将日语回退到家中自己的 CPU。上述两种 CPU 回退均只适用于日语。
+- 家中 4090 本机的 auto 模式仍可将乌冬日语回退到家中自己的 CPU。两种 CPU 回退均只适用于乌冬日语。
 
 构建私有离线包前，在 var/wheels 放目标 Python 版本的 Linux wheels（requirements-cpu.txt、全部依赖和 pip），运行 python lab/pack_cpu.py。输出 var/shizuka-cpu.tar 只供本人内网使用，包含静香模型和用户词典。提取到新的独立目录，创建隔离环境，使用对应的 pip wheel 离线安装。例：
 

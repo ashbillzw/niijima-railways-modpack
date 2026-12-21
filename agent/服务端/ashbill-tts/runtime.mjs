@@ -1,7 +1,7 @@
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {createHash} from 'node:crypto';
-import {existsSync} from 'node:fs';
+import {catalog,family,takeNext} from './voices.mjs';
 import {join,dirname,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {homeClient} from './relay.mjs';
@@ -13,7 +13,8 @@ export function fault(status, code) { return Object.assign(new Error(code), {sta
 class Worker {
   constructor(cfg,file,mode) {
     this.mode = mode;
-    const py = cfg.python ? resolve(dirname(file),cfg.python)
+    const python=cfg[mode]?.python??cfg.python;
+    const py = python ? resolve(dirname(file),python)
       : resolve(dirname(file),cfg.voiceRoot,'env',process.platform==='win32'?'Scripts/python.exe':'bin/python');
     const child = this.child = spawn(py,['-B','-X','utf8',join(root,'worker.py'),file,mode],
       {windowsHide:true, cwd:root, stdio:['pipe','pipe','pipe'], env:{...process.env,
@@ -87,12 +88,11 @@ export class Runtime {
       this.stopHome=new AbortController();
       this.retention=0;
     } else if(cfg.role && cfg.role!=='standalone')throw Error('invalid role');
-    this.voices=[{id:cfg.voice,language:'ja',model:cfg.model}];
-    const mandarin=this.home ? cfg.home.mandarin===true :
-      ['graph','auto'].includes(cfg.engine) && cfg.zhRoot &&
-      ['bert/config.json','bert/vocab.txt','bert/pytorch_model.bin'].every(
-        path=>existsSync(resolve(dirname(file),cfg.zhRoot,path)));
-    if(mandarin)this.voices.push({id:'shizuka-zh',language:'zh',model:cfg.model});
+    this.voices=catalog(cfg,file);
+    this.queue=[];
+    this.limits={ahead:3,skips:2,waitMs:30000,...cfg.reorder};
+    for(const n of Object.values(this.limits))
+      if(!Number.isSafeInteger(n)||n<0)throw Error('invalid reorder limit');
   }
   status(){
     return {policy:this.policy,engine:this.worker?.dead ? null : this.worker?.mode ?? null, pending:this.requests.size,
@@ -104,12 +104,14 @@ export class Runtime {
     if(this.home){
       const result=await this.home(text,this.stopHome.signal,voice);
       if(result)return result;
-      if(zh)throw fault(503,'voice_unavailable');
+      if(voice!==cfg.voice)throw fault(503,'voice_unavailable');
       log('home_backup');
     }
     // The JP ONNX export takes only phoneme IDs. Never retry Mandarin without BERT.
     if(zh && this.retryAfter>Date.now())throw fault(503,'voice_unavailable');
-    const modes=zh ? ['graph'] : cfg.engine==='auto' ? (this.retryAfter>Date.now()?['cpu']:['graph','cpu']) : [cfg.engine];
+    const engine=family(voice);
+    const modes=engine!=='sovits' ? [engine] : zh ? ['graph'] :
+      cfg.engine==='auto' ? (this.retryAfter>Date.now()?['cpu']:['graph','cpu']) : [cfg.engine];
     const deadline=Date.now()+cfg.timeoutSeconds*1000;
     for (const mode of modes) {
       try {
@@ -119,10 +121,10 @@ export class Runtime {
           if(this.stopping) throw fault(503,'stopping');
           const start=Date.now();
           this.worker=new Worker(cfg,this.file,mode);
-          await this.worker.read(Math.max(1, Math.min(45000,deadline-Date.now())));
+          await this.worker.read(Math.max(1, Math.min(engine==='sovits'?45000:120000,deadline-Date.now())));
           log('loaded',{mode,ms:Date.now()-start});
         }
-        const wav=await this.worker.read(Math.max(1,deadline-Date.now()),zh ? {voice,text} : text);
+        const wav=await this.worker.read(Math.max(1,deadline-Date.now()),zh||engine!=='sovits' ? {voice,text} : text);
         return {wav,engine:mode};
       } catch(e) {
         if(e.status===422 || this.stopping) throw e;
@@ -169,15 +171,31 @@ export class Runtime {
     const existing=this.requests.get(key);
     if(existing){
       existing.listeners.add(signal);
-      return existing.task.then(v=>({...v,hit:'shared'}));
+      return existing.promise.then(v=>({...v,hit:'shared'}));
     }
     if(this.requests.size>=this.cfg.maxPending) throw fault(429,'queue_full');
     clearTimeout(this.idle);
-    const entry={listeners:new Set([signal])};
-    const queued=Date.now();
-    entry.task=this.tail.then(async()=>{
-      if(this.stopping || [...entry.listeners].every(s=>s.aborted)) throw fault(503,'cancelled');
-      if(Date.now()-queued>=this.cfg.timeoutSeconds*1000) throw fault(504,'queue_timeout');
+    const entry={...Promise.withResolvers(),listeners:new Set([signal]),key,text,voice,warmup,queued:Date.now(),skips:0};
+    this.requests.set(key,entry);
+    this.queue.push(entry);
+    this.tail=this.tail.then(()=>this.dispatch());
+    return entry.promise;
+  }
+  async dispatch(){
+    const now=Date.now();
+    this.queue=this.queue.filter(job=>{
+      const cancelled=this.stopping||[...job.listeners].every(s=>s.aborted);
+      if(!cancelled&&now-job.queued<this.cfg.timeoutSeconds*1000)return true;
+      this.requests.delete(job.key);
+      job.reject(cancelled?fault(503,'cancelled'):fault(504,'queue_timeout'));
+      return false;
+    });
+    if(!this.queue.length)return this.scheduleIdle();
+    const mode=this.worker?.dead?null:this.worker?.mode;
+    const hot=mode&&(['qwen','irodori'].includes(mode)?mode:'sovits');
+    const job=takeNext(this.queue,hot,now,this.limits);
+    const {key,text,voice,warmup}=job;
+    try{
       const result=await this.run(text,voice);
       const limit=this.cfg.cacheMiB*1048576;
       if(!warmup && result.wav.length<=limit){
@@ -187,11 +205,9 @@ export class Runtime {
           this.bytes-=this.cache.get(k).wav.length; this.cache.delete(k);
         }
       }
-      return {...result,hit:'miss'};
-    }).finally(()=>{this.requests.delete(key); this.scheduleIdle();});
-    this.requests.set(key,entry);
-    this.tail=entry.task.then(()=>{},()=>{});
-    return entry.task;
+      job.resolve({...result,hit:'miss'});
+    }catch(e){job.reject(e);}
+    finally{this.requests.delete(key);this.scheduleIdle();}
   }
   async close(){
     this.stopping=true;clearTimeout(this.idle);

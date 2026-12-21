@@ -1,0 +1,71 @@
+*{box-sizing:border-box}
+:root{font:16px/1.5 "Segoe UI","Microsoft YaHei UI",sans-serif;color:#192831;background:#f4f5f2;--line:#dce2df;--accent:#fc542e;--muted:#63737d}
+body,h1,h2,p{margin:0}
+main{max-width:1100px;margin:auto;padding:clamp(20px,5vw,68px) 28px}
+header,.row,footer,.meta,.records,.stats,#generate{display:flex;align-items:center;gap:12px}
+header{margin-bottom:32px}
+h1{font-size:29px;letter-spacing:-1.3px;line-height:1.1}
+h1 span{font-weight:400;color:#64717a}
+#signal{margin-left:auto;width:42%;max-width:330px;stroke:#9eaaa8;stroke-linecap:round;stroke-width:2}
+#signal path:nth-child(n+28):nth-child(-n+39){stroke:var(--accent)}
+.studio{display:grid;grid-template-columns:260px minmax(0,1fr);align-items:start;gap:24px}
+aside,form,article{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 3px 8px #132f3c04}
+aside{padding:23px 13px 14px}
+h2{font-size:16px;font-weight:650;letter-spacing:.02em}
+aside h2{margin:0 13px 15px}
+button,textarea{font:inherit;color:inherit}
+button{background:none;border:none;cursor:pointer;transition:background .16s,color .16s}
+button:focus-visible,textarea:focus-visible{outline:3px solid #ff8d704f;outline-offset:2px}
+button:disabled{cursor:default}
+#voices{display:grid;gap:4px}
+#voices button{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:11px;font-size:15px;text-align:left}
+#voices button:before{content:"";width:14px;height:14px;border:1.5px solid #bac6ca;border-radius:50%;box-sizing:border-box;flex-shrink:0}
+#voices button:hover{background:#f4f6f6}
+#voices [aria-pressed=true],#voices [aria-pressed=true]:hover{background:#fff0e9;color:#ae3214;font-weight:600}
+#voices [aria-pressed=true]:before{border:4.5px solid var(--accent);background:white}
+section{min-width:0}
+form,article{padding:24px 26px}
+.row{justify-content:space-between}
+#langs{display:flex;padding:4px;gap:2px;background:#eff2f1;border-radius:12px}
+#langs button{font:600 14px/32px "Segoe UI",sans-serif;width:48px;border-radius:9px;color:#586a72;padding:0}
+#langs button:hover{color:#16262d}
+#langs [aria-pressed=true]{background:#26363e;color:white!important}
+textarea{display:block;resize:vertical;width:100%;min-height:155px;background:#fafbf9;border:1px solid var(--line);border-radius:14px;padding:17px 18px;font-size:18px;line-height:1.7;margin:20px 0;outline:none}
+textarea::placeholder{color:#879297}
+textarea:focus{border-color:#fb927a}
+footer{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+#time{margin-left:auto}
+#generate{background:var(--accent);color:white;font-weight:600;font-size:16px;padding:0 21px;height:46px;border-radius:12px;min-width:126px;justify-content:center}
+#generate:hover:enabled{background:#dc3d1c}
+#generate:disabled{background:#f1c3b4;color:#75321f}
+#time:not(:empty)+button{background:#26363e;color:white}
+#error:not(:empty){color:#ad311b;padding-top:12px}
+.records{margin:27px 3px 14px;gap:9px}
+#total,.tag{background:#e5e9e7;color:#505f65;border-radius:20px;font:600 13px/22px "Segoe UI",sans-serif;padding:0 9px}
+article{margin-bottom:14px}
+.meta{gap:8px;flex-wrap:wrap}
+small{margin-left:auto;color:#116b5f;background:#e6f5ef;padding:4px 10px;border-radius:20px;font-size:13px}
+p{margin:14px 0;color:#42545d;white-space:pre-wrap;overflow-wrap:anywhere}
+audio,canvas{display:block;width:100%}
+audio{height:38px}
+canvas{height:41px;margin:16px 0 10px}
+.stats{justify-content:space-between;color:var(--muted);font-size:13px;margin-top:15px;white-space:pre}
+b{color:#273842;font-variant-numeric:tabular-nums;font-weight:600}
+@media(max-width:760px){
+ main{padding:24px 15px}
+ header{margin-bottom:20px}
+ h1{font-size:23px}
+ #signal{width:31%}
+ .studio{display:block}
+ aside,form,article{padding:16px}
+ aside{margin-bottom:14px}
+ aside h2{margin:0 0 10px}
+ #voices{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ #voices button{font-size:13px;gap:0;padding:9px 1px;justify-content:center;background:#f5f6f4;white-space:nowrap}
+ #voices button:before{display:none}
+ #langs button{width:36px;font-size:13px}
+ textarea{font-size:16px;margin:14px 0;height:150px}
+ footer{gap:5px;font-size:12px;flex-wrap:wrap}
+ #generate{font-size:14px;height:42px;min-width:92px;padding:0 10px;gap:6px}
+}
+@media(max-width:364px){#voices{grid-template-columns:1fr 1fr}#langs button{width:31px}#generate svg{display:none}}

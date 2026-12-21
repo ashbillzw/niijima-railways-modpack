@@ -111,7 +111,7 @@ async function handle(req,res){
     if(health)return json({service:'ashbill-tts',disabled:cfg.lan.disabled===true,...runtime.status()});
     if(req.socket.encrypted&&cfg.lan.disabled===true)throw fault(503,'home_disabled');
     if(req.method==='GET' && req.url==='/v1/models')
-      return json({object:'list',data:[{id:cfg.model,object:'model',created:0,owned_by:'local'}]});
+      return json({object:'list',data:[...new Set(runtime.voices.map(v=>v.model))].map(id=>({id,object:'model',created:0,owned_by:'local'}))});
     if(req.method==='GET' && req.url==='/v1/voices')
       return json({voices:runtime.voices});
     if(req.method!=='POST' || req.url!=='/v1/audio/speech') throw fault(404,'not_found');
@@ -121,11 +121,12 @@ async function handle(req,res){
       const data=await body(req);
       const {input,voice,model,response_format:format='mp3',speed=1}=data;
       if(Object.keys(data).some(k=>!['input','voice','model','response_format','speed'].includes(k))) throw fault(400,'unsupported_parameter');
-      if(!runtime.voices.some(v=>v.id===voice)){
+      const selected=runtime.voices.find(v=>v.id===voice);
+      if(!selected){
         if(voice==='shizuka-zh') throw fault(503,'voice_unavailable');
         throw fault(400,'invalid_voice');
       }
-      if(model!==cfg.model && model!=='tts-1') throw fault(400,'invalid_model');
+      if(model!==selected.model && model!=='tts-1') throw fault(400,'invalid_model');
       if(typeof format!=='string' || !Object.hasOwn(formats,format)) throw fault(400,'invalid_format');
       if(typeof speed!=='number'||!(speed>=.25 && speed<=4)) throw fault(400,'invalid_speed');
       if(typeof input!=='string'||!/[\p{L}\p{N}]/u.test(input)||/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(input)) throw fault(400,'invalid_input');
