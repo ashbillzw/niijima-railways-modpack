@@ -1,4 +1,4 @@
-"""Shizuka JP, GPT-SoVITS v2ProPlus. A worker owns a single engine and processes one job at a time."""
+"""Shizuka GPT-SoVITS v2ProPlus. A worker owns a single engine and processes one job at a time."""
 import io
 import json
 import os
@@ -13,7 +13,7 @@ RATE = 32000
 ROOT = Path(__file__).resolve().parent
 
 
-def segments(text, readings):
+def segments(text, readings, limit=36):
     text = unicodedata.normalize("NFKC", text).strip()
     if readings:
         pattern = '|'.join(map(re.escape, sorted(readings, key=len, reverse=True)))
@@ -21,9 +21,9 @@ def segments(text, readings):
     for line in re.split(r'(?<=[。?!])|[\r\n]+', text):
         line = line.strip()
         while line:
-            if len(line) > 36:
-                cut = max(line.rfind(c, 10, 36) for c in '、,; ')
-                cut = cut + 1 if cut >= 10 else 36
+            if len(line) > limit:
+                cut = max(line.rfind(c, 10, limit) for c in '、,; ')
+                cut = cut + 1 if cut >= 10 else limit
             else:
                 cut = len(line)
             piece, line = line[:cut].strip(), line[cut:].strip()
@@ -143,17 +143,34 @@ class Engine:
     def __init__(self, cfg, mode):
         self.readings = cfg['readings']
         self.backend = (Onnx if mode in ('cpu','hybrid') else Native)(cfg,mode)
+        self.cfg = cfg
+        self.zh = None
 
-    def synthesize(self, text):
-        pieces = list(segments(text, self.readings))
+    def render_zh(self, text, seed):
+        with self.backend.s.torch.no_grad():
+            ids, features = self.zh.encode(text)
+            return self.backend.decoder.render(ids, seed, features)
+
+    def synthesize(self, text, mandarin=False):
+        if mandarin:
+            if not getattr(self.backend, 'decoder', None) or not self.cfg.get('zhRoot'):
+                raise RuntimeError('Mandarin requires graph and zhRoot')
+            if self.zh is None:
+                from mandarin import Mandarin
+                self.zh = Mandarin(self.cfg, self.backend.s)
+            pieces = list(segments(self.zh.normalize(text), {}, limit=24))
+            render = self.render_zh
+        else:
+            pieces = list(segments(text, self.readings))
+            render = self.backend.render
         if not 1 <= len(pieces) <= 32:
             raise ValueError('segments')
         parts = []
         total = 0
         for part in pieces:
-            a = self.backend.render(part,312)
+            a = render(part,312)
             if len(a) < len(part)*RATE*.075:
-                retry = self.backend.render(part,42)
+                retry = render(part,42)
                 if len(retry) > len(a):
                     a = retry
             peak = np.max(np.abs(a))

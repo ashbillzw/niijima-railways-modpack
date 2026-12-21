@@ -1,6 +1,7 @@
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {createHash} from 'node:crypto';
+import {existsSync} from 'node:fs';
 import {join,dirname,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {homeClient} from './relay.mjs';
@@ -86,20 +87,29 @@ export class Runtime {
       this.stopHome=new AbortController();
       this.retention=0;
     } else if(cfg.role && cfg.role!=='standalone')throw Error('invalid role');
+    this.voices=[{id:cfg.voice,language:'ja',model:cfg.model}];
+    const mandarin=this.home ? cfg.home.mandarin===true :
+      ['graph','auto'].includes(cfg.engine) && cfg.zhRoot &&
+      ['bert/config.json','bert/vocab.txt','bert/pytorch_model.bin'].every(
+        path=>existsSync(resolve(dirname(file),cfg.zhRoot,path)));
+    if(mandarin)this.voices.push({id:'shizuka-zh',language:'zh',model:cfg.model});
   }
   status(){
     return {policy:this.policy,engine:this.worker?.dead ? null : this.worker?.mode ?? null, pending:this.requests.size,
       cached:this.cache.size, fallback:this.retryAfter>Date.now()};
   }
-  async run(text) {
+  async run(text,voice) {
     const cfg=this.cfg;
+    const zh=voice==='shizuka-zh';
     if(this.home){
-      const result=await this.home(text,this.stopHome.signal);
+      const result=await this.home(text,this.stopHome.signal,voice);
       if(result)return result;
+      if(zh)throw fault(503,'voice_unavailable');
       log('home_backup');
     }
-    const preferred=cfg.engine==='auto' ? 'graph' : cfg.engine;
-    const modes=cfg.engine==='auto' ? (this.retryAfter>Date.now()?['cpu']:['graph','cpu']) : [preferred];
+    // The JP ONNX export takes only phoneme IDs. Never retry Mandarin without BERT.
+    if(zh && this.retryAfter>Date.now())throw fault(503,'voice_unavailable');
+    const modes=zh ? ['graph'] : cfg.engine==='auto' ? (this.retryAfter>Date.now()?['cpu']:['graph','cpu']) : [cfg.engine];
     const deadline=Date.now()+cfg.timeoutSeconds*1000;
     for (const mode of modes) {
       try {
@@ -112,7 +122,7 @@ export class Runtime {
           await this.worker.read(Math.max(1, Math.min(45000,deadline-Date.now())));
           log('loaded',{mode,ms:Date.now()-start});
         }
-        const wav=await this.worker.read(Math.max(1,deadline-Date.now()),text);
+        const wav=await this.worker.read(Math.max(1,deadline-Date.now()),zh ? {voice,text} : text);
         return {wav,engine:mode};
       } catch(e) {
         if(e.status===422 || this.stopping) throw e;
@@ -133,7 +143,7 @@ export class Runtime {
     log('policy',{policy});
     if((policy==='resident'||(policy==='config' && this.cfg.prewarm)) &&
         (!this.worker || this.worker.dead) && !this.requests.size){
-      this.speak('準備ができました。',new AbortController().signal,true)
+      this.speak('準備ができました。',new AbortController().signal,{warmup:true})
         .then(r=>log('warmed',{mode:r.engine})).catch(e=>log('warmup_failed',{code:e.code}));
     }
   }
@@ -148,8 +158,8 @@ export class Runtime {
     if(this.retention===0) unload();
     else this.idle=setTimeout(unload,this.retention*1000).unref();
   }
-  speak(text,signal,warmup=false){
-    const key=createHash('sha256').update(text).digest('hex');
+  speak(text,signal,{voice=this.cfg.voice,warmup=false}={}){
+    const key=createHash('sha256').update(JSON.stringify([voice,text])).digest('hex');
     const old=this.cache.get(key);
     if(old && !warmup){
       this.scheduleIdle();
@@ -168,7 +178,7 @@ export class Runtime {
     entry.task=this.tail.then(async()=>{
       if(this.stopping || [...entry.listeners].every(s=>s.aborted)) throw fault(503,'cancelled');
       if(Date.now()-queued>=this.cfg.timeoutSeconds*1000) throw fault(504,'queue_timeout');
-      const result=await this.run(text);
+      const result=await this.run(text,voice);
       const limit=this.cfg.cacheMiB*1048576;
       if(!warmup && result.wav.length<=limit){
         this.cache.set(key,result); this.bytes+=result.wav.length;

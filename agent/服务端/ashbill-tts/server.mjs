@@ -17,7 +17,7 @@ for(const [key,lo,hi] of [['port',1,65535],['threads',1,32],['maxChars',1,4096],
                         ['maxPending',1,64],['timeoutSeconds',5,600],['idleSeconds',0,86400]]) {
   if(!Number.isInteger(cfg[key]) || cfg[key]<lo || cfg[key]>hi) throw Error('invalid '+key);
 }
-if(!cfg.voice || !cfg.model || !cfg.voiceRoot || !cfg.readings ||
+if(!cfg.voice || cfg.voice==='shizuka-zh' || !cfg.model || !cfg.voiceRoot || !cfg.readings ||
    Object.entries(cfg.readings).some(([k,v])=>!k || typeof v!=='string' || !v || v.length>100))
   throw Error('invalid voice configuration');
 const state=cfg.stateDir ? resolve(dirname(file),cfg.stateDir) : join(dirname(file),'var');
@@ -113,7 +113,7 @@ async function handle(req,res){
     if(req.method==='GET' && req.url==='/v1/models')
       return json({object:'list',data:[{id:cfg.model,object:'model',created:0,owned_by:'local'}]});
     if(req.method==='GET' && req.url==='/v1/voices')
-      return json({voices:[{id:cfg.voice,language:'ja',model:cfg.model}]});
+      return json({voices:runtime.voices});
     if(req.method!=='POST' || req.url!=='/v1/audio/speech') throw fault(404,'not_found');
     if(active>=cfg.maxPending*2) throw fault(429,'queue_full');
     active++;
@@ -121,13 +121,16 @@ async function handle(req,res){
       const data=await body(req);
       const {input,voice,model,response_format:format='mp3',speed=1}=data;
       if(Object.keys(data).some(k=>!['input','voice','model','response_format','speed'].includes(k))) throw fault(400,'unsupported_parameter');
-      if(voice!==cfg.voice) throw fault(400,'invalid_voice');
+      if(!runtime.voices.some(v=>v.id===voice)){
+        if(voice==='shizuka-zh') throw fault(503,'voice_unavailable');
+        throw fault(400,'invalid_voice');
+      }
       if(model!==cfg.model && model!=='tts-1') throw fault(400,'invalid_model');
       if(typeof format!=='string' || !Object.hasOwn(formats,format)) throw fault(400,'invalid_format');
       if(typeof speed!=='number'||!(speed>=.25 && speed<=4)) throw fault(400,'invalid_speed');
       if(typeof input!=='string'||!/[\p{L}\p{N}]/u.test(input)||/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(input)) throw fault(400,'invalid_input');
       if([...input].length>cfg.maxChars) throw fault(413,'input_too_long');
-      const result=await runtime.speak(input.trim(),controller.signal);
+      const result=await runtime.speak(input.trim(),controller.signal,{voice});
       if(res.destroyed) return;
       const out=await convert(result.wav,format,speed,controller.signal);
       res.writeHead(200,{'Content-Type':formats[format][0],'Content-Length':out.length,

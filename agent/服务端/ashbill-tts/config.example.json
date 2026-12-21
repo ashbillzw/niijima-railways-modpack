@@ -12,6 +12,7 @@
   "timeoutSeconds": 90,
   "cacheMiB": 32,
   "voiceRoot": "../voice",
+  "zhRoot": null,
   "onnxPack": "../amap-voice/ort/pack",
   "cpuDeps": "../amap-voice/ort/deps",
   "gpuDeps": "../ort-gpu",

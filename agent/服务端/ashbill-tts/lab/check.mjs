@@ -33,8 +33,10 @@ async function check(noGPU){
       assert.equal(res.status,status,data.toString('utf8',0,80));
       return {data,engine:res.headers.get('x-tts-engine'),hit:res.headers.get('x-tts-cache')};
     }
+    const zh={voice:'shizuka-zh',input:'東京。'};
     if(noGPU){
       const c=await speak();assert.equal(c.engine,'cpu');assert.equal(c.data.toString('ascii',0,4),'RIFF');
+      await speak(zh,503);
       assert((await (await fetch(base+'/health')).json()).fallback);
       console.log('CPU failover OK');return;
     }
@@ -53,6 +55,16 @@ async function check(noGPU){
     assert.equal(a.engine,'graph');assert.equal(a.hit,'miss');assert.equal(b.hit,'shared');
     assert.deepEqual(a.data,b.data);assert.notDeepEqual(a.data,c.data);
     assert.equal((await speak()).hit,'hit');
+    const {voices}=await (await fetch(base+'/v1/voices',{headers})).json();
+    assert.equal(voices.some(v=>v.id===zh.voice && v.language==='zh'),!!cfg.zhRoot);
+    if(cfg.zhRoot){
+      const [jp,cn]=await Promise.all([speak({input:zh.input}),speak(zh)]);
+      assert.equal(jp.hit,'miss');assert.equal(cn.hit,'miss');
+      assert.equal(cn.engine,'graph');assert.notDeepEqual(cn.data,jp.data);
+      assert.deepEqual((await speak(zh)).data,cn.data);
+      await speak({...zh,input:'A站'},422);
+      await speak({...zh,input:'站'.repeat(401)},413);
+    }else await speak(zh,503);
     for(const fmt of ['wav','pcm','mp3','opus','flac','aac']){
       const {data}=await speak({response_format:fmt,speed:1.25});
       assert(data.length>1000);

@@ -35,10 +35,14 @@ class GraphDecoder:
             buf.copy_(new[:,1:])
         return g.ar_predict_layer(x[:, -1])
 
-    def start(self, ids):
+    def start(self, ids, features=None):
         s, g = self.s, self.g
         phones = torch.tensor([s.prompt_ids + ids], device='cuda')
-        x = g.ar_text_position(g.ar_text_embedding(phones) + g.bert_proj.bias)
+        x = g.ar_text_embedding(phones) + g.bert_proj.bias
+        if features is not None:
+            # The Japanese reference retains its zero BERT input.
+            x[:,len(s.prompt_ids):] += torch.nn.functional.linear(features, g.bert_proj.weight)
+        x = g.ar_text_position(x)
         y = g.ar_audio_position(g.ar_audio_embedding(s.prompt))
         xy = torch.cat([x,y], dim=1)
         size = xy.shape[1]
@@ -63,10 +67,10 @@ class GraphDecoder:
         self.pos.add_(1)
         return self.logits
 
-    def render(self, ids, seed):
+    def render(self, ids, seed, features=None):
         s = self.s
         torch.manual_seed(seed)
-        scores, _, _ = self.start(ids)
+        scores, _, _ = self.start(ids, features)
         history = s.prompt
         for n in range(min(300, self.width-self.size)):
             if n < 11:

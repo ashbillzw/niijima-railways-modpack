@@ -9,7 +9,7 @@ sys.stdout = sys.stderr
 root = Path(__file__).resolve().parent
 config = Path(sys.argv[1]).resolve()
 cfg = json.loads(config.read_text('utf-8-sig'))
-for key in ('voiceRoot', 'onnxPack', 'cpuDeps', 'gpuDeps'):
+for key in ('voiceRoot', 'onnxPack', 'cpuDeps', 'gpuDeps', 'zhRoot'):
     if cfg.get(key):
         cfg[key] = str((config.parent / cfg[key]).resolve())
 from synthesis import Engine
@@ -30,7 +30,13 @@ wire.write(b'RDY1')
 for line in sys.stdin.buffer:
     timer = watchdog(cfg['timeoutSeconds'])
     try:
-        audio = engine.synthesize(json.loads(line))
+        request = json.loads(line)
+        if isinstance(request, str):
+            audio = engine.synthesize(request)
+        elif request['voice'] == 'shizuka-zh':
+            audio = engine.synthesize(request['text'], mandarin=True)
+        else:
+            raise ValueError('voice')
     except (ValueError, IndexError, AssertionError, KeyError):
         audio = b''
     finally:

@@ -1,4 +1,5 @@
 import {homeClient} from '../relay.mjs';
+import {Runtime} from '../runtime.mjs';
 import {readFileSync,writeFileSync,mkdtempSync,unlinkSync,rmdirSync,existsSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {randomBytes} from 'node:crypto';
@@ -25,7 +26,7 @@ wav.write('RIFF');wav.writeUInt32LE(38,4);wav.write('WAVEfmt ',8);
 wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);
 wav.writeUInt32LE(32000,24);wav.writeUInt32LE(64000,28);
 wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34);wav.write('data',36);wav.writeUInt32LE(2,40);
-let scenario,posted=0;
+let scenario,posted=0,voice;
 const mock=https.createServer({key:readFileSync(join(dir,'key.pem')),cert:pem},async(req,res)=>{
  if(req.headers.authorization!=='Bearer '+token){res.writeHead(401);res.end();return}
  if(req.url==='/health'){
@@ -33,6 +34,9 @@ const mock=https.createServer({key:readFileSync(join(dir,'key.pem')),cert:pem},a
   res.end(JSON.stringify({service:'ashbill-tts',disabled:scenario==='off',pending:4}));return;
  }
  posted++;
+ let body='';
+ for await(const chunk of req)body+=chunk;
+ voice=JSON.parse(body).voice;
  if(scenario==='full'){res.writeHead(429);res.end();return}
  if(scenario==='slow'){await wait(400);res.end(wav);return}
  if(scenario==='cut'){req.socket.destroy();return}
@@ -49,6 +53,21 @@ try{
  scenario='off';assert.equal(await call(),null);
  for(scenario of ['offline','full','slow','cut'])await assert.rejects(call());
  assert.equal(posted,4);
+ const runtime=new Runtime({...cfg,role:'relay',engine:'cpu',maxPending:2,cacheMiB:1,
+   home:{...cfg.home,mandarin:true}},join(dir,'config.json'));
+ try{
+  const {signal}=new AbortController();
+  const zh={voice:'shizuka-zh'};
+  scenario='queued';
+  assert.equal((await runtime.speak('東京',signal)).hit,'miss');
+  assert.equal(voice,'shizuka');
+  assert.equal((await runtime.speak('東京',signal,zh)).hit,'miss');
+  assert.equal(voice,zh.voice);
+  scenario='off';
+  assert.equal((await runtime.speak('東京',signal,zh)).hit,'hit');
+  await assert.rejects(runtime.speak('上海',signal,zh),{code:'voice_unavailable'});
+  assert.equal(runtime.worker,undefined);
+ }finally{await runtime.close()}
  writeFileSync(join(dir,'token'),'x'.repeat(32));
  await assert.rejects(homeClient(cfg,join(dir,'config.json'))('a',new AbortController().signal));
 }finally{mock.close();await once(mock,'close')}

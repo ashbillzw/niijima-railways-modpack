@@ -73,13 +73,13 @@ export function homeClient(cfg,file){
       req.end(body);
     });
   }
-  return async (input,signal)=>{
+  return async (input,signal,voice=cfg.voice)=>{
     let retry=false;
     return chooseHome(async()=>{
       if(retry)await wait(probeRetryMs,undefined,{signal});
       retry=true;
       return request('/health',null,probeTimeoutMs,signal);
-    },()=>request('/v1/audio/speech',JSON.stringify({input,model:cfg.model,voice:cfg.voice,response_format:'wav'}),
+    },()=>request('/v1/audio/speech',JSON.stringify({input,model:cfg.model,voice,response_format:'wav'}),
        cfg.timeoutSeconds*1000,signal));
   };
 }
