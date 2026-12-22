@@ -65,11 +65,16 @@ public final class ClientTest {
         private final Minecraft mc;
         private final Path session;
         private final boolean resident;
+        private final boolean demo;
+        private boolean introSeen;
+        private boolean openingRequested;
+        private boolean openingMissing;
         private Path run;
         private JsonArray steps;
         private int caseNumber;
         private long nextPoll;
         private final String world;
+        private final C06Storage storage = new C06Storage();
         private int index;
         private long deadline;
         private long readySince;
@@ -84,6 +89,11 @@ public final class ClientTest {
             this.run = run;
             steps = plan.getAsJsonArray("steps");
             resident = plan.has("resident") && plan.get("resident").getAsBoolean();
+            demo = plan.has("windows") && Boolean.getBoolean("niijima.demoGuard");
+            if (demo) {
+                for (var window : plan.getAsJsonArray("windows"))
+                    openingRequested |= "C19".equals(window.getAsJsonObject().get("case").getAsString());
+            }
             world = "niijima-test-" + run.getFileName();
         }
 
@@ -120,6 +130,14 @@ public final class ClientTest {
                     LogUtils.getLogger().info("Client test step {}: {}", index, step);
                 }
                 if (System.nanoTime() >= deadline) throw new IllegalStateException("Timeout: " + observation);
+                // The server's vanilla intro can arrive well after the first client HUD.
+                // Continue only that screen, and only inside this run's private demo.
+                if (demo && ownWorld() && mc.screen instanceof net.minecraft.client.gui.screens.DemoIntroScreen intro) {
+                    LogUtils.getLogger().info("Client test: continuing past the vanilla demo intro");
+                    introSeen = true;
+                    intro.onClose();
+                    return;
+                }
                 if (!capturing && execute(step)) advance();
             } catch (Exception e) {
                 finish(e.toString());
@@ -157,6 +175,19 @@ public final class ClientTest {
             if (mc.getCurrentServer() != null || mc.hasSingleplayerServer() && mc.getSingleplayerServer().isPublished())
                 throw new IllegalStateException("Expected a private singleplayer client");
             switch (op) {
+                case "c19Opening" -> openingMissing = !C19OpeningTest.step(mc, run);
+                case "c06Storage" -> {
+                    requireWorld();
+                    return storage.tick(mc, run);
+                }
+                case "c13Voice" -> {
+                    requireWorld();
+                    return C13VoiceTest.step(mc, step.get("action").getAsString());
+                }
+                case "c24Door" -> {
+                    requireWorld();
+                    return C24.tick(mc, run);
+                }
                 case "waitScreen" -> {
                     observation = screen();
                     boolean ready = mc.getOverlay() == null && step.get("screen").getAsString().equals(observation);
@@ -196,6 +227,11 @@ public final class ClientTest {
                 }
                 case "waitWorld" -> {
                     observation = screen();
+                    if (demo && ownWorld() && !introSeen) {
+                        if (readySince == 0) readySince = System.nanoTime();
+                        // Some test pack versions do not show an intro at all.
+                        if (System.nanoTime() - readySince < TimeUnit.SECONDS.toNanos(18)) return false;
+                    }
                     return ownWorld() && mc.screen == null && mc.getOverlay() == null
                             && mc.level.hasChunkAt(mc.player.blockPosition()) && mc.player.onGround();
                 }
@@ -243,6 +279,8 @@ public final class ClientTest {
         }
 
         void finish(String error) {
+            if (error == null && openingRequested && openingMissing)
+                error = "C19: fresh opening marker missing or invalid";
             try {
                 TestKeys.release(mc);
             } catch (RuntimeException e) {

@@ -7,7 +7,7 @@ import sys
 import time
 from uuid import uuid4
 
-from run import load_steps, read, wait_for
+from run import load_steps, read, sheet_timeout, wait_for
 
 
 def submit(args):
@@ -17,7 +17,7 @@ def submit(args):
     session = root / output.name
     stopped = session / "stopped"
     exit_file = root / (output.name + ".launch.json")
-    deadline = time.monotonic() + args.timeout
+    deadline = time.monotonic() + sheet_timeout(read(args.plan) if args.plan else None, args.timeout)
     if (root / "runner.lock").read_text() != output.name or stopped.exists():
         raise RuntimeError("This session is no longer running")
     ready = read(wait_for(session / "result.json", deadline, stopped=stopped, early_exit=exit_file))
@@ -66,7 +66,7 @@ if __name__ == "__main__":
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--plan", type=Path)
     action.add_argument("--close", action="store_true")
-    parser.add_argument("--timeout", type=int, default=600)
+    parser.add_argument("--timeout", type=int)
     try:
         sys.exit(submit(parser.parse_args()))
     except (OSError, ValueError, RuntimeError) as error:

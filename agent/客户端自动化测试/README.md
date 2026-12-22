@@ -12,7 +12,26 @@
 
 ## 运行测试
 
-在已配置本地发行目录、有可用 Minecraft 账户的电脑上运行。先按《整合包更新流程》构建并登记测试包，再传入索引里的 **pack-id**。例如 `1.6.test0091` 的 pack-id 是 `88`。
+先按《整合包更新流程》构建测试包，在本地发行目录登记，再传入索引里的 **pack-id**。例如 `1.6.test0091` 的 pack-id 是 `88`。
+
+### 免登录跑固定测试单（Windows）
+
+用配套的启动器、`NewLaunch.jar` 和测试助手。给 `--data-dir` 指定独立的启动器目录，里面不能有 `accounts.json`。先按主机要求检查使用情况、后台运行和应用静音。
+
+```powershell
+# 这里的 $packId、$exe、$dataDir 和 $results 分别是本地测试包编号、启动器、隔离数据目录和结果目录。
+python ./run.py $packId --launcher $exe --data-dir $dataDir --results $results --automation-demo --case C13 --case C06
+```
+
+不传 `--case` 时执行 [smoke.json](smoke.json)，检查开屏、建世界、放置金块和退出。可选的固定单有 [C19 开屏](queue/C19/README.md)、[C13 音色选择](queue/C13/README.md)、[C06 复用键](queue/C06/README.md) 和 [C24 跨维度车门](queue/C24/README.md)。每次新装都会记录开屏。只跑 C19 时无需建世界。其他测试共用一个临时单人世界，按参数顺序执行。每张单每次最多用一次。C23 用启动器的 Qt 测试单独验收。
+
+每张单在 `plan.json` 顶层用 `"timeoutSec": 300` 指定秒数。只接受 60 到 1800 之间的整数，含两端，省略时为 600。单张可用 `--timeout` 临时覆盖。连续执行时把各单的时间相加，上例 300 + 300 共 600 秒，从游戏 JVM 启动时开始计时。前一张提前完成，省下的时间可留给下一张。每一步的 `timeout` 仍单独生效。试玩单次合计最多 5400 秒，超过时驱动拒绝启动，需拆批。驱动另留 60 秒等启动和退出，这段时间不计入游戏可运行时长。
+
+启动器会对照固定步骤和时间配置，核对本地测试版本、新装紫色 N 实例和本轮锁。游戏保留原版试玩限制，窗口隐藏，禁用多人连接、局域网开放和单人语音，游戏和内置浏览器静音。运行锁失效、计划变更或时间用完时，Java 守护线程终止进程。不要把受限试玩和 `--offline-name`、`--resident`、`--reuse`、`--foreground`、`--web-audio` 或自定义脚本合用。旧版启动器和旧版 `NewLaunch.jar` 无法执行这组新测试单。
+
+### 使用已有账号
+
+电脑上已有可用 Minecraft 账户时，按原流程运行。
 
 ```powershell
 $exe = 'D:/mydata/Repositories/PrismLauncher/install-niijima/niijima-launcher.exe'

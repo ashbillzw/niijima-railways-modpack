@@ -1,0 +1,7 @@
+{
+  "timeoutSec": 600,
+  "steps": [
+    {"op":"c24Door","timeout":240},
+    {"op":"screenshot"}
+  ]
+}
