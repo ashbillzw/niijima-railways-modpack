@@ -10,6 +10,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -47,11 +48,25 @@ final class C24 {
     private static final BlockPos RAIL = GATE.east(22);
     private static final BlockPos STATION = RAIL.south(5);
     private static final BlockPos PARK = RAIL.south(8).above(2);
+    private static final BlockPos NETHER_PARK = NETHER_GATE.west(2).south(8).above(2);
     private static final int SPACING = 12;
+    // Passes 0–1 stationary, 2–3 rolling, 4–6 split in the overworld, 7–9 split in the Nether.
+    private static final int FIRST_SPLIT = 4;
+    private static final int FIRST_NETHER = 7;
+    private static final int WALK_COUNT = 10;
 
     private enum Phase { FRAME, RAILS, LINK, STATION, BUILD, ASSEMBLE, LEAVE, APPROACH,
-        DOOR, POSITION, ALIGN, WALK, SETTLE, EXIT, RETURN }
+        DOOR, POSITION, ALIGN, WALK, SETTLE, TRANSFER, EXIT, RETURN }
     private enum Action { WAIT, PRESS, FINISHED }
+
+    // Only the render thread touches ClientDoor. The server receives values, never a client entity or world.
+    private record ClientDoor(Object body, Vec3 center) {}
+    private record ClientView(ResourceKey<Level> dimension, Vec3 feet, boolean ready, Vec3 doorCenter,
+                              JsonObject startShapes, JsonObject clippedStartShapes) {
+        boolean aligned(ServerPlayer player, double tolerance) {
+            return ready && dimension.equals(player.level().dimension()) && feet.distanceTo(player.position()) <= tolerance;
+        }
+    }
 
     private static C24 active;
     private final Path run;
@@ -60,6 +75,8 @@ final class C24 {
     private boolean walking;
     private boolean released;
     private long lastClientTick = -1;
+    private JsonObject clientStartShapes;
+    private JsonObject clientClippedStartShapes;
 
     // The integrated server thread owns the fixture and all samples below.
     private final JsonObject report = new JsonObject();
@@ -67,8 +84,11 @@ final class C24 {
     private Phase phase = Phase.FRAME;
     private long entered = -1;
     private long lastTick = -1;
+    private long renewTicketsAt;
     private Object train;
     private Object carriage;
+    private int trackedId;
+    private UUID trackedUuid;
     private BlockPos door;
     private BlockPos other;
     private BlockPos exit;
@@ -77,8 +97,11 @@ final class C24 {
     private Vec3 startDoor;
     private Vec3 normal;
     private double maxOffset;
+    private double maxClientOffset;
     private double maxAdvance;
-    private boolean leak;
+    private double maxClientAdvance;
+    private boolean overworldLeak;
+    private boolean netherLeak;
     private boolean wholeLeak;
 
     private C24(Path run, UUID owner) {
@@ -111,7 +134,11 @@ final class C24 {
             if (action == Action.FINISHED) return true;
             if (action == Action.PRESS) {
                 check(mc.screen == null && mc.getOverlay() == null, "HUD required for W");
-                String image = "C24-" + pass + (split() ? "-split" : "-whole")
+                ClientDoor observed = clientDoor(mc);
+                check(observed != null, "lost the selected client door before pressing W");
+                clientStartShapes = C24Shapes.inspect(mc.level, observed.body(), selectedDoor());
+                clientClippedStartShapes = split() ? C24Shapes.inspect(mc.level, observed.body(), oppositeDoor()) : null;
+                String image = "C24-" + pass + (split() ? "-split" : "-whole") + (netherWalk() ? "-nether" : "")
                         + (expectedOpen() ? "-open" : "-closed") + ".png";
                 Screenshot.grab(run.toFile(), image, mc.getMainRenderTarget(),
                         message -> LogUtils.getLogger().info("[C24] {} {}", image, message.getString()));
@@ -124,7 +151,7 @@ final class C24 {
         lastClientTick = mc.level.getGameTime();
         MinecraftServer server = mc.getSingleplayerServer();
         boolean finishedWalk = released;
-        Vec3 client = mc.player.position();
+        ClientView client = clientView(mc);
         pending = server.submit(() -> {
             try {
                 return sample(server, client, finishedWalk);
@@ -138,30 +165,61 @@ final class C24 {
         return false;
     }
 
-    private Action sample(MinecraftServer server, Vec3 client, boolean finishedWalk) throws Exception {
+    // The previous server task has joined before this reads the selected entity and pass.
+    private ClientView clientView(Minecraft mc) {
+        boolean ready = mc.screen == null && mc.getOverlay() == null && mc.player.level() == mc.level
+                && owner.equals(mc.player.getUUID());
+        boolean tracking = phase == Phase.POSITION || phase == Phase.ALIGN || phase == Phase.WALK || phase == Phase.SETTLE;
+        ClientDoor observed = ready && tracking ? clientDoor(mc) : null;
+        return new ClientView(mc.level.dimension(), mc.player.position(), ready,
+                observed == null ? null : observed.center(), clientStartShapes, clientClippedStartShapes);
+    }
+
+    private ClientDoor clientDoor(Minecraft mc) {
+        Entity entity = mc.level.getEntity(trackedId);
+        if (entity == null || entity.isRemoved() || !trackedUuid.equals(entity.getUUID())) return null;
+        try {
+            Object body = call(entity, "getContraption");
+            if (body == null || !visiblePair(body, selectedDoor(), oppositeDoor())) return null;
+            // Door halves can arrive in separate packets. Wait for both before moving onto the deck.
+            if (!Boolean.valueOf(expectedOpen()).equals(doorState(body))) return null;
+            return new ClientDoor(body, center(entity, selectedDoor()));
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException("C24 cannot read client carriage", error);
+        }
+    }
+
+    private Action sample(MinecraftServer server, ClientView client, boolean finishedWalk) throws Exception {
         ServerLevel level = server.overworld();
         ServerLevel nether = server.getLevel(Level.NETHER);
         ServerPlayer player = server.getPlayerList().getPlayer(owner);
-        check(!server.isPublished() && server.getPlayerCount() == 1 && player != null && player.level() == level
+        check(!server.isPublished() && server.getPlayerCount() == 1 && player != null
                 && !player.isSpectator() && server.getWorldData().getLevelName().startsWith("niijima-test-"),
-                "expected only the test player in a private overworld");
+                "expected only the test player in a private world");
         check(nether != null, "missing Nether");
+        ServerLevel side = netherWalk() ? nether : level;
+        check(player.level() == side, "unexpected server dimension");
+        check(phase == Phase.TRANSFER || client.dimension().equals(side.dimension()), "unexpected client dimension");
         long time = level.getGameTime();
         if (lastTick == time) return Action.WAIT;
         lastTick = time;
         if (entered < 0) entered = time;
         long age = time - entered;
-        check(age <= 520, "fixture did not advance for 520 ticks");
-        if (phase == Phase.FRAME || time % 40 == 0) {
-            // Vanilla portal tickets expire automatically, including on timeout.
+        if (age > 520) throw new IllegalStateException("C24 stalled on pass " + pass
+                + " for 520 ticks, server=" + side.dimension().location() + ", client=" + client.dimension().location()
+                + ", ready=" + client.ready() + ", client door=" + client.doorCenter());
+        if (time >= renewTicketsAt) {
+            // Keep both halves ticking while the only player changes dimensions. No forced chunks persist.
+            level.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(GATE), 3, GATE);
             nether.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(NETHER_GATE), 3, NETHER_GATE);
+            renewTicketsAt = time + 40;
         }
         switch (phase) {
             case FRAME -> {
                 check(!Files.exists(run.resolve("C24.json")), "fresh case required");
-                for (BlockPos p : BlockPos.betweenClosed(PARK.offset(-1, 0, -1), PARK.offset(1, 0, 1)))
-                    place(level, p, Blocks.STONE.defaultBlockState());
-                park(player);
+                platform(level, PARK);
+                platform(nether, NETHER_PARK);
+                park(player, level);
                 frame(level, GATE);
                 frame(nether, NETHER_GATE);
                 for (BlockPos p : BlockPos.betweenClosed(NETHER_GATE.offset(-20, 0, -3), NETHER_GATE.offset(-1, 6, 3)))
@@ -258,44 +316,56 @@ final class C24 {
             }
             case DOOR -> {
                 if (age < 14) break;
-                Entity entity = car(Level.OVERWORLD);
+                Entity entity = car(side.dimension());
                 Object body = visibleBody(entity);
+                trackedId = entity.getId();
+                trackedUuid = entity.getUUID();
                 if (open(body) != expectedOpen()) {
                     boolean handled = (boolean) entity.getClass().getMethod("handlePlayerInteraction",
                             Player.class, BlockPos.class, Direction.class, InteractionHand.class)
-                            .invoke(entity, player, door, Direction.NORTH, InteractionHand.MAIN_HAND);
+                            .invoke(entity, player, selectedDoor(), Direction.NORTH, InteractionHand.MAIN_HAND);
                     check(handled, "Create rejected door interaction");
                 }
                 next(Phase.POSITION);
             }
             case POSITION -> {
                 if (age < 16) break;
-                Entity entity = car(Level.OVERWORLD);
+                Entity entity = car(side.dimension());
                 check(open(visibleBody(entity)) == expectedOpen(), "door state did not settle");
-                Vec3 local = Vec3.atBottomCenterOf(door);
-                startDoor = center(entity, door);
+                Vec3 local = Vec3.atBottomCenterOf(selectedDoor());
+                startDoor = center(entity, selectedDoor());
+                // Do not place the player on a deck that the new client level hasn't received yet.
+                if (client.doorCenter() == null || client.doorCenter().distanceTo(startDoor) > .15) break;
                 normal = global(entity, local.add(0, 0, 1)).subtract(startDoor).normalize();
                 check(Math.abs(normal.z) > .999, "expected straight side door");
                 start = startDoor.subtract(normal.scale(1.5));
                 player.connection.teleport(start.x, start.y + .08, start.z, normal.z > 0 ? 0 : 180, 0);
-                maxOffset = maxAdvance = 0;
+                maxOffset = maxClientOffset = maxAdvance = maxClientAdvance = 0;
                 next(Phase.ALIGN);
             }
             case ALIGN -> {
-                if (age < 10 || client.distanceTo(player.position()) > .12) break;
+                if (age < 10 || !client.aligned(player, .12) || client.doorCenter() == null
+                        || client.doorCenter().distanceTo(startDoor) > .15) break;
                 check(player.position().distanceTo(start) < .18, "unstable initial player position");
                 if (moving()) drive(.003);
                 next(Phase.WALK);
                 return Action.PRESS;
             }
             case WALK, SETTLE -> {
-                Entity entity = car(Level.OVERWORLD);
-                check(open(visibleBody(entity)) == expectedOpen(), "door changed during walk");
-                Vec3 now = center(entity, door);
+                Entity entity = car(side.dimension());
+                Object body = visibleBody(entity);
+                boolean isOpen = open(body);
+                check(isOpen == expectedOpen(), "door changed during walk");
+                Vec3 now = center(entity, selectedDoor());
+                check(client.doorCenter() != null && client.doorCenter().distanceTo(now) <= .15,
+                        "client and server disagree about the visible door");
                 Vec3 relative = player.position().subtract(now);
+                Vec3 clientRelative = client.feet().subtract(client.doorCenter());
                 maxOffset = Math.max(maxOffset, Math.abs(relative.x));
+                maxClientOffset = Math.max(maxClientOffset, Math.abs(clientRelative.x));
                 maxAdvance = Math.max(maxAdvance, relative.dot(normal) + 1.5);
-                check(Math.abs(relative.y) < .35, "player left the test deck");
+                maxClientAdvance = Math.max(maxClientAdvance, clientRelative.dot(normal) + 1.5);
+                check(Math.abs(relative.y) < .35 && Math.abs(clientRelative.y) < .35, "player left the test deck");
                 if (phase == Phase.WALK) {
                     if (finishedWalk) {
                         drive(0);
@@ -303,38 +373,28 @@ final class C24 {
                     } else if (moving()) drive(.003);
                     break;
                 }
-                if (age < 8 || client.distanceTo(player.position()) > .15) break;
-                double movement = Math.abs(now.x - startDoor.x);
-                double advance = relative.dot(normal) + 1.5;
-                boolean passedThrough = advance >= 2;
-                JsonObject sample = new JsonObject();
-                sample.addProperty("split", split());
-                sample.addProperty("moving", moving());
-                sample.addProperty("open", expectedOpen());
-                sample.addProperty("overworldVisible", door.toShortString());
-                if (split()) sample.addProperty("netherVisible", other.toShortString());
-                sample.addProperty("playerWidth", player.getBbWidth());
-                sample.addProperty("doorX", now.x);
-                sample.addProperty("travelX", movement);
-                sample.addProperty("maxOffsetX", maxOffset);
-                sample.addProperty("maxAdvance", maxAdvance);
-                sample.addProperty("serverAdvance", advance);
-                sample.addProperty("clientAdvance", client.subtract(now).dot(normal) + 1.5);
-                passes.add(sample);
-                save();
-                LogUtils.getLogger().info("[C24] walk {}", sample);
-                check(maxOffset <= .19, "off-centre walk");
-                check(moving() ? movement > .005 : movement <= .005, "unexpected train movement");
-                if (expectedOpen()) check(passedThrough, "open-door control blocked");
-                else if (passedThrough && split()) leak = true;
-                else if (passedThrough) wholeLeak = true;
-                else check(advance >= .15 && maxAdvance <= 1.25, "closed-door control inconclusive");
-                park(player);
+                if (age < 8 || !client.aligned(player, .15)) break;
+                recordWalk(side, player, body, now, isOpen, client);
                 pass++;
-                next(pass == 4 ? Phase.APPROACH : pass == 7 ? Phase.EXIT : Phase.DOOR);
+                ServerLevel target = netherWalk() ? nether : level;
+                park(player, target);
+                if (target != side) next(Phase.TRANSFER);
+                else next(pass == FIRST_SPLIT ? Phase.APPROACH : Phase.DOOR);
+            }
+            case TRANSFER -> {
+                // Keep the train straddling the portal until both ends acknowledge the player's new level.
+                drive(0);
+                BlockPos platform = netherWalk() ? NETHER_PARK : PARK;
+                if (age < 10 || !client.aligned(player, .12)) break;
+                check(player.position().distanceTo(Vec3.atBottomCenterOf(platform.above())) < .18,
+                        "player missed the transfer platform");
+                visibleBody(car(side.dimension()));
+                report.addProperty(netherWalk() ? "playerEnteredNether" : "playerReturned", true);
+                save();
+                next(netherWalk() ? Phase.DOOR : Phase.EXIT);
             }
             case EXIT -> {
-                if (car(Level.OVERWORLD) != null || car(Level.NETHER) == null) {
+                if (car(Level.OVERWORLD) != null || !wholeAt(Level.NETHER)) {
                     drive(.14);
                     break;
                 }
@@ -344,21 +404,77 @@ final class C24 {
             }
             case RETURN -> {
                 if (age < 12) break;
-                if (car(Level.NETHER) != null || car(Level.OVERWORLD) == null) {
+                if (car(Level.NETHER) != null || !wholeAt(Level.OVERWORLD)) {
                     drive(-.14);
                     break;
                 }
                 drive(0);
                 report.addProperty("returned", true);
-                report.addProperty("splitClosedLeak", leak);
-                report.addProperty("wholeClosedLeak", wholeLeak);
                 save();
                 check(!wholeLeak, "player crossed a visible closed door with the whole train in the overworld");
-                check(!leak, "player crossed a visible closed door while the train straddled the portal");
+                check(!overworldLeak && !netherLeak, "player crossed a visible closed door while the train straddled the portal");
                 return Action.FINISHED;
             }
         }
         return Action.WAIT;
+    }
+
+    private void recordWalk(ServerLevel side, ServerPlayer player, Object body, Vec3 now, boolean isOpen, ClientView client) {
+        double movement = Math.abs(now.x - startDoor.x);
+        double advance = player.position().subtract(now).dot(normal) + 1.5;
+        double clientAdvance = client.feet().subtract(client.doorCenter()).dot(normal) + 1.5;
+        JsonObject sample = new JsonObject();
+        sample.addProperty("pass", pass);
+        sample.addProperty("dimension", side.dimension().location().toString());
+        sample.addProperty("clientDimension", client.dimension().location().toString());
+        sample.addProperty("selectedDoor", selectedDoor().toShortString());
+        if (split()) sample.addProperty("clippedDoor", oppositeDoor().toShortString());
+        sample.addProperty("split", split());
+        sample.addProperty("moving", moving());
+        sample.addProperty("open", isOpen);
+        sample.addProperty("overworldVisible", door.toShortString());
+        if (split()) sample.addProperty("netherVisible", other.toShortString());
+        sample.addProperty("playerWidth", player.getBbWidth());
+        sample.addProperty("doorX", now.x);
+        sample.addProperty("travelX", movement);
+        sample.addProperty("maxOffsetX", maxOffset);
+        sample.addProperty("maxClientOffsetX", maxClientOffset);
+        sample.addProperty("playerSyncError", client.feet().distanceTo(player.position()));
+        sample.addProperty("doorSyncError", client.doorCenter().distanceTo(now));
+        sample.addProperty("maxAdvance", maxAdvance);
+        sample.addProperty("maxClientAdvance", maxClientAdvance);
+        sample.addProperty("serverAdvance", advance);
+        sample.addProperty("clientAdvance", clientAdvance);
+        sample.add("clientDoorShapesAtStart", client.startShapes());
+        sample.add("doorShapes", C24Shapes.inspect(side, body, selectedDoor()));
+        if (split()) {
+            sample.add("clientClippedDoorShapesAtStart", client.clippedStartShapes());
+            sample.add("clippedDoorShapes", C24Shapes.inspect(side, body, oppositeDoor()));
+        }
+        passes.add(sample);
+        LogUtils.getLogger().info("[C24] walk {}", sample);
+
+        boolean passedThrough = advance >= 2;
+        check(maxOffset <= .19 && maxClientOffset <= .19, "off-centre walk");
+        check((clientAdvance >= 2) == passedThrough, "client and server disagree about passage");
+        check(moving() ? movement > .005 : movement <= .005, "unexpected train movement");
+        if (isOpen) check(passedThrough, "open-door control blocked");
+        else if (passedThrough) {
+            if (!split()) wholeLeak = true;
+            else if (netherWalk()) netherLeak = true;
+            else overworldLeak = true;
+        } else {
+            check(advance >= .15 && clientAdvance >= .15 && maxAdvance <= 1.25 && maxClientAdvance <= 1.25,
+                    "closed-door control inconclusive");
+        }
+        // Do not publish a negative result for a side until all of its controls have completed.
+        if (pass + 1 == FIRST_SPLIT) report.addProperty("wholeClosedLeak", wholeLeak);
+        if (pass + 1 == FIRST_NETHER) report.addProperty("overworldSplitClosedLeak", overworldLeak);
+        if (pass + 1 == WALK_COUNT) {
+            report.addProperty("netherSplitClosedLeak", netherLeak);
+            report.addProperty("splitClosedLeak", overworldLeak || netherLeak);
+        }
+        save();
     }
 
     private void next(Phase value) {
@@ -377,21 +493,41 @@ final class C24 {
     }
 
     private boolean split() {
-        return pass >= 4;
+        return pass >= FIRST_SPLIT;
     }
 
     private boolean moving() {
         return pass >= 2;
     }
 
-    private boolean expectedOpen() {
-        return pass == 1 || pass == 3 || pass == 5;
+    private boolean netherWalk() {
+        return pass >= FIRST_NETHER && pass < WALK_COUNT;
     }
 
-    private static void park(ServerPlayer player) {
+    private BlockPos selectedDoor() {
+        return netherWalk() ? other : door;
+    }
+
+    private BlockPos oppositeDoor() {
+        return netherWalk() ? door : other;
+    }
+
+    private boolean expectedOpen() {
+        return pass == 1 || pass == 3 || pass == FIRST_SPLIT + 1 || pass == FIRST_NETHER + 1;
+    }
+
+    private static void platform(ServerLevel level, BlockPos floor) {
+        for (BlockPos p : BlockPos.betweenClosed(floor.offset(-1, 0, -1), floor.offset(1, 3, 1)))
+            place(level, p, (p.getY() == floor.getY() ? Blocks.STONE : Blocks.AIR).defaultBlockState());
+    }
+
+    private static void park(ServerPlayer player, ServerLevel level) {
+        BlockPos floor = level.dimension().equals(Level.NETHER) ? NETHER_PARK : PARK;
+        Vec3 feet = Vec3.atBottomCenterOf(floor.above());
         player.getAbilities().flying = false;
         player.onUpdateAbilities();
-        player.connection.teleport(PARK.getX() + .5, PARK.getY() + 1, PARK.getZ() + .5, 180, 0);
+        if (player.level() == level) player.connection.teleport(feet.x, feet.y, feet.z, 180, 0);
+        else player.teleportTo(level, feet.x, feet.y, feet.z, 180, 0);
     }
 
     private static void frame(ServerLevel level, BlockPos base) {
@@ -478,39 +614,60 @@ final class C24 {
         return global(entity, Vec3.atBottomCenterOf(pos));
     }
 
-    private Entity car(net.minecraft.resources.ResourceKey<Level> dimension) throws ReflectiveOperationException {
+    private Entity car(ResourceKey<Level> dimension) throws ReflectiveOperationException {
         // getDimensional() would create a missing record and invalidate this cross-dimension check.
-        Object side = carriage.getClass().getMethod("getDimensionalIfPresent", net.minecraft.resources.ResourceKey.class)
+        Object side = carriage.getClass().getMethod("getDimensionalIfPresent", ResourceKey.class)
                 .invoke(carriage, dimension);
         if (side == null) return null;
         Reference<?> ref = (Reference<?>) field(side, "entity");
         Entity entity = ref == null ? null : (Entity) ref.get();
-        return entity == null || entity.isRemoved() ? null : entity;
+        if (entity == null || entity.isRemoved()) return null;
+        check(entity.level().dimension().equals(dimension), "unexpected carriage dimension");
+        return entity;
     }
 
     private static boolean hidden(Object body, BlockPos pos) throws ReflectiveOperationException {
         return (boolean) body.getClass().getMethod("isHiddenInPortal", BlockPos.class).invoke(body, pos);
     }
 
+    private boolean wholeAt(ResourceKey<Level> dimension) throws ReflectiveOperationException {
+        Entity entity = car(dimension);
+        return entity != null && (boolean) call(call(entity, "getContraption"), "notInPortal");
+    }
+
+    private boolean visiblePair(Object body, BlockPos visible, BlockPos opposite) throws ReflectiveOperationException {
+        return (boolean) call(body, "notInPortal") != split()
+                && !hidden(body, visible) && !hidden(body, visible.above())
+                && hidden(body, opposite) == split() && hidden(body, opposite.above()) == split();
+    }
+
     private Object visibleBody(Entity entity) throws ReflectiveOperationException {
-        check(entity != null, "missing overworld entity");
+        check(entity != null, "missing carriage on the player's side");
         Object body = call(entity, "getContraption");
-        check((boolean) call(body, "notInPortal") != split() && !hidden(body, door), "door not on visible side");
+        check(visiblePair(body, selectedDoor(), oppositeDoor()), "unexpected door visibility on player's side");
         if (split()) {
-            Entity opposite = car(Level.NETHER);
-            check(opposite != null, "missing Nether half");
+            Entity opposite = car(netherWalk() ? Level.OVERWORLD : Level.NETHER);
+            check(opposite != null, "missing carriage in the opposite dimension");
             Object far = call(opposite, "getContraption");
-            check(!(boolean) call(far, "notInPortal") && hidden(body, other) && !hidden(far, other) && hidden(far, door),
-                    "expected one visible door on each side of the portal");
+            check(visiblePair(far, oppositeDoor(), selectedDoor()), "expected complementary portal cutoffs");
         }
         return body;
     }
 
-    private boolean open(Object body) throws ReflectiveOperationException {
+    private Boolean doorState(Object body) throws ReflectiveOperationException {
         Map<BlockPos, StructureBlockInfo> blocks = blocks(body);
-        boolean open = blocks.get(door).state().getValue(DoorBlock.OPEN);
-        check(open == blocks.get(door.above()).state().getValue(DoorBlock.OPEN), "door halves disagree");
-        return open;
+        BlockPos target = selectedDoor();
+        StructureBlockInfo lower = blocks.get(target);
+        StructureBlockInfo upper = blocks.get(target.above());
+        if (lower == null || upper == null) return null;
+        boolean open = lower.state().getValue(DoorBlock.OPEN);
+        return open == upper.state().getValue(DoorBlock.OPEN) ? open : null;
+    }
+
+    private boolean open(Object body) throws ReflectiveOperationException {
+        Boolean state = doorState(body);
+        check(state != null, "door halves missing or disagree");
+        return state;
     }
 
     private void drive(double speed) throws ReflectiveOperationException {
