@@ -1,0 +1,7 @@
+# Keep the authored files and the manifest identical on all checkouts.
+* text=auto eol=lf
+*.bbmodel binary
+*.glb binary
+*.zip binary
+*.png binary
+models/**/models/*.json text eol=lf -diff

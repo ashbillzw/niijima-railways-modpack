@@ -1,0 +1,12 @@
+{
+  "variant": 3,
+  "model": "shizuka_ss001_03",
+  "release": "ss001-03-static-face-r3",
+  "reference_angles": {
+    "portrait": "-Yaw 23 -Pitch 4.5 -W 1024 -H 1536 -CY 20.20 -CX 0.05 -Span 42.96 -SS 4 -Samples 208 -Focal 295",
+    "faceTurn": "-Yaw '-23,0,23' -Pitch 4.5 -CY 35.55 -Span 13.11 -W 516 -H 512 -SS 4 -Samples 196 -Focal 965",
+    "fullTurn": "-Yaw '0,90,180,-90' -Pitch 0 -W 484 -H 984 -CY 20.241 -Span 43.653 -SS 3 -Samples 156 -Focal 0",
+    "nose": "-Yaw '-44,-23,0,23,44' -Pitch 0 -CY 33.911 -Span 6.37 -W 409 -H 316 -SS 4 -Samples 180 -Focal 979"
+  },
+  "generator_python": "3.12.8"
+}
