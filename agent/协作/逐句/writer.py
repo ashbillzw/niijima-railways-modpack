@@ -61,6 +61,12 @@ def write(path,data):
 def read(doc):
     return json.loads((folder(doc)/"current.json").read_bytes())
 
+def review_file(doc):
+    if doc=="c17":
+        return SNAP
+    if doc=="c17-returning" and SNAP:
+        return SNAP.with_name("老玩家审稿.json")
+
 def save(s):
     p = folder(s["id"])
     s["rev"] += 1
@@ -69,11 +75,12 @@ def save(s):
     if cur.exists():
         write(p/"previous.json",cur.read_bytes())
     data=(json.dumps(s,ensure_ascii=False,indent=1)+"\n").encode()
-    if s["id"]=="c17" and SNAP:
-        SNAP.parent.mkdir(parents=True,exist_ok=True)
-        if SNAP.exists() and cur.exists() and json.loads(SNAP.read_bytes()) != json.loads(cur.read_bytes()):
+    review=review_file(s["id"])
+    if review:
+        review.parent.mkdir(parents=True,exist_ok=True)
+        if review.exists() and cur.exists() and json.loads(review.read_bytes()) != json.loads(cur.read_bytes()):
             raise OSError("C17 snapshot changed on disk. Compare the two drafts before editing.")
-        write(SNAP,data)
+        write(review,data)
     write(cur,data)
 
 def listing():
@@ -110,17 +117,22 @@ def create(doc,title="",batches=None,body=""):
         return s
 
 def init():
-    if SNAP and SNAP.is_file():
-        with lock(folder("c17")):
-            local=folder("c17")/"current.json"
+    for doc in ("c17-returning","c17"):
+        review=review_file(doc)
+        if not review or not review.is_file():
+            continue
+        with lock(folder(doc)):
+            local=folder(doc)/"current.json"
+            data=review.read_bytes()
+            saved=json.loads(data)
+            if saved["id"]!=doc:
+                raise ValueError(f"invalid snapshot for {doc}")
             if not local.exists():
-                data=SNAP.read_bytes()
-                if json.loads(data)["id"]!="c17":
-                    raise ValueError("invalid C17 snapshot")
                 write(local,data)
-            elif json.loads(local.read_bytes())!=json.loads(SNAP.read_bytes()):
-                raise OSError("C17 draft differs from the repository. Compare drafts before starting.")
-        return read("c17")
+            elif json.loads(local.read_bytes())!=saved:
+                raise OSError(f"{doc} differs from the repository. Compare drafts before starting.")
+        if doc=="c17":
+            return saved
     seed=json.loads((HERE/"c17.json").read_text(encoding="utf8"))
     return create(seed["id"],seed["title"],seed["batches"])
 
