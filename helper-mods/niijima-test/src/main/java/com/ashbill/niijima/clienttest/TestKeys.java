@@ -66,6 +66,29 @@ public final class TestKeys {
         return true;
     }
 
+    // C06 must lift either modifier without faking a release/press of the other one.
+    static void setModifier(Minecraft mc, int key, boolean down) {
+        int flag = modifier(key);
+        long handle = mc.getWindow().getWindow();
+        if (flag == 0 || (count > 0 && window != handle) || isHeld(handle, key) == down)
+            throw new IllegalStateException("Invalid test modifier transition: " + key);
+        if (down) {
+            if (count == held.length || (modifiers & flag) != 0)
+                throw new IllegalStateException("Duplicate or excess test modifier: " + key);
+            window = handle;
+            held[count++] = key;
+            modifiers |= flag;
+        } else {
+            int i = 0;
+            while (held[i] != key) i++;
+            System.arraycopy(held, i + 1, held, i, --count - i);
+            modifiers &= ~flag;
+        }
+        mc.keyboardHandler.keyPress(handle, key, GLFW.glfwGetKeyScancode(key),
+                down ? GLFW.GLFW_PRESS : GLFW.GLFW_RELEASE, modifiers);
+        if (count == 0) window = 0;
+    }
+
     static void release(Minecraft mc) {
         try {
             while (count > 0) {

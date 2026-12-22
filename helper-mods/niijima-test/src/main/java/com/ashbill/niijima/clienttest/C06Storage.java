@@ -4,7 +4,6 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.MouseHandler;
 import net.minecraft.client.Screenshot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -23,7 +22,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.io.IOException;
-import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
@@ -38,8 +36,9 @@ final class C06Storage {
     private static final String PAD = "maid_storage_manager:progress_pad";
     private static final String JETPACK = "create_jetpack:jetpack";
 
-    private interface Action { void execute() throws IOException, ReflectiveOperationException; }
-    private record Stage(String name, int delayMs, Action action) {}
+    interface Action { void execute() throws IOException, ReflectiveOperationException; }
+    interface Poll { boolean tick() throws IOException, ReflectiveOperationException; }
+    private record Stage(String name, int delayMs, Poll action) {}
     private final ArrayDeque<Stage> stages = new ArrayDeque<>();
     private final JsonArray observations = new JsonArray();
     private final JsonArray failures = new JsonArray();
@@ -62,7 +61,13 @@ final class C06Storage {
         }
         if (job != null) {
             if (!job.isDone()) return false;
-            job.join();
+            try {
+                job.join();
+            } catch (RuntimeException e) {
+                failures.add("C06 server: " + e);
+                save("server error");
+                throw e;
+            }
             job = null;
             ready = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(syncDelay);
         }
@@ -72,30 +77,44 @@ final class C06Storage {
             return true;
         }
 
-        Stage stage = stages.remove();
+        Stage stage = stages.element();
         try {
-            stage.action().execute();
+            if (!stage.action().tick()) return false;
         } catch (ReflectiveOperationException | RuntimeException e) {
             failures.add(stage.name() + ": " + e);
+            save(stage.name());
             throw new IllegalStateException("C06 " + stage.name(), e);
-        } finally {
-            JsonObject progress = new JsonObject();
-            progress.addProperty("stage", stage.name());
-            progress.addProperty("platform", origin.toShortString());
-            progress.add("observations", observations);
-            progress.add("failures", failures);
-            Files.writeString(output.resolve("checks.json"), progress.toString());
         }
+        stages.remove();
+        save(stage.name());
         if (job != null) syncDelay = stage.delayMs();
         else ready = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(stage.delayMs());
         return false;
     }
 
-    private void after(String name, int delay, Action action) {
-        stages.add(new Stage(name, delay, action));
+    private void save(String stage) throws IOException {
+        JsonObject progress = new JsonObject();
+        progress.addProperty("suite", "c06-scroll-v2");
+        progress.addProperty("stage", stage);
+        if (!stages.isEmpty()) progress.addProperty("next", stages.element().name());
+        progress.addProperty("platform", origin.toShortString());
+        progress.add("observations", observations);
+        progress.add("failures", failures);
+        Files.writeString(output.resolve("checks.json"), progress.toString());
     }
 
-    private void check(boolean ok, String condition) {
+    void after(String name, int delay, Action action) {
+        stages.add(new Stage(name, delay, () -> {
+            action.execute();
+            return true;
+        }));
+    }
+
+    void until(String name, Poll action) {
+        stages.add(new Stage(name, 0, action));
+    }
+
+    void check(boolean ok, String condition) {
         if (!ok) failures.add(condition);
     }
 
@@ -122,6 +141,7 @@ final class C06Storage {
                     || !mc.level.getBlockState(origin.offset(-2, 1, 4)).is(Blocks.CHEST)
                     || !boundTo(1, 2) || !boundTo(2, -2)
                     || !isItem(slot(3), GUIDE) || !isItem(slot(4), PAD)
+                    || !isItem(slot(5), "minecraft:stone") || !isItem(slot(6), "maid_storage_manager:logistics_guide")
                     || !isItem(mc.player.getItemBySlot(EquipmentSlot.CHEST), JETPACK))
                 throw new IllegalStateException("Expected two bound storage markers and the C06 hotbar");
             initialEngine = engine();
@@ -178,18 +198,16 @@ final class C06Storage {
         release();
         after("G restored", 100, () -> check(recordEngine("G-twice", "hud") == initialEngine, "second G did not restore the jetpack"));
 
-        wheel("plain-empty", 0, false, 1);
-        wheel("alt-empty", 0, true, 1);
-        wheel("alt-storage", 1, true, 2);
-        wheel("alt-guide", 3, true, 3);
-        wheel("alt-pad", 4, true, 4);
-        wheel("guide-after-release", 3, false, 4);
+        C06Scroll scroll = new C06Scroll(mc, this);
+        scroll.walking();
         select(0);
         frame("end", 0, false, 0);
+        scroll.driving();
+        select(0);
         after("bindings retained", 0, () -> check(boundTo(1, 2) && boundTo(2, -2), "storage bindings changed"));
     }
 
-    private void server(java.util.function.Consumer<ServerPlayer> action) {
+    void server(java.util.function.Consumer<ServerPlayer> action) {
         UUID id = mc.player.getUUID();
         var server = mc.getSingleplayerServer();
         String ownWorld = server.getWorldData().getLevelName();
@@ -214,8 +232,10 @@ final class C06Storage {
         inventory.setItem(0, ItemStack.EMPTY);
         inventory.setItem(1, bind(player, origin.offset(2, 1, 4)));
         inventory.setItem(2, bind(player, origin.offset(-2, 1, 4)));
-        inventory.setItem(3, item(GUIDE));
+        inventory.setItem(3, C06Items.guide());
         inventory.setItem(4, item(PAD));
+        inventory.setItem(5, item("minecraft:stone"));
+        inventory.setItem(6, C06Items.logistics());
         player.setItemSlot(EquipmentSlot.CHEST, item(JETPACK));
         player.inventoryMenu.broadcastChanges();
     }
@@ -279,7 +299,7 @@ final class C06Storage {
         return active;
     }
 
-    private JsonObject sample(String name, int expectedSlot, boolean alt) throws ReflectiveOperationException {
+    JsonObject sample(String name, int expectedSlot, boolean alt) throws ReflectiveOperationException {
         JsonObject row = new JsonObject();
         observations.add(row);
         row.addProperty("name", name);
@@ -323,33 +343,4 @@ final class C06Storage {
         });
     }
 
-    private void wheel(String name, int from, boolean alt, int to) {
-        select(from);
-        if (alt) press("ALT", 200);
-        after(name + " scroll", 600, () -> {
-            sample(name + "-before", from, alt);
-            Method callback;
-            try {
-                callback = MouseHandler.class.getDeclaredMethod("onScroll", long.class, double.class, double.class);
-            } catch (NoSuchMethodException production) {
-                callback = MouseHandler.class.getDeclaredMethod("m_91526_", long.class, double.class, double.class);
-            }
-            callback.setAccessible(true);
-            callback.invoke(mc.mouseHandler, mc.getWindow().getWindow(), 0.0, -1.0);
-        });
-        after(name + " verify", 80, () -> {
-            JsonObject row = sample(name + "-after", to, alt);
-            var tag = slot(from).getTag();
-            if (alt && from == 3) {
-                int special = tag == null ? 0 : tag.getInt("special");
-                row.addProperty("special", special);
-                check(special != 0, "guide did not change special mode");
-            } else if (alt && from == 4) {
-                String selecting = tag == null ? "" : tag.getString("selecting");
-                row.addProperty("selecting", selecting);
-                check(!selecting.isEmpty() && !"Viewing".equals(selecting), "pad did not change selection");
-            }
-        });
-        if (alt) release();
-    }
 }
