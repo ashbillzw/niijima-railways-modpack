@@ -136,7 +136,7 @@ public final class VoiceServiceTest {
         return library.synthesize(OWNER, voice, TEXT).get(15, TimeUnit.SECONDS);
     }
 
-    private static void upload(DiscLibrary library, int port) throws Exception {
+    private static DiscLibrary.Track upload(DiscLibrary library, int port) throws Exception {
         var ticket = library.upload(OWNER);
         URI url = URI.create("http://" + HOST + ":" + port + ticket.path());
         var upload = HttpRequest.newBuilder(url).timeout(Duration.ofSeconds(5))
@@ -144,7 +144,38 @@ public final class VoiceServiceTest {
                 .PUT(HttpRequest.BodyPublishers.ofByteArray(silent(4))).build();
         var client = HttpClient.newBuilder().proxy(ProxySelector.of(null)).build();
         check(client.send(upload, HttpResponse.BodyHandlers.discarding()).statusCode() == 202, "file rejected");
-        check(ticket.result().get(15, TimeUnit.SECONDS).seconds() > 0, "invalid file track");
+        var track = ticket.result().get(15, TimeUnit.SECONDS);
+        check(track.seconds() > 0, "invalid file track");
+        return track;
+    }
+
+    // Exercise the loopback playback handler without ever decoding to an audio device.
+    private static void readBack(HttpClient client, DiscLibrary.Track track, Path tracks, String base) throws Exception {
+        String prefix = base + "create-cn/";
+        check(track.url().startsWith(prefix), "track is outside the test library");
+        String name = track.url().substring(prefix.length());
+        check(name.matches("[0-9a-f]{64}\\.mp3"), "unexpected local track name");
+        byte[] expected = Files.readAllBytes(tracks.resolve(name));
+        int size = expected.length;
+        check(size > 32, "empty or truncated MP3");
+        URI uri = URI.create(prefix + name);
+        var head = client.send(HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(5))
+                .method("HEAD", HttpRequest.BodyPublishers.noBody()).build(), HttpResponse.BodyHandlers.ofByteArray());
+        check(head.statusCode() == 200 && head.body().length == 0
+                && head.headers().firstValueAsLong("Content-Length").orElse(-1) == size
+                && "audio/mpeg".equals(head.headers().firstValue("Content-Type").orElse(""))
+                && "bytes".equals(head.headers().firstValue("Accept-Ranges").orElse("")), "incorrect track headers");
+
+        int middle = size / 2;
+        for (int start : new int[]{0, middle}) {
+            int end = start == 0 ? middle - 1 : size - 1;
+            String range = "bytes=" + start + "-" + (start == 0 ? Integer.toString(end) : "");
+            var part = client.send(HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(5))
+                    .header("Range", range).build(), HttpResponse.BodyHandlers.ofByteArray());
+            check(part.statusCode() == 206 && ("bytes " + start + "-" + end + "/" + size)
+                    .equals(part.headers().firstValue("Content-Range").orElse("")), "incorrect range " + range);
+            check(Arrays.equals(part.body(), Arrays.copyOfRange(expected, start, end + 1)), "wrong track bytes " + range);
+        }
     }
 
     private void run(Path root, String ffmpeg) throws Exception {
@@ -180,11 +211,16 @@ public final class VoiceServiceTest {
                         products.add(product);
                     }
                     check(products.stream().distinct().count() == ids.size(), "different voice variants shared one product");
-                    upload(library, port);
+                    products.add(upload(library, port));
                 }
             }
             if (ffmpeg != null) {
                 try (var library = DiscLibrary.open(config)) {
+                    // Read each original URL before issuing another burn or upload.
+                    var player = HttpClient.newBuilder().proxy(ProxySelector.of(null))
+                            .followRedirects(HttpClient.Redirect.NEVER).build();
+                    for (var product : products) readBack(player, product, root.resolve("library/tracks"), base);
+                    check(upload(library, port).equals(products.get(EXPECTED.size())), "file changed across reopen");
                     check(burn(library, "").equals(products.get(3)), "legacy default missed persistent cache");
                 }
             }
@@ -196,6 +232,8 @@ public final class VoiceServiceTest {
             result.add("sameTextRequests", JSON.toJsonTree(requests));
             result.addProperty("legacySingleLanguage", true);
             result.addProperty("mp3CacheAndUpload", ffmpeg == null ? "not run" : "passed");
+            result.addProperty("tracksReadAfterReopen", products.size());
+            result.addProperty("rangeReadAndFileReuse", ffmpeg == null ? "not run" : "passed");
             result.addProperty("service", "loopback mock with silent WAV");
             Files.writeString(root.resolve("result.json"), result.toString());
             System.out.println(result);

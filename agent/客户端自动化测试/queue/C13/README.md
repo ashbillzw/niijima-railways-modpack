@@ -22,4 +22,10 @@ python -B test_service.py --jdk $jdk --mod $trainResyncJar --gson $gsonJar --res
 
 另在同一个独立电脑界面切换语音、文件、唱片复制三种来源。日志里 `C13 source state: passed` 表示语音字数上限、复制信息和取消后恢复网址、标题、时长及只读开关都通过。`file drop` 表示游戏接收了模拟拖入的路径，`file selection only` 表示只测了选中路径后的状态。两者都不会弹出文件选择器。
 
+## 重开曲库后读取原网址
+
+用上面带 `--ffmpeg` 的命令。测试以 1.6.0.eg 的本机回环接口为基线，重开曲库后先读取 4 次语音和 1 次文件上传生成的原网址，再上传一次相同文件。先检查 HEAD 的长度、媒体类型和分段读取支持，再读取前半和从中点到末尾两段。两段都要返回 206 和正确区间，内容逐字节匹配本地 MP3。重复上传应得到相同网址和时长。
+
+通过时 `fixture/result.json` 中 `tracksReadAfterReopen` 为 5，`rangeReadAndFileReuse` 为 `passed`。不带 FFmpeg 时这两项为 0 和 `not run`。保留原有 `mp3CacheAndUpload` 结果。见 [2026-12-22 离线回归](../../待自动测试.md#2026-12-22-离线回归)。
+
 回环测试使用静音素材。实际听感、系统选文件、真实电脑容器刻录和出盘仍需另外验收。
