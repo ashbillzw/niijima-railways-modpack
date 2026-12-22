@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>逐句</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/style.css">
+</head><body>
+<header><div class="bar">
+<span class="logo"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="currentColor"/><g stroke="#fafff7" stroke-linecap="round" fill="none" stroke-width="2.2"><path d="M8 23l3-7 11-9 4 4-10 10-8 2ZM12 16l4 4M20 9l4 4M18 25h8"/></g></svg>逐句</span>
+<div class="switch"><button data-icon="down" id="docs" aria-label="逐句" aria-expanded="false"></button><div id="menu" hidden></div></div>
+<button id="new" data-icon="plus" title="新建"></button>
+<span class="spacer"></span>
+<nav><button id="undo" data-icon="undo" title="撤销" disabled></button><button id="redo" data-icon="redo" title="重做" disabled></button><i></i>
+<button id="copy" data-icon="copy" title="复制全文"></button><button id="export" data-icon="export" title="导出"></button></nav>
+</div></header>
+<main>
+<section class="paper">
+<div class="topline"><input id="title" maxlength="180" autocomplete="off" spellcheck="false" aria-label="逐句">
+<svg id="isles" viewBox="0 0 220 75" aria-hidden="true">
+<circle cx="160" cy="24" r="13" fill="#eaa06d"/>
+<path fill="#e5ede8" d="M32 53l21-6 11-5 12 2 23-8 11 2 10 4 21-7 11 3 26 11 14 4Z"/>
+<path fill="#c9ded6" d="M69 53l16-4 8-5 6-2 8 1 9 5 10-3 8-5 10 1 6 3 2 2 14 4 14-2 8-5 14 5 9 5Z"/>
+<g fill="none" stroke="#75a69d" stroke-width="1.15" stroke-linecap="round"><path d="M9 57h196m-178 4h44m94 0h30m-64 4h45m-82-4h38m-85 5h15m16 1h30m18 3h16m-97-1h5"/>
+<path d="M105 19q4-1 6 2 2-4 6-4m7-6q3 0 4 2 2-3 5-3" stroke="#407669"/></g>
+<g stroke="#356b61" stroke-width="1.2" stroke-linejoin="round" fill="none">
+<path d="M29 53h158m-130 0v5m43-5v5m44-5v5M78 53V24m-5 4h11m65 25V28m-5 3h10M42 25q19 4 36 3 37 6 71 3 14 2 32 1M42 34h139"/>
+<path d="M100 39l6-5 6 5M59 52V41l2-2h85l4 4v9Z" fill="#fdfbf5"/>
+<path d="M60 49h89" stroke="#287b6b" stroke-width="2"/>
+<path d="M87 39v13m30-13v13m24-13v13"/>
+</g><path fill="#346c62" d="M62 42h4v4h-4zm6 0h5v4h-5zm7 0h5v4h-5zm7 0h3v4h-3zm8 0h4v4h-4zm6 0h5v4h-5zm7 0h5v4h-5zm7 0h4v4h-4zm10 0h4v4h-4zm6 0h5v4h-5zm7 0h5v4h-5zm10 0h4l3 4h-7Z"/>
+</svg>
+</div>
+<textarea id="body" spellcheck="false" aria-label="从第一句开始" placeholder="从第一句开始" maxlength="100000"></textarea>
+<div class="foot"><span id="status" role="status" aria-live="polite"></span><button id="break" title="换段" data-icon="break"></button></div>
+</section>
+<section class="choices">
+<div class="tools"><h2><span class="mark"></span><span id="count">第 1 句</span></h2><span class="spacer"></span><button id="reroll"><span data-icon="dice"></span>reroll</button></div>
+<div id="rows"></div>
+</section></main>
+<script src="/app.js"></script></body></html>
