@@ -1,0 +1,10 @@
+{
+  "timeoutSec": 300,
+  "steps": [
+    {"op":"c13Voice","action":"open","timeout":15},
+    {"op":"screenshot"},
+    {"op":"c13Voice","action":"bottom","timeout":15},
+    {"op":"screenshot"},
+    {"op":"c13Voice","action":"verify","timeout":15}
+  ]
+}
