@@ -4,6 +4,10 @@
 
 反馈页也用 `tab` 选择初始标签：`/v3/feedback/?tab=bug` 打开 Bug 反馈，`?tab=suggestion` 打开功能建议，`?tab=journal` 打开通讯投稿。省略或传入未知值时显示 Bug 反馈。
 
+## 2026-12-23 Atelier
+
+「更多」里的 [Atelier](https://mc1.ashbill.com:25572/v3/atelier/) 是独立部署的 MLTD 模型查看器。发布 `dist/` 时保留服务器上的 `atelier` 符号链接。见 [NAS 目录、源码恢复与回滚](入口与部署计划.md#atelier)。
+
 ## 2026-12-22 官网与收件箱
 
 新版静态文件已发布到 `/v3/`，旧站未加入口。反馈和投稿分别映射到 Copyparty 的 `/niijima/feedback-inbox/`、`/niijima/journal-inbox/`，网页仍通过 `/feedback-upload/`、`/journal-upload/` 收件。见[部署和回滚记录](入口与部署计划.md#2026-12-22-v3-与收件箱迁移)。
