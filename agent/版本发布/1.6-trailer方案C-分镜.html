@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>新島鉃道 · 1.6 Trailer · 方案 C · 分镜</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f6f5ef;--ink:#1b292e;--soft:#617073;--rule:#caccc4;--red:#bc4228;--mono:Consolas,'Courier New',monospace}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.7 "Microsoft YaHei UI","PingFang SC",sans-serif}
+main{max-width:1560px;margin:auto;padding:0 4vw 28px}
+header,nav,.row,.inset,.meta,.caption,.striphead{display:flex;align-items:center;justify-content:space-between}
+header{height:82px;border-bottom:1px solid var(--rule)}
+header .row{gap:20px}
+.wordmark svg{width:132px;display:block}
+h1{font:600 19px var(--mono);letter-spacing:-.04em;margin:0;padding:3px 0 3px 20px;border-left:1px solid var(--rule)}
+button,a{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button{padding:0;background:none;border:0}
+a{text-underline-offset:4px}
+button:focus-visible,a:focus-visible{outline:3px solid #d8732e;outline-offset:3px}
+button:disabled{opacity:.28;cursor:default}
+nav{gap:23px;font-size:14px}
+nav button{display:flex;align-items:center;gap:8px;border:1px solid var(--ink);border-radius:6px;padding:6px 13px;font-weight:600}
+nav button:hover,.controls button:enabled:hover{background:var(--ink);color:var(--paper)}
+nav a{color:var(--soft);text-decoration:none}
+nav a:hover{text-decoration:underline}
+[hidden]{display:none!important}
+#scene{display:grid;grid-template-columns:minmax(0,2.12fr) minmax(335px,1fr);gap:3.3vw;margin:32px 0}
+figure{margin:0;min-width:0;align-self:start}
+.frame{background:#142736;position:relative;overflow:hidden;border-radius:5px;aspect-ratio:16/9}
+.frame svg,.shot svg{display:block;width:100%}
+.stamp{position:absolute;left:16px;bottom:14px;color:#fff;background:#101c25a8;border-radius:3px;padding:2px 9px;font-size:11px;letter-spacing:.12em}
+.caption{margin-top:15px;gap:18px}
+.clock{font:bold 17px var(--mono);letter-spacing:.015em}
+.clock span,.meta span{font-weight:400;color:var(--soft);font-size:14px}
+.controls{display:flex;gap:6px}
+.controls button{border:1px solid var(--rule);border-radius:50%;width:36px;aspect-ratio:1;display:grid;place-items:center}
+.controls svg,nav svg{width:18px;height:18px}
+#rail{flex:1;display:flex;gap:2px;height:32px;align-items:center}
+#rail button{background:#d9d9d0;height:9px;position:relative;border-radius:1px}
+#rail button:before{content:"";position:absolute;inset:-11px 0}
+#rail button.past{background:#6b787b}
+#rail button.active,#rail button:hover{background:var(--red);height:15px}
+.meta{color:var(--red);font-weight:700;letter-spacing:.14em}
+.meta span{font-family:var(--mono);letter-spacing:.02em}
+.meta i{font-style:normal;font-family:var(--mono);letter-spacing:.02em}
+h2{font:700 clamp(29px,2.5vw,42px)/1.25 'Songti SC',SimSun,serif;letter-spacing:.02em;margin:14px 0 23px}
+dl{margin:0}
+dl div{border-top:1px solid var(--rule);display:grid;grid-template-columns:54px 1fr;gap:10px;padding:13px 0}
+dt{font-size:13px;color:var(--soft);font-weight:600;padding-top:2px}
+dd{margin:0;text-wrap:pretty}
+dl div:last-child{color:#586664;font-size:14px}
+.striphead{margin-bottom:14px;gap:18px;font:14px var(--mono);color:var(--soft)}
+.striphead:before,.striphead:after{content:"";height:6px;flex:1;background:repeating-linear-gradient(90deg,#c9cbc1 0 8px,transparent 8px 15px)}
+.striphead:before{display:none}
+#strip{display:flex;overflow-x:auto;gap:14px;padding:4px 3px 14px;scrollbar-width:thin;scrollbar-color:#b1b6af transparent}
+.shot{text-align:left;flex:0 0 calc((100% - 84px)/7);min-width:0}
+.shot .frame{border-radius:3px}
+.shot:hover .frame{filter:brightness(1.1)}
+.shot.active .frame{outline:2px solid var(--red);outline-offset:2px}
+.shot .row{margin:9px 0 1px;font:600 13px var(--mono)}
+.shot time{font-weight:400;color:var(--soft)}
+.shot strong{font-size:14px;display:block}
+.shot.active{color:var(--red)}
+#overview{display:grid;grid-template-columns:repeat(4,1fr);gap:24px 19px;margin:30px 0}
+#overview .shot strong{font-size:17px}
+#overview .stamp{bottom:7px;left:7px;font-size:10px}
+#prints{display:none}
+@media(min-width:1550px){main{padding-inline:60px}#scene{gap:48px}dd{font-size:16px}}
+@media(max-width:1200px){#scene{gap:24px;margin:22px 0}dl div{padding:9px 0;gap:6px}h2{margin:10px 0 16px}body{font-size:14px}.shot{flex-basis:calc((100% - 56px)/5)}#overview{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:950px){#scene{display:block}article{margin-top:20px}h2{font-size:28px}#overview{grid-template-columns:repeat(2,1fr)}.shot{flex-basis:calc((100% - 42px)/4)}}
+@media(max-width:620px){main{padding:0 16px 20px}header{height:65px}.wordmark svg{width:90px}header .row{gap:9px}h1{font-size:13px;padding-left:8px;line-height:1.2;text-wrap:balance}nav{gap:10px}nav button{padding:5px 7px;font-size:12px;gap:5px}nav a{display:none}#scene{margin:16px 0}.shot{flex-basis:40%}.caption{margin-top:8px;gap:10px}.stamp{font-size:10px;left:7px;bottom:7px}.clock,.meta span{font-size:13px}.clock span{display:none}.controls button{width:32px}#overview{gap:18px 12px;margin:18px 0}#overview .shot strong{font-size:14px}#overview time{font-size:10px}article{margin-top:12px}dl div{padding:10px 0}#overview .stamp{display:none}#mobileLink{display:block;margin:12px 0;font-size:13px}}
+@media(min-width:621px){#mobileLink{display:none}}
+@media print{header,section,nav,#mobileLink,#overview,#strip,.striphead{display:none!important}main{padding:0}#prints{display:block}#prints article{display:grid;grid-template-columns:42% 1fr;gap:6mm;break-inside:avoid;margin:0 0 7mm;font-size:10pt}#prints h2{margin:0 0 2mm;font-size:16pt}#prints dl div{padding:1mm 0;font-size:9pt}#prints .frame{align-self:start}*{print-color-adjust:exact}}
+</style>
+<main>
+<header><div class="row"><div class="wordmark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="19 7 3956 979" role="img" aria-label="新島鉃道"><title>新島鉃道</title><desc>Niijima Railways wordmark based on Zen Maru Gothic Bold. Only the upper vertical protrusion in the right component of 鉄 is removed; all other glyph outlines are unchanged. Approved for launcher use on 2026-10-29.</desc><g transform="translate(0 880) scale(1 -1)" fill="#263a31"><path transform="translate(0 0)" d="M288 -91Q265 -91 248.5 -75.5Q232 -60 232 -35V161Q206 124 177.0 88.0Q148 52 125 29Q109 13 87.0 10.0Q65 7 48 23Q33 37 32.0 56.5Q31 76 45 89Q68 111 96.5 143.0Q125 175 151.5 208.5Q178 242 196 267H107Q85 267 71.0 281.0Q57 295 57 316Q57 336 71.0 350.5Q85 365 107 365H232V433H86Q64 433 51.5 446.5Q39 460 39 479Q39 499 51.5 512.5Q64 526 86 526H160Q153 543 146.5 560.5Q140 578 137 587Q130 607 138.0 623.5Q146 640 165 645L168 646H107Q86 646 73.5 659.5Q61 673 61 692Q61 711 73.5 724.5Q86 738 107 738H229V797Q229 820 245.5 835.0Q262 850 287 850Q313 850 329.5 835.0Q346 820 346 797V738H466Q488 738 500.0 724.5Q512 711 512 692Q512 673 500.0 659.5Q488 646 466 646H410Q430 640 437.5 623.5Q445 607 438 587Q434 577 427.5 560.0Q421 543 413 526H481Q503 526 515.0 512.5Q527 499 527 479Q527 460 515.0 446.5Q503 433 481 433H343V365H456Q479 365 492.5 350.5Q506 336 506 316Q506 295 492.5 281.0Q479 267 456 267H354Q367 253 388.5 233.0Q410 213 432.5 194.5Q455 176 469 166Q485 153 486.5 132.0Q488 111 474 96Q459 80 439.0 79.5Q419 79 403 93Q379 116 343 153V-35Q343 -60 327.0 -75.5Q311 -91 288 -91ZM798 -88Q775 -88 758.0 -72.0Q741 -56 741 -30V418H658Q657 261 626.0 150.5Q595 40 528 -49Q512 -69 486.5 -73.5Q461 -78 440 -64Q422 -51 418.5 -28.5Q415 -6 429 10Q471 60 496.5 121.5Q522 183 533.0 262.5Q544 342 544 445V600Q544 656 557.5 689.5Q571 723 601.5 741.5Q632 760 682 771Q721 779 771.5 793.5Q822 808 862 820Q889 829 910.0 819.5Q931 810 938 790Q946 766 938.0 744.5Q930 723 906 716Q863 705 818.0 694.0Q773 683 729 673Q688 663 673.0 647.0Q658 631 658 590V527H913Q938 527 952.5 511.0Q967 495 967 472Q967 450 952.5 434.0Q938 418 913 418H856V-30Q856 -56 839.0 -72.0Q822 -88 798 -88ZM261 526H311Q319 546 330.0 574.0Q341 602 348 620Q355 639 372 646H200Q208 643 215.5 636.5Q223 630 227 619Q231 611 237.0 593.5Q243 576 250.0 557.5Q257 539 261 526Z"/><path transform="translate(1000 0)" d="M707 -94Q681 -94 662.5 -79.5Q644 -65 642 -36Q640 -11 657.0 6.5Q674 24 700 25Q736 28 747.5 37.5Q759 47 766 74Q769 86 770.5 95.5Q772 105 774 119Q778 149 766.0 160.5Q754 172 719 172H416V65H471Q499 65 509.0 72.5Q519 80 519 100V114Q519 140 536.0 155.0Q553 170 577 170Q601 170 618.0 155.0Q635 140 635 114V86Q635 25 605.5 -1.0Q576 -27 505 -27H205Q135 -27 105.5 -1.0Q76 25 76 86V119Q76 145 93.0 160.5Q110 176 134 176Q158 176 175.0 160.5Q192 145 192 119V104Q192 81 202.5 73.0Q213 65 241 65H296V175Q234 183 206.0 216.5Q178 250 178 317V613Q178 691 219.0 723.0Q260 755 356 755H377L397 817Q405 841 426.0 852.5Q447 864 479 858Q504 854 518.5 834.0Q533 814 524 789Q523 785 519.5 775.5Q516 766 512 755H612Q708 755 749.0 723.0Q790 691 790 613V567Q790 489 749.0 457.0Q708 425 612 425H303V385H908Q926 385 938.0 373.5Q950 362 950 344Q950 326 938.0 314.0Q926 302 908 302H304Q307 278 322.0 269.0Q337 260 369 260H746Q835 260 872.0 225.0Q909 190 901 121Q898 99 896.5 83.5Q895 68 890 43Q876 -37 832.5 -65.5Q789 -94 707 -94ZM303 507H602Q634 507 647.5 515.5Q661 524 663 549H303ZM304 628H663Q661 653 647.5 661.0Q634 669 602 669H365Q334 669 320.0 661.0Q306 653 304 628Z"/><path transform="translate(2000 0)" d="M519 -66Q499 -81 475.0 -80.5Q451 -80 434 -59Q421 -42 424.0 -19.5Q427 3 446 16Q526 74 577.5 147.0Q629 220 645 323H502Q482 323 467.5 337.5Q453 352 453 371Q453 391 467.5 405.5Q482 420 502 420H652V554H574Q568 534 561.5 515.0Q555 496 549 480Q541 458 521.5 448.0Q502 438 479 445Q458 451 448.5 470.5Q439 490 446 510Q458 541 470.5 581.0Q483 621 494.0 662.0Q505 703 510 738Q514 761 531.0 773.0Q548 785 573 780Q593 776 604.5 760.5Q616 745 613 722Q610 706 606.5 688.0Q603 670 599 651H652H759H885Q908 651 921.0 636.5Q934 622 934 602Q934 583 921.0 568.5Q908 554 885 554H759V420H918Q941 420 954.0 405.5Q967 391 967 371Q967 352 954.0 337.5Q941 323 918 323H763Q790 237 841.5 162.0Q893 87 964 25Q981 11 982.5 -12.0Q984 -35 968 -52Q951 -71 926.0 -71.0Q901 -71 883 -53Q833 -3 789.5 58.5Q746 120 715 188Q684 112 634.5 47.0Q585 -18 519 -66ZM112 -48Q84 -53 66.5 -42.0Q49 -31 43 -7Q38 17 50.0 33.5Q62 50 85 54Q111 59 142.5 64.5Q174 70 208 76V325H93Q72 325 59.5 338.0Q47 351 47 370Q47 389 59.5 402.5Q72 416 93 416H208V485H153Q131 485 118.0 499.0Q105 513 105 532V534Q89 519 66.0 520.0Q43 521 28 537Q14 552 14.0 572.5Q14 593 30 607Q54 629 82.0 659.0Q110 689 136.5 720.0Q163 751 180 773Q215 820 257.5 820.5Q300 821 342 775Q355 761 374.0 742.5Q393 724 413.5 705.5Q434 687 450 672Q467 657 468.0 635.0Q469 613 454 596Q438 579 415.0 579.0Q392 579 375 595Q364 606 347.5 622.0Q331 638 315.0 655.0Q299 672 288 683Q273 700 262.5 700.5Q252 701 238 683Q222 662 197.5 634.0Q173 606 150 580H369Q391 580 403.5 566.0Q416 552 416 532Q416 513 403.5 499.0Q391 485 369 485H315V416H396Q417 416 429.0 402.5Q441 389 441 370Q441 351 429.0 338.0Q417 325 396 325H315V97Q338 102 358.5 106.0Q379 110 397 114Q420 119 435.0 109.5Q450 100 455 80Q460 61 451.5 43.0Q443 25 421 20Q394 13 354.0 4.0Q314 -5 269.5 -15.0Q225 -25 183.5 -33.5Q142 -42 112 -48ZM168 105Q146 98 129.0 104.5Q112 111 106 131Q102 143 95.0 161.5Q88 180 81.0 198.5Q74 217 70 228Q62 248 71.0 264.5Q80 281 97 287Q117 293 134.0 286.5Q151 280 159 259Q163 249 170.0 230.5Q177 212 184.0 193.5Q191 175 194 164Q201 143 193.5 127.5Q186 112 168 105ZM351 132Q335 140 328.0 156.5Q321 173 328 189Q333 199 340.0 215.0Q347 231 354.5 247.5Q362 264 365 273Q373 293 391.0 301.5Q409 310 431 301Q448 294 455.5 278.0Q463 262 454 242Q450 232 442.0 214.5Q434 197 426.0 180.0Q418 163 413 153Q404 136 387.0 130.0Q370 124 351 132Z"/><path transform="translate(3000 0)" d="M551 83Q456 83 416.5 115.5Q377 148 377 232V412Q377 492 413.0 525.5Q449 559 536 561Q539 574 542.5 588.5Q546 603 549 615H345Q323 615 310.0 629.0Q297 643 297 663Q297 683 310.0 697.0Q323 711 345 711H452Q445 723 436.0 737.5Q427 752 419 766Q408 784 415.5 803.5Q423 823 442 833Q463 843 483.5 837.5Q504 832 516 812Q528 793 539.0 777.0Q550 761 557 747Q567 730 562 711H656Q667 732 680.5 758.0Q694 784 702 806Q713 832 735.0 839.5Q757 847 780 839Q804 830 812.5 808.5Q821 787 810 766Q805 756 796.5 740.5Q788 725 779 711H900Q923 711 935.5 697.0Q948 683 948 663Q948 643 935.5 629.0Q923 615 900 615H674Q671 602 667.5 588.0Q664 574 661 561H703Q799 561 838.5 528.5Q878 496 878 412V232Q878 148 838.5 115.5Q799 83 703 83ZM618 -68Q473 -68 383.0 -47.5Q293 -27 240 22Q228 13 206.5 -1.0Q185 -15 165.5 -28.5Q146 -42 136 -49Q116 -62 90.5 -57.5Q65 -53 53 -31Q42 -10 48.0 13.5Q54 37 76 47Q93 55 124.0 70.5Q155 86 177 98V320Q177 344 169.0 353.0Q161 362 137 362H87Q64 362 50.0 377.0Q36 392 36 413Q36 435 50.0 450.0Q64 465 87 465H181Q285 465 285 361V111Q311 84 350.5 67.0Q390 50 454.5 42.5Q519 35 618 35Q701 35 771.5 37.5Q842 40 896 44Q925 46 944.0 31.5Q963 17 963 -9Q963 -34 947.5 -50.0Q932 -66 899 -67Q856 -67 803.5 -67.0Q751 -67 701.5 -67.5Q652 -68 618 -68ZM270 614Q253 598 230.0 598.0Q207 598 192 616Q180 631 161.5 650.5Q143 670 123.5 689.0Q104 708 88 721Q72 735 73.0 756.5Q74 778 89 793Q104 809 125.5 811.0Q147 813 165 798Q182 784 202.5 764.5Q223 745 242.5 726.5Q262 708 274 694Q291 677 289.5 654.0Q288 631 270 614ZM496 300H758V345H496ZM570 170H684Q725 170 740.5 179.5Q756 189 758 217H497Q499 189 514.5 179.5Q530 170 570 170ZM497 428H758Q756 456 740.0 465.0Q724 474 684 474H570Q530 474 514.5 465.0Q499 456 497 428Z"/></g></svg></div><h1>1.6 Trailer · 方案 C</h1></div>
+<nav><a href="1.6-trailer策划.md#ranking">镜头清单 ↗</a><button id="toggle" aria-expanded="false"></button></nav></header>
+<div id="focus">
+<section id="scene">
+<figure><div class="frame" id="big"></div>
+<div class="caption"><div class="clock" id="clock"></div><div id="rail"></div><div class="controls">
+<button title="上一镜" aria-label="上一镜" id="prev"><svg viewBox="0 0 20 20"><path d="M17 10H3m6-6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+<button title="下一镜" aria-label="下一镜" id="next"><svg viewBox="0 0 20 20"><path d="M3 10H17m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button></div></div></figure>
+<article id="notes" aria-live="polite"></article>
+</section>
+<div class="striphead" id="span"></div><div id="strip"></div></div>
+<div id="overview" hidden></div><a id="mobileLink" href="1.6-trailer策划.md#ranking">镜头清单 ↗</a>
+<div id="prints"></div>
+</main>
+<script>
+const cuts=[[0,"歌跟着车走了","道口平视，机位钉死。列车从左往右擦过，窗格把夕阳切成一段一段。右下角留一个等车的背影。","一开画就听见半首歌。车尾出画，歌也跟着远了。","开头不垫片头。先让人把车里的歌听成配乐，车走完也不切。","毛球的 YSM 做骑手。用道口旁的账号录一条完整过车，关掉后期音乐轨试听。"],
+[5,"还得等一下","原机位。铁轨那边露出站前店铺。骑手刚往前挪一步，画面左边伸进来一根绳。","让安静持续两拍。远处一声村民的哼声。","和上一格取自同一条素材。车尾擦掉最后一块亮色，给观众半秒找绳头。","在道口外另留一条横街给队伍走。两拨人都站在安全线外。"],
+[8,"这单就在对面","切第一人称。只看一眼已经接下的美团订单，收起界面，目的地标记正好落在街对面。","留一下点按声，村民的声音又近了一点。","标记和上一格的店招对齐。观众只需看懂那家店有多近。","主世界用第二账号在店边下单。正式接取后实录，检查坐标、聊天和玩家名。"],
+[11,"先过一个","压低机位贴着人行道拍。一个村民慢吞吞从眼前经过，背后的绳子还绷着。","一串脚步。等第二串响了再拉远。","画面右边先放他出去，左边暂时别露馅。","先试两名村民的互拴距离，别让绳子穿过骑手。"],
+[13,"怎么还有","切街对面的大全景。刚才那根绳一直牵到画外，整队村民从骑手面前横穿过去。","让前后两头的哼声错开。最后两秒只听脚步。","等笑点自己出来。留一间没走到的店铺作参照，先别交代队尾。","队伍沿街走，留出骑手从后方绕行的路。实机能牵多长就拍多长。"],
+[18,"送到脚边","从店门里往外拍。骑手绕进画面，门边出现餐箱，硬币落在鞋边。屋里的人这才走过来。","箱盖一响。下一场机器的咔嗒声提前半拍进来。","硬币在右下角转到最亮时，切到同位置的黄铜轮。","双人联排玩家单，给餐箱留空位。拍不到取餐就用系统单，只留送达和报酬。"],
+[23,"店里的另一面","黄铜轮咬上齿轮。顺着皮带扫过巧克力灌装口，一块蛋糕刚好滑出画面。","齿轮接住硬币的节拍。每过一件，响一下。","横移只跟一件成品。下一格接同方向的管道。","独立拍巧克力产线，按成片构建复核配方。别把餐箱拍成生产线的输出口。"],
+[26,"接一瓶","沿管道找到锅沿。牛奶刚好泵进去，手伸进来，取走一瓶奶昔。","机械声压远，瓶口一声轻响。","记住锅沿和手的位置。下一镜把手里的瓶子换成箭。","奶昔按实测路线用瓶取。另搭一口药锅，留出相同的机位。"],
+[29,"蘸一下","硬切到另一间药房。石墙、冷光，同一个角度。箭尖从发亮的药水里提起来。","留一声水响。出水时，站里的广播先响起来。","两间屋子换色，锅沿一像素也别动。箭向右上出画，接扶梯。","单独录混药与蘸箭，核实发光效果。切开两个空间，别让人以为奶昔能做药箭。"],
+[33,"赶上了","跟在骑手身后上扶梯。玻璃下的齿轮还在转，站台的天光从右上角慢慢铺开。","广播接着说。扶梯的机械声和店里的节拍差不多。","顺着箭尖的方向上行，借站柱擦过镜头，切到月台边。","找能看见传动的扶梯。广播用同一趟车上的实录，先核对触发位置和听距。"],
+[37,"车窗眨了下眼","贴着车身拍进站。先让一块画面看起来像普通涂装，等它眨眼，再露出移动的窗框。","车轮慢下来。把报站里最重要的车厢号留给下一镜。","只等一次眨眼。窗框经过人物时，切到正侧面。","用获准展示的 PictureSign 素材实拍。若平移时有偏移，就拍停稳后的换帧。"],
+[41,"只开中间三节","隔着轨道正对站台。五节车从头到尾都看得见。先停稳，再让中间三节朝镜头这一侧开门。","让报站说完车厢号。音乐让开，只听门机。","整整八秒不切。开门前留两秒看清全车，开完再留两秒让人自己数。","单维度直站台。时刻表预设 2、3、4 车左门，先联排定距报站。两端车门要能看清。"],
+[49,"从第三节上车","站在车内往外拍。骑手跨过门槛，往窗边一坐，身后两扇门合上。","门外的人声收住。开场那首歌又回来了，这次听得很近。","出镜方向保持向右。等车门完全合拢再切。","沿用刚才的三号车，实测过门和座椅。确认录音账号在车内能听到唱片。"],
+[53,"这回坐在歌里","越过肩膀看出去。窗框不动，灯一盏盏向左退。道口的红灯从远处冒出来。","VVVF 起调。让它和车内的歌并排响几秒。","保持车内视角，让熟悉的红灯先把视线引回去。","在同一列车上录起步。用一套牵引音色，预留十秒没有音乐的环境声。"],
+[58,"还没走完","车窗正好框住开头的横街。那队村民居然还在走。骑手微微转头，队尾被窗框挡住。","歌继续。别加笑声，也不用给村民补一声。","在观众快看见队尾时让窗柱挡一下，切回道口外。","先从座位试视线，再安排队伍进场。另拍一条队尾正好走完的备选。"],
+[64,"下一趟见","暮色全沉下来。远处车窗连成一条亮线，原来的道口终于空了。左上留给字标。","切回站外听感。歌随车走远，最后只剩道口的环境声。","让车尾出画，再多等两拍。版本字标和署名预留在这段，按实际长度延长。","补拍空景和完整过车。核对毛球的模型、音乐、画面素材和模组署名，另审片尾用字。"]];
+const end=i=>cuts[i+1]?.[0]??72;
+const pad=n=>String(n).padStart(2,'0');
+const time=t=>pad(Math.floor(t/60))+':'+pad(t%60);
+const $=s=>document.getElementById(s);
+// 960 × 540. The same scene primitives are shared by the strip, the large frame and print.
+const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const rect=(x,y,w,h,c,r=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>';
+const dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
+const path=(d,c,w=0)=>'<path d="'+d+'" '+(w?'fill="none" stroke="'+c+'" stroke-width="'+w+'"':'fill="'+c+'"')+'/>';
+const group=(x,y,k,s,angle=0)=>'<g transform="translate('+x+' '+y+') rotate('+angle+') scale('+k+')">'+s+'</g>';
+const ink='#162b38',deep='#0f202c',sun='#ffda8a',ivory='#ffe9bb',red='#e34b30',blue='#396073';
+function sky(night=false){
+ return rect(0,0,960,540,night?'url(#night)':'url(#sky)')+
+ (night?repeat(46,i=>dot((i*237.1)%960,(i*i*17)%210,1+i%2*.5,'#ffeacc99'))+dot(780,96,36,ivory):dot(719,160,68,'url(#glow)')+dot(719,160,44,'#ffefb1'))+
+ repeat(17,i=>rect(i*317%970,34+i*53%156,25+(i*83)%157,i%3*3+2,night?'#f4c3b216':'#ffedc652',6))+
+ path('M0 210L116 151 220 218 350 152 435 200 500 177 593 229 723 192 764 207 884 135 960 184V340H0Z',night?'#38415b':'#ac7473')+
+ path('M0 237L153 219 230 255 365 197 410 241 564 218 662 253 820 205 930 236 960 217V331H0Z',night?'#273951':'#755768')+
+ repeat(24,i=>{let h=24+i*79%68,x=i*43,y=316-h;return rect(x,y,40,h,night?ink:'#514957')+rect(x+7,y-9,16,10,night?ink:'#514957')+repeat(3,j=>rect(x+4+11*j,y+7,6,8,(i+j)%3?'#ffbe68':'#384159'))});
+}
+function wires(){
+ return path('M-20 0Q274 148 580 68T1060 56M-20 28Q274 176 580 96T1060 84M0 148L960 57M0 157L960 66',ink,3)+
+ repeat(11,i=>path('M'+i*96+' '+(148-i*9)+'v10',ink,2))+
+ repeat(3,i=>group(42+414*i,0,1,rect(0,0,9,338,ink)+rect(-41,35,110,7,ink)+path('M-30 40L3 80 64 40M-50 124H66L0 81',ink,4)+rect(13,41,3,54,ink)))+
+ path('M0 105 Q83 102 154 72M457 88 Q599 65 879 12',ink,2)
+}
+function town(night=false){
+ return sky(night)+repeat(6,i=>group(i*178-23,243-(i%3)*17,1,
+ rect(0,0,174,139,i%2?'#805955':'#b57557')+rect(6,8,158,46,'#473f46')+repeat(5,j=>rect(11+j*31,12,24,35,j%2?'#bc7851':'#fed183'))+
+ rect(-5,-10,181,11,ink)+rect(0,62,173,12,ink)+rect(10,79,155,60,'#442f36')+rect(14,83,72,54,sun)+rect(93,83,27,54,'#ee9c54')+repeat(9,j=>rect(j*19,64,19,22,j%2?red:ivory))+rect(36,48,96,17,ink)))+
+ rect(0,380,960,160,night?'#303344':'#966757')+path('M0 381H960M0 417H960M0 427H960',ink,6)+path('M0 386H960M0 422H960M0 451H960',sun,3)+
+ repeat(10,i=>path('M'+(i*120-80)+' 540l57-65h47l-50 65Z','#ffd98c62'))+wires()
+}
+function signal(x,y,k){
+ return group(x,y,k,rect(-8,-155,16,290,deep)+repeat(7,i=>rect(-8,i*32-110,16,16,'#e3a03b'))+
+ [-42,42].map(a=>group(0,-110,1,rect(-11,-74,22,148,'#ffb938')+rect(-11,-58,22,27,deep)+rect(-11,31,22,27,deep),a)).join('')+
+ rect(-45,-28,90,56,deep,8)+dot(-20,0,17,'#652d30')+dot(19,0,17,'#fe4931')+dot(19,0,10,'#ff8b47')+dot(19,0,42,'url(#glow)')+rect(-17,82,34,52,ink));
+}
+function rider(x,y,k,front=false){
+ return group(x,y,k,rect(-28,-37,20,37,deep)+rect(9,-37,20,37,deep)+rect(-38,-105,76,83,ink)+rect(-43,-95,14,44,'#ec923e')+rect(33,-96,13,47,'#ba552d')+
+ rect(-32,-157,65,60,deep)+path('M-32-157H33V-99H21V-146H-32Z','#734044')+rect(-36,-136,72,9,'#e9ac57')+rect(-37,-107,77,13,red)+(front?rect(-24,-132,48,25,'#efb576')+rect(-19,-126,6,8,ink)+rect(11,-126,6,8,ink)+rect(-25,-92,6,70,'#eea448')+rect(19,-92,6,70,'#eea448')+rect(-3,-92,6,70,'#8b654a'):rect(-35,-88,67,58,'#783f31')+rect(-33,-85,58,52,'#e89a39')+rect(-33,-80,58,10,sun)+rect(-12,-79,11,25,ink)+rect(-27,-42,45,5,'#bb592c')));
+}
+function train(x,y,k,open=false,tilt=0){
+ const windows=repeat(6,i=>group(16+i*109,30,1,rect(0,0,93,72,ink,5)+rect(5,5,83,59,'url(#glass)',2)+rect(9,9,73,4,ivory)+
+ (i%2?dot(53,42,11,'#995e46')+rect(39,51,30,14,'#995e46'):'')+rect(44,5,4,64,ink)+path('M5 52L32 5H44L11 64H5Z','#fff2c033')));
+ return '<g transform="translate('+x+' '+y+') scale('+k+') skewY('+tilt+')">'+
+ rect(26,173,667,22,deep)+repeat(4,i=>dot(49+i*200,191,19,deep)+dot(49+i*200,191,9,blue))+
+ rect(100,-11,144,17,ink)+rect(455,-11,114,17,ink)+path('M280 0L342-46 291-69H357',deep,4)+
+ rect(0,0,716,180,ivory,12)+rect(0,6,712,11,'#956756')+rect(0,22,700,87,blue)+windows+
+ rect(0,114,715,22,red)+rect(0,140,715,5,'#ba3426')+rect(0,165,715,14,'#bc8867')+
+ [115,552].map(x=>group(x,0,1,rect(0,23,111,155,ink)+
+ (open?rect(9,27,93,144,'url(#glass)')+rect(20,41,6,134,ink)+rect(78,41,6,134,ink)+rect(9,137,94,34,'#86594b'):
+ rect(3,26,105,152,'#edd49c')+rect(3,114,105,22,red)+rect(3,140,105,5,'#ba3426')+rect(10,34,38,68,ink,4)+rect(63,34,38,68,ink,4)+rect(54,26,3,150,ink)))).join('')+
+ rect(678,22,34,86,ink,4)+rect(688,38,16,48,'#ed9a52')+dot(696,126,8,ivory)+rect(700,159,16,20,red)+'</g>';
+}
+function villager(x,y,k){
+ return group(x,y,k,rect(-14,-29,14,29,deep)+rect(9,-24,14,24,deep)+rect(-24,-94,48,75,'#482f37')+rect(-9,-94,37,75,'#86503d')+rect(-26,-146,54,62,'#a6654c')+rect(-11,-146,39,62,'#e09962')+rect(-11,-126,39,7,'#3b2931')+rect(-5,-119,9,7,ivory)+rect(1,-119,5,7,'#316961')+rect(23,-119,5,7,'#316961')+rect(10,-112,14,23,'#a25e47')+rect(10,-112,11,18,'#bc7753')+rect(-16,-81,52,21,'#653937')+rect(8,-81,10,21,'#e09962')+rect(-24,-32,52,9,'#563335'));
+}
+function queue(y,k){
+ return repeat(10,i=>group(i*146-84,y+i%2*10,k,path('M-8-62Q64-8 151-64','#462a24',5)+path('M-8-64Q64-10 151-66','#efbb68',2)+villager(0,0,1)));
+}
+function gear(x,y,r,a=0){
+ return group(x,y,r/100,repeat(12,i=>group(0,0,1,rect(-12,-102,24,32,'#bd7638'),i*30))+dot(0,0,86,'#c98645')+dot(0,0,72,'#ffcd72')+dot(0,0,66,'#564039')+repeat(6,i=>group(0,0,1,rect(-10,-70,20,70,'#cf9148'),i*60))+dot(0,0,27,'#f5b65a')+dot(0,0,16,ink),a)
+}
+function workshop(c){
+ return rect(0,0,960,540,c)+repeat(8,i=>repeat(9,j=>rect(j*132-70*(i%2),i*72,126,67,'#150e1b24',3)))+rect(605,-10,294,312,deep)+rect(615,0,273,286,'url(#glass)')+repeat(4,i=>rect(653+i*70,0,10,290,ink))+rect(611,146,280,11,ink)+path('M615 0L186 540H513L880 0Z','#ffd17820')+rect(0,425,960,115,'#342b32')+rect(0,414,960,15,'#b66b40')
+}
+function vat(magic){
+ const c=magic?'#52e5d1':'#fff0bc';
+ return rect(219,315,512,209,deep)+rect(250,337,451,141,blue)+rect(194,289,563,58,ink)+rect(194,289,563,10,'#789392')+
+ path('M194 289L253 225H697L757 289Z','#60818a')+path('M224 282L264 237H686L727 282Z',c)+rect(221,297,508,7,c)+
+ rect(264,360,416,103,ink)+rect(277,370,391,78,'#233c49')+repeat(6,i=>dot(300+i*68,409,7,blue))+repeat(11,i=>dot(326+i*33,264-(i*43)%93,3+i%6,c));
+}
+function interior(scene){
+ return scene+path('M0 0H960V540H0ZM109 63V412H850V63Z',deep)+rect(84,418,784,12,'#cd925e')+rect(88,41,782,10,'#825e4e')+rect(109,56,741,11,'#eeb777')+rect(670,61,19,355,ink)+path('M120 398L308 62H413L214 411H120ZM235 410L432 62H452L255 410Z','#fff4db18')+rider(165,688,3.5)
+}
+function drawing(i){
+ const crossing=()=>signal(97,353,1.65)+rider(785,572,1.73);
+ switch(i){
+ case 0:return town()+train(-169,219,1.36,false,-8)+path('M0 487L960 348V380L0 530Z',deep)+path('M0 478L960 340',sun,4)+crossing();
+ case 1:return town()+path('M0 363Q92 447 273 383',ink,11)+path('M0 363Q92 447 273 383','#ffca74',5)+crossing();
+ case 2:return town()+rect(0,0,960,540,'#14243363')+rect(119,93,327,326,deep,9)+rect(127,101,311,58,'#eda832')+
+ rect(127,159,311,252,ivory)+rect(152,192,65,65,'#e2bd76')+dot(184,224,26,'#a64632')+repeat(3,j=>rect(240,196+24*j,155-26*j,8,'#896448'))+rect(151,284,261,5,'#d1aa72')+rect(151,308,120,9,ink)+rect(151,349,261,36,'#d78b32')+path('M690 298L648 220A49 49 0 1 1 732 220Z','#ffad25')+dot(690,196,23,deep)+path('M681 308h18l-9 9Z',sun);
+ case 3:return group(-520,-390,1.8,town())+path('M-50 218Q340 475 598 295',ink,11)+path('M-50 214Q340 471 598 291',sun,6)+villager(605,518,3.25)+rect(0,500,960,40,'#24192044');
+ case 4:return town()+queue(444,1)+rider(375,528,1.16)+signal(885,333,1.2);
+ case 5:return town()+rider(548,461,2.3)+rect(0,0,115,540,deep)+rect(854,0,106,540,deep)+rect(0,475,960,65,ink)+
+ rect(249,291,244,176,deep)+rect(256,298,230,163,'#af572c')+rect(256,302,230,41,'#f4ac49')+rect(257,344,229,12,ink)+rect(354,328,34,55,ink)+rect(360,332,22,41,ivory)+
+ repeat(3,j=>dot(652+j*55,429-j%2*48,26,'#995323')+dot(652+j*55,425-j%2*48,22,'#ffcb4c')+dot(652+j*55,425-j%2*48,13,'#e6902d'));
+ case 6:return workshop('#684039')+rect(0,330,960,44,ink)+repeat(13,j=>dot(j*80,354,18,blue))+gear(736,409,127)+gear(902,246,118,15)+gear(157,116,120)+rect(340,0,128,132,deep)+rect(328,99,151,53,'#aa6635')+rect(372,152,67,65,ink)+rect(393,217,23,68,'#4b211e')+
+ repeat(2,j=>group(142+266*j,296,1,rect(-83,-43,166,77,'#d18243')+rect(-83,3,166,11,ivory)+rect(-83,-44,166,22,'#48241f')+repeat(6,n=>rect(-78+n*28,-26,18,12+n%3*9,'#48241f'))));
+ case 7:return workshop('#814733')+gear(112,190,92)+rect(218,0,86,106,ink)+rect(221,80,217,76,ink)+rect(362,85,76,117,ink)+rect(351,152,101,35,'#e39d4b')+rect(382,202,32,66,ivory)+vat(false)+
+ group(657,93,.96,rect(-47,51,94,124,ivory,14)+rect(-21,0,42,77,ivory)+rect(-39,89,78,77,'#ee896e',8)+rect(-27,0,54,17,'#cc7832')+rect(-30,68,10,56,'#fff'))+path('M683 115L960 8V104L701 168Z',ink);
+ case 8:return workshop('#25435b')+rect(0,0,960,540,'#103756a6')+vat(true)+dot(474,234,143,'url(#aqua)')+group(475,218,1,rect(-5,-302,10,276,ivory)+path('M0 0L-25-43H25Z','#b2fff4')+path('M0-201L-21-228V-287L0-263 21-287V-228Z','#57bdbf'),51)+repeat(9,j=>dot(410+(j*97)%137,87+(j*59)%138,j%5+1,'#c0fff0'));
+ case 9:return sky(true)+wires()+rect(0,0,960,540,'#132e4b56')+path('M0 500L867 37H960V540H0Z',ink)+repeat(18,j=>rect(j*56,505-j*30,56,33,blue)+rect(j*56,505-j*30,56,6,sun))+gear(528,445,124)+gear(706,294,110,15)+gear(895,266,80)+rider(480,256,1.23)+path('M0 400L836-44M0 510L960 0',deep,17)+path('M0 510L960 0',ivory,5);
+ case 10:return sky(true)+wires()+train(-793,116,2.25,false,-3)+group(479,276,1,rect(-178,-129,356,258,deep)+rect(-164,-115,328,230,'#f3a05c')+path('M-75 76V-88L-34-49H34L75-88V76Z',ink)+path('M-50 8L-27-1 -15 8M15 8L27-1 50 8',ivory,6)+path('M-8 17H8L0 25Z',red),-3)+rect(0,470,960,70,ink);
+ case 11:return sky(true)+path('M0 142Q160 178 440 142T960 142',ink,4)+repeat(5,j=>rect(95+j*188,105,5,150,ink)+rect(66+j*188,122,63,5,ink))+rect(0,207,960,108,ink)+rect(0,212,960,6,sun)+'<g transform="translate(0 -119) scale(1 1.38)">'+repeat(5,j=>train(13+j*188,259,.26,j>0&&j<4))+'</g>'+
+ rect(0,313,960,227,'#293b4a')+rect(0,318,960,5,'#e4ad6b')+rect(0,353,960,3,'#899ea1')+repeat(3,j=>repeat(2,n=>path('M'+(230+j*188+n*113)+' 313l-13 97h64l-24-97Z','#ffc86544')))+rider(493,444,.6)+rect(0,0,960,32,ink)+repeat(4,j=>rect(30+j*246,32,139,6,ivory));
+ case 12:return town(true)+rect(0,0,960,540,'#121e3750')+rider(510,490,2.49,true)+[0,664].map(x=>group(x,0,1,rect(0,0,296,540,ink)+rect(12,0,272,540,'#aa825f')+rect(24,58,248,329,deep,13)+rect(36,70,224,305,blue,7)+path('M36 340L166 70H217L68 375H36Z','#b3d2db33')+rect(12,433,272,49,red))).join('')+rect(0,0,960,33,deep)+rect(0,496,960,44,deep);
+ case 13:return interior(sky(true)+wires()+rect(0,311,960,109,ink)+repeat(19,j=>rect(19+j*53,334,32,28,j%3?sun:blue))+signal(784,272,.82));
+ case 14:return interior(group(-52,-100,1.08,town(true))+queue(398,1.1)+signal(801,254,.84));
+ case 15:return sky(true)+path('M0 320H960V540H0Z',ink)+repeat(5,j=>train(256+j*126,285,.174))+rect(0,321,960,14,deep)+repeat(9,j=>rect(j*134,330,14,143,deep))+path('M0 447L150 386 321 457 590 390 760 440 960 373V540H0Z',deep)+signal(121,410,.85)+path('M0 130Q358 247 970 148M0 151Q393 278 970 168',ink,3);
+ }
+}
+const palette=[['sky','#54658a','#f59970','#ffe8a1'],['night','#172c49','#53638c','#ffa875'],['glass','#ee8a44','#ffcf7a','#ffeeac'],['glow','#ffb1289c','#ffda4c00'],['aqua','#8effea','#27d0dd00']];
+const frames=cuts.map((_,i)=>{
+ const paint=palette.map(([id,a,b,c])=>c?'<linearGradient id="'+id+'" x2="0" y2="1"><stop stop-color="'+a+'"/><stop offset=".55" stop-color="'+b+'"/><stop offset="1" stop-color="'+c+'"/></linearGradient>':'<radialGradient id="'+id+'"><stop stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></radialGradient>').join('');
+ return '<svg viewBox="0 0 960 540" aria-hidden="true"><defs>'+paint+'</defs>'+drawing(i)+'</svg>';
+});
+const stamp='<span class="stamp">构图示意</span>';
+const renderFrame=(i,prefix)=>frames[i].replace(/(id="|url\(#)/g,'$1'+prefix+i+'-');
+const range=i=>time(cuts[i][0])+' – '+time(end(i));
+const detail=i=>'<div class="meta"><div>分镜 <i>'+pad(i+1)+' / '+cuts.length+'</i></div><span>'+range(i)+'</span></div><h2>'+cuts[i][1]+'</h2><dl>'+['画面','声音','剪辑','拍摄前'].map((key,j)=>'<div><dt>'+key+'</dt><dd>'+cuts[i][j+2]+'</dd></div>').join('')+'</dl>';
+let current=0;
+function show(i,update=true){
+ current=Math.min(cuts.length-1,Math.max(0,i));
+ $('big').innerHTML=renderFrame(current,'b')+stamp;
+ $('notes').innerHTML=detail(current);
+ $('clock').innerHTML=time(cuts[current][0])+'<span> / '+time(end(cuts.length-1))+'</span>';
+ $('prev').disabled=current===0;
+ $('next').disabled=current===cuts.length-1;
+ for(const id of ['rail','strip','overview']){
+  Array.from($(id).children).forEach((el,n)=>{
+   el.classList.toggle('active',n===current);
+   el.classList.toggle('past',n<current);
+   el.setAttribute('aria-current',String(n===current));
+  })
+ }
+ if(update)history.replaceState(null,'','#'+pad(current+1));
+ centerShot();
+}
+function centerShot(){
+ const strip=$('strip'),shot=strip.children[current];
+ strip.scrollLeft+=shot.getBoundingClientRect().left-strip.getBoundingClientRect().left-(strip.clientWidth-shot.offsetWidth)/2;
+}
+function overview(enabled){
+ $('focus').hidden=enabled;
+ $('overview').hidden=!enabled;
+ $('toggle').setAttribute('aria-expanded',String(enabled));
+ $('toggle').innerHTML='<svg viewBox="0 0 16 16" fill="currentColor">'+(enabled?'<path d="M1 2h14v12H1z"/>':'<path d="M1 1h6v6H1zm8 0h6v6H9zM1 9h6v6H1zm8 0h6v6H9z"/>')+'</svg>'+(enabled?'分镜':'全部镜头');
+ if(!enabled)show(current,false);
+}
+for(const id of ['strip','overview','rail']){
+ cuts.forEach(([start,title],i)=>{
+ const btn=document.createElement('button');
+ if(id==='rail'){
+ btn.style.flex=end(i)-start;
+ btn.title=range(i)+' · '+title;
+ btn.setAttribute('aria-label',btn.title);
+ }else{
+ btn.className='shot';
+ btn.innerHTML='<div class="frame">'+renderFrame(i,id)+(id==='overview'?stamp:'')+'</div><div class="row">'+pad(i+1)+'<time>'+(id==='overview'?range(i):time(start))+'</time></div><strong>'+title+'</strong>';
+ }
+ btn.onclick=()=>{
+ if(id==='overview'){overview(false);$('toggle').focus({preventScroll:true})}
+ show(i);
+ if(id!=='rail')window.scrollTo(0,0);
+ };
+ $(id).append(btn);
+ })
+}
+$('toggle').onclick=()=>overview($('overview').hidden);
+$('prev').onclick=()=>show(current-1);
+$('next').onclick=()=>show(current+1);
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.key==='Escape'&&!$('overview').hidden)overview(false);
+ if(!$('overview').hidden||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+ e.preventDefault();show(current+(e.key==='ArrowLeft'?-1:1));
+ if($('strip').contains(document.activeElement))$('strip').children[current].focus({preventScroll:true});
+});
+let point;
+$('big').addEventListener('touchstart',e=>point=e.touches[0],{passive:true});
+$('big').addEventListener('touchend',e=>{
+ const t=e.changedTouches[0],dx=t.clientX-point.clientX;
+ if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(t.clientY-point.clientY))show(current+(dx>0?-1:1));
+});
+window.onbeforeprint=()=>$('prints').innerHTML=cuts.map((_,i)=>'<article><div class="frame">'+renderFrame(i,'p')+stamp+'</div><div>'+detail(i)+'</div></article>').join('');
+window.onafterprint=()=>$('prints').replaceChildren();
+function loadShot(){current=Math.max(0,(Number(location.hash.slice(1))||1)-1);if(!Number.isInteger(current))current=0;overview(false)}
+$('span').textContent='00:00 — '+time(end(cuts.length-1));
+window.onhashchange=loadShot;
+window.addEventListener('resize',()=>{
+ if($('overview').hidden)centerShot();
+});
+loadShot();
+</script>
+</html>
