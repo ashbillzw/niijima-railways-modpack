@@ -7,11 +7,11 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "欢迎加入！请加交流群：QQ $(bold)$(l:https://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=1xyMvEEOkVvxyGGDJUqK1GdyyKybgIkM&authKey=C3KdoawrXbb4O1wznFvqFYqHtgmswpL6lJsUPiP9afsAjkydrF8U0NHZkCwn4zHN&noverify=0&group_code=549428882)549428882$(/l)$()。初次游玩时，需要一位老玩家在线并输入 $(#854122)/老带新$()，或请联系管理员调整生存模式直接入服。$(br2)这是因为我们希望老玩家提供一些「老带新」，方便熟悉服务器，也避免出现「熊孩子」等问题。"
+      "text": "欢迎加入！请加交流群：$(br)QQ $(bold)$(l:https://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=1xyMvEEOkVvxyGGDJUqK1GdyyKybgIkM&authKey=C3KdoawrXbb4O1wznFvqFYqHtgmswpL6lJsUPiP9afsAjkydrF8U0NHZkCwn4zHN&noverify=0&group_code=549428882)549428882$(/l)$()。$(br2)初次游玩时，$(br)需要一位老玩家在线$(br)并输入 $(#854122)/老带新$()，$(br2)或请联系管理员$(br)调整生存模式直接入服。"
     },
     {
       "type": "patchouli:text",
-      "text": "本服没有什么过多的规则，只要尊重其他玩家，不要故意破坏就行。最重要的是玩得开心！"
+      "text": "这是因为我们希望老玩家$(br)提供一些「老带新」，$(br)方便熟悉服务器，$(br)也避免出现$(br)「熊孩子」等问题。$(br2)本服没有什么过多的规则，$(br)只要尊重其他玩家，$(br)不要故意破坏就行。$(br2)最重要的是玩得开心！"
     }
   ]
 }
