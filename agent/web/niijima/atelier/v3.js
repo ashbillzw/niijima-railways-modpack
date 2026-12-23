@@ -71,19 +71,21 @@ $('stage').addEventListener('model-ready',e=>{
     b.onclick=()=>{
       mesh.visible=!mesh.visible;
       b.setAttribute('aria-pressed',String(mesh.visible));
-      redraw();
+      $('stage').dispatchEvent(new Event('parts-changed'));
     };
     $('partList').append(b);
   });
   $('restore').onclick=()=>{
+    if(group.children.every(mesh=>mesh.visible))return;
     group.children.forEach((mesh,i)=>{
       mesh.visible=true;
       $('partList').children[i].setAttribute('aria-pressed','true');
     });
-    redraw();
+    $('stage').dispatchEvent(new Event('parts-changed'));
   };
   indicators();
 });
+$('stage').addEventListener('parts-changed',()=>redraw());
 
 // Render all four directions in a common frame without altering the orbit camera.
 const directions=[['正面','front',0],['左侧','left',90],['背面','back',180],['右侧','right',-90]];
@@ -121,9 +123,17 @@ if(document.body.classList.contains('studio')){
       for(const img of pairs[i].querySelectorAll('img'))img.src=s.url;
     }
   };
-  $('stage').addEventListener('model-ready',refresh);
-  $('stage').addEventListener('lighting-changed',()=>{lastGroup=null;refresh();});
-  window.addEventListener('hashchange',refresh);
+  // Model replacement and part restoration can land in the same frame.
+  let pending=0;
+  function scheduleRefresh(){
+    if(pending)return;
+    pending=requestAnimationFrame(()=>{pending=0;refresh();});
+  }
+  $('stage').addEventListener('model-ready',scheduleRefresh);
+  for(const event of ['lighting-changed','parts-changed']){
+    $('stage').addEventListener(event,()=>{lastGroup=null;scheduleRefresh();});
+  }
+  window.addEventListener('hashchange',scheduleRefresh);
 }
 if(document.body.classList.contains('salon')){
   exportSheet({capture,directions,zipSync,model:()=>group?.userData.glb,visible:()=>group?.children.some(m=>m.visible)});

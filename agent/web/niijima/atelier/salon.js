@@ -187,7 +187,10 @@ export function initSalon({viewer,idols,load,aliases}){
     if(e.buttons||e.pointerType==='touch'||requested)return hideHint();
     const rect=stage.getBoundingClientRect();
     const x=(e.clientX-rect.left)/rect.width;
-    hint.classList.toggle('show',mode?x>.36:Math.abs(x-.5)<.27);
+    if(mode?x<=.36:Math.abs(x-.5)>=.27)return hideHint();
+    // Keep the last position and labels until the outgoing hint has faded out.
+    hint.classList.toggle('zoomOnly',!!mode);
+    hint.classList.add('show');
   });
   stage.addEventListener('pointerleave',hideHint);
   stage.addEventListener('pointerdown',hideHint);

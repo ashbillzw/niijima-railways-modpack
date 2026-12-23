@@ -205,7 +205,7 @@ export function toolRail(viewer,changeHair,pairMode){
       mesh.visible=!hidden.has(mesh.userData.partId);
       $('partList').children[i].setAttribute('aria-pressed',String(mesh.visible));
     });
-    viewer.draw();
+    $('stage').dispatchEvent(new Event('parts-changed'));
   }
   if(pairMode){close();return {close,previewAll,restoreParts,show(){}};}
 

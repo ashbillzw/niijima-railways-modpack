@@ -164,8 +164,9 @@ body.studio.salon[data-edit=a]{
  #gestureHint span{display:flex;align-items:center;gap:.27vw}
  #gestureHint svg{width:1.95vh;height:1.95vh;stroke:currentColor;stroke-width:1.5;fill:none}
  &:not(.browsing,.changing) #stage:hover:not(:active) #gestureHint.show{opacity:1;transform:translate(-50%,0);transition-delay:.2s}
- &.browsing:not(.changing) #stage:hover #gestureHint.show{left:68.4%;opacity:1;transform:translate(-50%,0)}
- &.browsing #gestureHint span:not(:last-child){display:none}
+ #gestureHint.zoomOnly{left:68.4%}
+ #gestureHint.zoomOnly span:not(:last-child){display:none}
+ &.browsing:not(.changing) #stage:hover #gestureHint.show{opacity:1;transform:translate(-50%,0)}
  #sampler,#viewPairs,.lens,.tools,.backdrop{transition:opacity .31s ease .39s}
  &.browsing :is(#sampler,#viewPairs,.lens,.tools,.backdrop){opacity:0;pointer-events:none;transition-delay:0s}
  &.browsing #stage canvas{cursor:default}
