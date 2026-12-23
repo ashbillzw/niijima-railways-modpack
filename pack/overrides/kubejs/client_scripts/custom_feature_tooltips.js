@@ -11,12 +11,10 @@ ItemEvents.tooltip(event => {
         'yuushya:park_bench_raw_oak_wood'
     ], '[AshBill]装配于列车上可当座位。');
 
-    const wireHints = {
-        'wire.pantographsandwires.catenary_headspan': '[AshBill]也可连接栅栏。',
-        'wire.pantographsandwires.support_wire': '[AshBill]也可连接活板门、锁链、铁栏杆、棕色和绿色绝缘子。'
-    };
     event.addAdvanced('pantographsandwires:wire_coil', (stack, advanced, lines) => {
-        const hint = wireHints[stack.item.getSubType(stack).getTranslationKey()];
-        if (hint) lines.add(Text.of(hint));
+        const type = String(stack.item.getSubType(stack).getTranslationKey());
+        if (type === 'wire.pantographsandwires.catenary_headspan' || type === 'wire.pantographsandwires.support_wire') {
+            lines.add(Text.of('[AshBill]也可连接栅栏、活板门、锁链、铁栏杆和绝缘子。'));
+        }
     });
 });
