@@ -61,25 +61,49 @@ def lines(text):
     return total
 
 
-def pages(body, inline):
+# 已校样的三节按全稿段落分页，从第 0 段计。表格算一段。
+PAGE_STARTS = {"joining": (1,), "shop": (2,), "doors": (2, 4, 5, 6)}
+LINE_STARTS = {
+    "joining": ("QQ ", "需要一位老玩家", "并输入 ", "调整生存模式", "提供一些",
+                "方便熟悉", "也避免出现", "「熊孩子」", "只要尊重", "不要故意破坏"),
+    "shop": ("获得随机稀有度", "待奖池制作完成后", "可以抽取奖品"),
+    "doors": ("按行驶方向算", "停车时按进站方向算", "（折返站也一样）"),
+}
+
+
+def pages(entry, body, inline):
+    # 在解析链接和指令之前断行，保留原稿中的完整标记。
+    for phrase in LINE_STARTS.get(entry, ()):
+        body = body.replace(phrase, "$(br)" + phrase)
+    if entry == "joining":
+        for phrase in ("初次游玩时", "或请联系管理员", "最重要的是"):
+            body = body.replace(phrase, "$(br2)" + phrase)
     blocks = []
     for raw in body.strip().split("\n\n"):
         if raw.startswith("|"):
-            rows = raw.splitlines()
-            header, _, *data = rows
-            def row(line):
-                cells = [inline(c.strip()) for c in line.strip("|").split("|")]
-                return "　".join(cells)
-            blocks.append("$(br)".join(["$(bold)" + row(header) + "$()"] + [row(d) for d in data]))
+            header, _, *data = raw.splitlines()
+            def cells(line):
+                return [inline(c.strip()) for c in line.strip("|").split("|")]
+            labels = cells(header)
+            if (entry, labels[0]) in {("shop", "礼盒"), ("doors", "触发条件")}:
+                title = "$(bold)$(#854122)" + "  ".join(labels) + "$()"
+                rows = [f"$(bold){name}$()$(br){value}" for name, value in map(cells, data)]
+                blocks.append("$(br2)".join([title, *rows]))
+            else:
+                title = "$(bold)" + "　".join(labels) + "$()"
+                blocks.append("$(br)".join([title] + ["　".join(cells(d)) for d in data]))
         elif raw.startswith("**") and raw.count("**") == 2 and raw.endswith("**"):
             blocks.append(inline(raw) + "$(br)")
         else:
             blocks.append(inline(raw))
+    starts = PAGE_STARTS.get(entry)
     result = []
-    for block in blocks:
-        if result and result[-1].endswith("$(br)"):
+    for i, block in enumerate(blocks):
+        if not result or (starts and i in starts):
+            result.append(block)
+        elif result[-1].endswith("$(br)"):
             result[-1] += block
-        elif result and lines(result[-1]) + 1 + lines(block) <= (11 if len(result) == 1 else 13):
+        elif starts or lines(result[-1]) + 1 + lines(block) <= (11 if len(result) == 1 else 13):
             result[-1] += "$(br2)" + block
         else:
             result.append(block)
@@ -120,7 +144,7 @@ def generate():
             name, body = section.split("\n", 1)
             entry, item = entries[name].split()
             files[f"entries/{entry}.json"] = dict(name=name, category="trainresync:" + category,
-                icon="minecraft:" + item, sortnum=j, read_by_default=True, pages=pages(body, inline))
+                icon="minecraft:" + item, sortnum=j, read_by_default=True, pages=pages(entry, body, inline))
         if len(sections) != len(entries):
             raise ValueError(f"章节数量不匹配 {title}")
     if len(files) != len(anchors) or len(chapters) != len(CHAPTERS):
