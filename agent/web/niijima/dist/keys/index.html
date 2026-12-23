@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>默认键位 · 新島鉃道</title>
+  <!--# include virtual="/v3/_includes/head.html" -->
+  <link rel="stylesheet" href="/v3/keys/keys.css">
+  <script>
+    // Run after the shared scale calculation and before navigation measures the header.
+    function keepKeysReadable() {
+      if (innerHeight < 864) document.documentElement.style.setProperty('--page-scale', Math.min(.8, innerWidth / 420));
+    }
+    keepKeysReadable();
+    window.addEventListener('resize', keepKeysReadable);
+  </script>
+  <script defer src="/v3/keys/bindings.js"></script>
+  <script defer src="/v3/keys/i18n.js"></script>
+  <script defer src="/v3/keys/keys.js"></script>
+</head>
+<body class="console key-page">
+  <div class="v3-chrome chrome-header"><!--# include virtual="/v3/_includes/header.html" --></div>
+  <main class="key-desk">
+    <div class="panel controls">
+      <h1 class="metal-label">
+        <svg viewBox="0 0 40 26" aria-hidden="true"><rect x="1" y="1" width="38" height="24" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 7h30M6 13h30M6 19h4m20 0h4" stroke="currentColor" stroke-width="3" stroke-dasharray="4 2"/><path d="M12 19h16" stroke="currentColor" stroke-width="3"/></svg>
+        <span>默认键位</span>
+      </h1>
+      <div class="grille" aria-hidden="true"></div>
+      <label for="scene">场景</label>
+      <div class="selector"><select id="scene"></select></div>
+      <div id="layers"></div>
+    </div>
+    <div class="devices">
+      <div class="keyboard">
+        <div class="spine" aria-hidden="true">
+          <img src="/v3/assets/niijima-logo.jpg" alt="">
+        </div>
+        <div class="bank-wrap"><div id="main-keys" class="bank"></div></div>
+        <div id="nav-keys" class="bank"></div>
+        <div id="num-keys" class="bank">
+          <div class="lock-panel" aria-hidden="true"><i></i><i></i><i></i></div>
+        </div>
+      </div>
+      <div class="pad">
+        <svg class="cord" viewBox="0 0 200 128" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <path id="wire" d="M38 -9 C40 44 138 23 117 68 C110 83 100 86 100 118"/>
+          </defs>
+          <g fill="none">
+            <use href="#wire" stroke="#615c50" stroke-width="10"/>
+            <use href="#wire" stroke="#c3bca5" stroke-width="8" y="-1"/>
+            <use href="#wire" stroke="#faf4df" stroke-width="2.5" y="-3"/>
+          </g>
+        </svg>
+        <div class="mouse">
+          <button type="button" id="LeftClick"></button>
+          <button type="button" id="RightClick"></button>
+          <div class="roller">
+            <button type="button" id="Wheel"></button>
+            <button type="button" id="Middle"></button>
+          </div>
+          <img src="/v3/assets/niijima-logo.jpg" width="36" height="36" alt="">
+        </div>
+      </div>
+    </div>
+    <section class="readout board" aria-live="polite" aria-atomic="true">
+      <div class="glass">
+        <h2 id="chord"></h2>
+        <div id="actions"></div>
+      </div>
+    </section>
+  </main>
+  <div class="v3-chrome chrome-footer"><!--# include virtual="/v3/_includes/footer.html" --></div>
+</body>
+</html>

@@ -120,7 +120,7 @@ function arrangeNavigation() {
   document.documentElement.classList.toggle('compact-navigation', compact);
   if (compact !== folded) {
     if (compact) {
-      replay.after(...compactLinks);
+      (moreMenu.querySelector('.keys-link') || replay).after(...compactLinks);
     }
     else {
       moreMenu.open = false;

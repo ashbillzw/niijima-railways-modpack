@@ -5,7 +5,7 @@
     en: ['Remote start', 'Send wake request', 'Sending…', 'Wake request sent', 'Try again shortly', 'Send failed. Try again later.'],
     ja: ['リモート起動', '起動信号を送信', '送信中…', '起動信号を送信しました', 'しばらくしてから再試行', '送信失敗。後でもう一度お試しください']
   };
-  const locale = navigator.language.split('-')[0];
+  const locale = document.documentElement.lang.split('-')[0];
   const [title, label, sending, sent, retry, failed] = strings[locale] || strings.zh;
   document.title = title;
   if (locale === 'en' || locale === 'ja') document.documentElement.lang = locale;

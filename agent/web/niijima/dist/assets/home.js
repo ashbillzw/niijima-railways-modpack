@@ -1,6 +1,6 @@
 async function loadEvents() {
   const indexUrl = new URL('/v3/events/index.json', location.href);
-  const response = await fetch(indexUrl);
+  const response = await fetch(indexUrl, { cache: 'no-cache' });
   if (!response.ok) throw new Error(`Events: HTTP ${response.status}`);
   const { events } = await response.json();
   const banners = document.getElementById('event-banners');
