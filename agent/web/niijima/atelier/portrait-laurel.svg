@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+ <defs>
+  <linearGradient id="gold" x2=".4" y2="1"><stop stop-color="#9a5926"/><stop offset=".32" stop-color="#ffefbc"/><stop offset=".53" stop-color="#d59d56"/><stop offset=".76" stop-color="#fff0bd"/><stop offset="1" stop-color="#97501e"/></linearGradient>
+  <radialGradient id="ruby" cx=".38" cy=".29"><stop stop-color="#f48f9c"/><stop offset=".48" stop-color="#ad2340"/><stop offset="1" stop-color="#710e27"/></radialGradient>
+  <g id="leaf"><path d="M0 0Q-9-14 0-30Q10-12 0 0Z" fill="url(#gold)" stroke="#985625" stroke-width=".7"/><path d="M0-2L0-24" stroke="#ffefbc" stroke-width=".9"/></g>
+  <g id="branch">
+    <path d="M100 190Q35 185 15 117" stroke="#8d5129" stroke-width="4" fill="none"/>
+    <path d="M100 189Q35 184 15 116" stroke="#ffe6ad" stroke-width="2" fill="none"/>
+    <use href="#leaf" transform="translate(27 141) rotate(-12)"/>
+    <use href="#leaf" transform="translate(36 153) rotate(-55)"/>
+    <use href="#leaf" transform="translate(46 163) rotate(-17)"/>
+    <use href="#leaf" transform="translate(57 173) rotate(-70)"/>
+    <use href="#leaf" transform="translate(72 182) rotate(-36)"/>
+    <use href="#leaf" transform="translate(87 188) rotate(-85)"/>
+  </g>
+ </defs>
+ <use href="#branch"/><use href="#branch" transform="translate(200 0) scale(-1 1)"/>
+ <circle cx="100" cy="188" r="10" fill="url(#ruby)" stroke="url(#gold)" stroke-width="3"/>
+</svg>

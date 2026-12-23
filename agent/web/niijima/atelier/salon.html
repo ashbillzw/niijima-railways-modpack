@@ -1,0 +1,29 @@
+<div id="sampler" hidden>
+ <div class="inlay" aria-hidden="true"></div>
+ <section class="reel" id="castStrip">
+  <div class="reelLabel"><h2>角色</h2><i></i><button aria-label="展开全部角色" title="全部角色" aria-controls="album"></button></div>
+  <div class="film" tabindex="0" aria-label="滚动切换角色"></div>
+  <div class="reelFoot"><button aria-label="上一位"></button><output></output><button aria-label="下一位"></button></div>
+ </section>
+ <section class="reel" id="dressStrip">
+  <div class="reelLabel"><h2>衣装</h2><i></i><button aria-label="展开全部衣装" title="全部衣装" aria-controls="album"></button></div>
+  <div class="film" tabindex="0" aria-label="滚动切换衣装"></div>
+  <div class="reelFoot"><button aria-label="上一套"></button><output></output><button aria-label="下一套"></button></div>
+ </section>
+</div>
+<section id="album" aria-label="选人和换装" hidden>
+ <header>
+  <h2 id="albumHeading"></h2><i aria-hidden="true"></i>
+  <div id="albumVersions" aria-label="图册设计对比" hidden>
+   <button data-edition="a" title="圆形肖像">A</button><button data-edition="b" title="署名相纸">B</button><button data-edition="c" title="分组图录">C</button>
+  </div>
+  <label><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" aria-label="搜索图册" autocomplete="off" spellcheck="false" id="albumSearch"></label>
+  <button aria-label="收起图册" title="收起 (Esc)" id="closeAlbum"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+ </header>
+ <div id="contactSheet"></div>
+ <footer><small></small><output></output></footer>
+</section>
+<div id="silk" hidden aria-hidden="true">
+ <div></div><div></div>
+ <span><svg viewBox="0 0 32 32"></svg><i></i><em></em></span>
+</div>

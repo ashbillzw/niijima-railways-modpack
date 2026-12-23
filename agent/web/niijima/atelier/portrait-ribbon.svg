@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 216">
+ <defs>
+  <linearGradient id="silk" x2=".7" y2=".8"><stop stop-color="#914642"/><stop offset=".18" stop-color="#ffc5ab"/><stop offset=".55" stop-color="#b95853"/><stop offset=".82" stop-color="#ffc4a8"/><stop offset="1" stop-color="#8a3638"/></linearGradient>
+  <radialGradient id="gold" cx=".35" cy=".25"><stop stop-color="#fffbe4"/><stop offset=".7" stop-color="#d49c52"/><stop offset="1" stop-color="#844721"/></radialGradient>
+  <g id="loop">
+   <path d="M100 181Q87 183 55 208L68 207L68 214Q90 195 102 185Z" fill="url(#silk)" stroke="#964942"/>
+   <path d="M100 182C85 180 71 154 61 169S77 195 100 182Z" fill="none" stroke="#8f3734" stroke-width="7"/>
+   <path d="M100 182C85 180 71 154 61 169S77 195 100 182Z" fill="none" stroke="url(#silk)" stroke-width="5"/>
+  </g>
+ </defs>
+ <circle cx="100" cy="100" r="94" fill="none" stroke="#ffddb4" stroke-width="2" stroke-linecap="round" stroke-dasharray="8.45 8.43"/>
+ <use href="#loop"/><use href="#loop" transform="translate(200 0) scale(-1 1)"/>
+ <circle cx="100" cy="183" r="7.5" fill="url(#gold)"/>
+</svg>

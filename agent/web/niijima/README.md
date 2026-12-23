@@ -6,7 +6,7 @@
 
 ## 2026-12-23 Atelier
 
-「更多」里的 [Atelier](https://mc1.ashbill.com:25572/v3/atelier/) 是独立部署的 MLTD 模型查看器。发布 `dist/` 时保留服务器上的 `atelier` 符号链接。见 [NAS 目录、源码恢复与回滚](入口与部署计划.md#atelier)。
+「更多」里的 [Atelier](https://mc1.ashbill.com:25572/v3/atelier/) 是独立部署的 MLTD 模型查看器。[前端源码、自适应布局入口与本地预览](atelier/README.md)放在 `atelier/`。发布 `dist/` 时保留服务器上的 `atelier` 符号链接。见 [NAS 目录、源码恢复与回滚](入口与部署计划.md#atelier)。
 
 ## 2026-12-22 官网与收件箱
 
