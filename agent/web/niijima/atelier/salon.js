@@ -3,6 +3,7 @@ import {toolRail} from './tool-rail.js';
 import {hairComparison} from './hair-comparison.js';
 import {category,groups,albumSearch,eyePosition} from './album.mjs';
 import {wardrobeChoice} from './salon-choice.mjs';
+import {installDirections,installReelTabs} from './layout.mjs';
 const $=id=>document.getElementById(id);
 const icon=d=>'<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
 const thumb=item=>thumbURL(item.icon);
@@ -60,6 +61,7 @@ function reel(section,pick){
       }
       b.style.setProperty('--pos',d);
       b.style.setProperty('--dist',Math.abs(d));
+      b.classList.toggle('peripheral',Math.abs(d)>1);
       b.style.zIndex=5-Math.abs(d);
       b.tabIndex=d===0?0:-1;
       b.inert=Math.abs(d)>2;
@@ -196,6 +198,8 @@ export function initSalon({viewer,idols,load,aliases}){
   album.inert=true;
   const miniCast=reel($('castStrip'),choose);
   const miniDress=reel($('dressStrip'),choose);
+  const selectReel=installReelTabs(sampler);
+  installDirections($('viewPairs'));
   const params=new URLSearchParams(location.search);
   const rims=['line','laurel','opal','ribbon'];
   const rimPreview=params.has('frames');
@@ -249,6 +253,7 @@ export function initSalon({viewer,idols,load,aliases}){
   }
   // A sliding sheet should not select the portrait that moved under the pointer.
   function hoverCard(e){
+    if(e.pointerType==='touch')return;
     const b=e.target.closest('button[data-item]');
     if(!b){if(sheet.querySelector('.pointed'))clearHover();return;}
     if(b.matches('.pointed'))return;
@@ -262,12 +267,15 @@ export function initSalon({viewer,idols,load,aliases}){
   }
   sheet.onpointermove=hoverCard;
   sheet.onpointerleave=clearHover;
-  function open(next){
+  const positions=new Map();
+  function open(next,trigger){
     if(!active||mode===next)return;
     if(!mode){
-      focusReturn=document.activeElement;
+      // Tapping a button on iOS does not necessarily give it focus.
+      focusReturn=trigger||document.activeElement;
       hiddenParts=rail.previewAll();
     }else if(!next){
+      if(!search.value)positions.set(mode,{item:display(),width:sheet.clientWidth,top:sheet.scrollTop});
       rail.restoreParts(hiddenParts);
       // Closing before a requested model arrives must also restore the replacement.
       if(requested)requested.restoreParts=hiddenParts;
@@ -284,22 +292,27 @@ export function initSalon({viewer,idols,load,aliases}){
     viewer.composition.transition(on);
     search.value='';search.lang='zh-CN';
     if(on){
+      selectReel($(mode+'Strip'));
       if(rimPreview)versions.hidden=mode!=='cast';
       album.dataset.mode=mode;
       $('albumHeading').textContent=mode==='cast'?'角色':'衣装';
       search.setAttribute('aria-label',mode==='cast'?'搜索角色':'搜索衣装');
       populate();
+      const saved=positions.get(mode);
+      if(saved?.item===display()&&saved.width===sheet.clientWidth)sheet.scrollTop=saved.top;
       $('closeAlbum').focus({preventScroll:true});
     }else{
       clearHover();
-      focusReturn?.focus({preventScroll:true});
+      delete album.dataset.keyboard;
+      const target=[focusReturn,miniCast.expand,miniDress.expand].find(el=>el?.getClientRects().length);
+      target?.focus({preventScroll:true});
     }
   }
-  miniCast.expand.onclick=()=>open('cast');
-  miniDress.expand.onclick=()=>open('dress');
+  miniCast.expand.onclick=()=>open('cast',miniCast.expand);
+  miniDress.expand.onclick=()=>open('dress',miniDress.expand);
   $('closeAlbum').onclick=()=>open('');
   document.addEventListener('keydown',e=>{
-    if(mode&&e.key==='Escape'&&!document.querySelector('dialog[open]')){
+    if(mode&&!e.isComposing&&e.key==='Escape'&&!document.querySelector('dialog[open]')){
       if(search.value){search.value='';search.lang='zh-CN';populate();}
       else open('');
       e.preventDefault();
@@ -310,8 +323,36 @@ export function initSalon({viewer,idols,load,aliases}){
     album.querySelector('output').textContent=caption(item);
     album.querySelector('footer small').textContent=item.name?item.en:active.idol.name;
   }
+  // Keep the search field and the close button above the software keyboard.
+  const viewport=window.visualViewport;
+  function fitSearch(){
+    if(!mode||document.activeElement!==search||viewport.scale!==1||innerHeight-viewport.height<80){
+      delete album.dataset.keyboard;
+      return;
+    }
+    album.dataset.keyboard=viewport.height<220?'short':'open';
+    album.style.setProperty('--search-top',viewport.offsetTop+'px');
+    album.style.setProperty('--search-height',viewport.height+'px');
+  }
+  if(viewport){
+    search.addEventListener('focus',fitSearch);
+    search.addEventListener('blur',fitSearch);
+    viewport.addEventListener('resize',fitSearch);
+    viewport.addEventListener('scroll',fitSearch);
+  }
   function layout(){
     if(!mode||!sheet.childElementCount)return;
+    if(getComputedStyle(sheet).overflowY==='auto'){
+      // Compact sheets use their own auto-fill columns and variable-height groups.
+      sheet.style.removeProperty('grid-template-rows');
+      const card=sheet.querySelector(':focus')||(!search.value&&sheet.querySelector('[aria-pressed=true]'));
+      if(card){
+        const box=card.getBoundingClientRect(),area=sheet.getBoundingClientRect();
+        if(box.top<area.top||box.bottom>area.bottom)
+          sheet.scrollTop+=box.top-area.top-(area.height-box.height)/2;
+      }
+      return;
+    }
     const bands=[...sheet.children];
     const boxes=bands.map(s=>s.lastElementChild);
     const counts=boxes.map(b=>b.childElementCount);
@@ -351,7 +392,10 @@ export function initSalon({viewer,idols,load,aliases}){
         b.setAttribute('aria-description','无 '+choice.code.toUpperCase()+'，选择后显示首套衣装');
       }
       if(!cast)b.dataset.code=item.code.toUpperCase();
-      b.onclick=()=>choose(item);
+      b.onclick=()=>{
+        choose(item);
+        if(document.body.dataset.sheet==='full')open('');
+      };
       b.onfocus=()=>info(item);
       b.onblur=()=>info(display());
       box.append(b);
@@ -370,8 +414,9 @@ export function initSalon({viewer,idols,load,aliases}){
       band.append(title,box);
       sheet.append(band);
     }
-    layout();
     mark();
+    sheet.scrollTop=0;
+    layout();
   }
   search.oninput=()=>{
     search.lang=/[ぁ-ヿｦ-ﾟ]/.test(search.value)?'ja':'zh-CN';

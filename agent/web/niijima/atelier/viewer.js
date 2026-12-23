@@ -177,11 +177,14 @@ export function createViewer() {
   el('stage').dispatchEvent(new CustomEvent('model-ready',{detail:{group,draw}}));
   }
   const views=[...document.querySelectorAll('[data-view]')];
+  const pairs=el('viewPairs');
   function draw(){
     if(composition?.constrain()&&!el('stage').classList.contains('grid')){
       el('stage').classList.add('grid');
       el('grid').setAttribute('aria-pressed','true');
     }
+    const frame=closeup?'head':'body';
+    if(pairs&&pairs.dataset.frame!==frame)pairs.dataset.frame=frame;
     const dir=camera.position.clone().sub(controls.target).normalize();
     for(const button of views){
       const a=Number(button.dataset.view)*Math.PI/180;
@@ -212,6 +215,7 @@ export function createViewer() {
     }else orbit.orient(deg,y,z);
   }
   function headZoom(){
+    if(composition)return composition.headZoom;
     return T.MathUtils.clamp(Math.min(camera.top*2/(size.y*.34),(camera.right-camera.left)/.52),1,controls.maxZoom);
   }
   function fit(){
@@ -227,14 +231,25 @@ export function createViewer() {
     if(w<1 || h<1)return;
     renderer.setPixelRatio(Math.min(devicePixelRatio,2));
     renderer.setSize(w,stage.clientHeight);
+    if(composition){
+      const style=getComputedStyle(stage.parentElement);
+      const {format,sheet,panorama}=document.body.dataset;
+      const original=!format||format==='desktop'&&panorama===undefined;
+      // The panel slides in with a transform. Measure its final edge, not an animation frame.
+      const cover=sheet==='full'?1:original?undefined:(el('album').offsetWidth-stage.getBoundingClientRect().left)/w;
+      composition.resize({closeup,cover,
+        fitWidth:Number(style.getPropertyValue('--fit-width'))||undefined,
+        fitHeight:Number(style.getPropertyValue('--fit-height'))||undefined});
+      draw();
+      return;
+    }
     const cabinet=document.body.matches('.console,.studio');
-    const scale=composition?Math.min(h*.84/size.y,w*.442/size.x):Math.min(Math.max(80,h-(cabinet?Math.min(104,h*.17):192))/size.y,
+    const scale=Math.min(Math.max(80,h-(cabinet?Math.min(104,h*.17):192))/size.y,
                          Math.max(80,w*(gallery ? .45 : wide ? .67 : 1)-(w>600&&!cabinet?130:42))/size.x);
     // Align the optical axis with the arch while retaining the full pan area.
     camera.left=-(camera.right=w/scale/2);
     camera.bottom=-(camera.top=h/scale/2);
-    if(composition)composition.project();
-    else if(wide&&!gallery)camera.setViewOffset(w,h,-.055*w,0,w,h);
+    if(wide&&!gallery)camera.setViewOffset(w,h,-.055*w,0,w,h);
     else camera.clearViewOffset();
     draw();
   }
@@ -279,7 +294,9 @@ export function createViewer() {
   toggle('grid',v=>el('stage').classList.toggle('grid',v));
   window.addEventListener('resize',resize);
   window.addEventListener('hashchange',resize);
-  new ResizeObserver(resize).observe(el('stage'));
+  const observer=new ResizeObserver(resize);
+  observer.observe(el('stage'));
+  if(composition)observer.observe(el('stage').parentElement);
   resize();
   fit();
   if(composition){

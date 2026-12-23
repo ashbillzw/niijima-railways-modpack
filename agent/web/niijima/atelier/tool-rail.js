@@ -25,6 +25,26 @@ export function toolRail(viewer,changeHair,pairMode){
   let pinned,hover,timer;
   const rows=[];
   const tools=$('exportToggle').parentElement;
+  const compact=()=>document.body.matches('[data-format]:not([data-format=desktop])');
+  const tapMenu=e=>compact()||e.pointerType==='touch';
+  // The original +, reset and − buttons remain in place at every size.
+  // Only the small-screen disclosure mirrors the live percentage.
+  const scale=$('zoom'),zoom=scale.parentElement,lens=zoom.parentElement;
+  const zoomLabel=lens.querySelector('label').textContent;
+  const zoomToggle=document.createElement('button');
+  zoom.id='zoomControls';
+  zoomToggle.id='zoomToggle';
+  zoomToggle.setAttribute('aria-controls',zoom.id);
+  function syncScale(){
+    if(zoomToggle.textContent===scale.textContent)return;
+    zoomToggle.textContent=scale.textContent;
+    zoomToggle.setAttribute('aria-label',zoomLabel+' '+scale.textContent);
+  }
+  syncScale();
+  new MutationObserver(syncScale).observe(scale,{childList:true});
+  zoom.before(zoomToggle);
+  const zoomOpen=()=>zoomToggle.getAttribute('aria-expanded')==='true';
+  zoomToggle.onclick=()=>zoomToggle.setAttribute('aria-expanded',String(!zoomOpen()));
   const settle=()=>tools.classList.remove('spread');
   // A diagonal path from a portrait to Download leaves the narrow toolbar.
   // Measure the untransformed menu, even while its closing animation is running.
@@ -53,8 +73,11 @@ export function toolRail(viewer,changeHair,pairMode){
   function close(){
     clearTimeout(timer);
     pinned=hover=null;
+    zoomToggle.setAttribute('aria-expanded','false');
     paint();
   }
+  new MutationObserver(()=>{close();settle();}).observe(document.body,{attributeFilter:['data-format']});
+  matchMedia('(max-height:440px)').addEventListener('change',close);
   function flyout(trigger,options,pinnable=false){
     const row=document.createElement('div');
     row.className='railRow';
@@ -66,34 +89,46 @@ export function toolRail(viewer,changeHair,pairMode){
     trigger.setAttribute('aria-controls',options.id);
     rows.push(row);
     row.onpointerenter=e=>{
-      if(e.pointerType==='touch'||e.buttons)return;
+      if(tapMenu(e)||e.buttons)return;
       if(row.id==='styleRow')tools.classList.add('spread');
       clearTimeout(timer);hover=row;paint();
     };
     row.onpointerleave=e=>{
+      if(tapMenu(e))return;
       const eager=e.relatedTarget?.closest?.('.tools button,.lens button');
       clearTimeout(timer);
       timer=setTimeout(()=>{if(hover===row){hover=null;paint();}},eager?0:105);
     };
     trigger.onclick=e=>{
       clearTimeout(timer);
-      if(pinnable){
+      if(pinnable||tapMenu(e)){
         pinned=pinned===row?null:row;
         hover=null;
       }else hover=row;
       paint();
-      if(!pinnable&&!e.detail)options.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+      if(!pinnable&&!e.detail&&!options.inert)options.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
     };
     row.onfocusout=e=>{
       if(!row.contains(e.relatedTarget)&&hover===row&&!row.matches(':hover')){hover=null;paint();}
     };
     return row;
   }
+  function dismissOutside(e){
+    if(zoomOpen()&&!lens.contains(e.target))close();
+    if(tapMenu(e)&&pinned&&!pinned.contains(e.target))close();
+  }
   document.addEventListener('pointerdown',e=>{
+    dismissOutside(e);
     if(e.target.closest('#exportToggle'))close();
     else if(hover&&!hover.contains(e.target)){hover=null;paint();}
   });
+  document.addEventListener('focusin',dismissOutside);
   document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&zoomOpen()){
+      zoomToggle.focus();
+      close();e.preventDefault();e.stopImmediatePropagation();
+      return;
+    }
     if(e.key==='Escape'&&(hover||pinned)){
       const trigger=(hover||pinned).firstChild;
       if(trigger.parentElement.contains(document.activeElement))trigger.focus();
@@ -102,6 +137,11 @@ export function toolRail(viewer,changeHair,pairMode){
   },true);
 
   // Only the collapsed icon changes. Keep each choice at a stable screen position.
+  function finishChoice(e,trigger){
+    if(!tapMenu(e))return;
+    if(!e.detail)trigger.focus({preventScroll:true});
+    close();
+  }
   let current=lamps[1];
   const discs=[];
   const lampIcon=l=>'<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/>'+l.fill+'</svg>';
@@ -112,7 +152,8 @@ export function toolRail(viewer,changeHair,pairMode){
     for(const lamp of lamps){
       const b=document.createElement('button');
       decorate(b,lamp.name,lampIcon(lamp));
-      b.onclick=()=>{
+      b.onclick=e=>{
+        finishChoice(e,trigger);
         if(current===lamp)return;
         current=lamp;
         lampsUI();
@@ -177,7 +218,10 @@ export function toolRail(viewer,changeHair,pairMode){
   const duo=['ch','ca'].map((style,i)=>{
     const b=document.createElement('button'),label=i?'SHS':'通常';
     decorate(b,'切换到'+label,'<img alt=""><small>'+label+'</small>');
-    b.onclick=()=>changeHair(style);
+    b.onclick=e=>{
+      finishChoice(e,trigger);
+      changeHair(style);
+    };
     choices.append(b);
     return b;
   });

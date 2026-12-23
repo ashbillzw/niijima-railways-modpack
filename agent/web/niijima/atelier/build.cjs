@@ -16,7 +16,8 @@ const { outputFiles: [bundle] } = esbuild.buildSync({
 });
 const hash = createHash('sha256').update(bundle.contents).digest('hex').slice(0, 12);
 const script = 'atelier-' + hash + '.js';
-const css = ['studio.css', 'atelier.css', 'gallery.css', 'salon.css', 'salon-details.css']
+const css = ['studio.css', 'atelier.css', 'gallery.css', 'salon.css', 'salon-details.css',
+  'responsive.css', 'album-responsive.css', 'tools-responsive.css']
   .map(read).join('\n')
   .replace(/@rim-(\w+)@/g, (_, key) =>
     'url("data:image/svg+xml,' + encodeURIComponent(read('portrait-' + key + '.svg')) + '")');

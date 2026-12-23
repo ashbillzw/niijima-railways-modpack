@@ -1,6 +1,8 @@
+import {mountLayout} from './layout.mjs';
 const $=id=>document.getElementById(id);
 const salon=!!document.documentElement.dataset.assets||new URLSearchParams(location.search).get('salon')==='1';
 document.body.classList.toggle('salon',salon);
+if(salon)mountLayout();
 const themes={3:'graphite',4:'quiet',5:'atelier',6:'pop'};
 const first=selector=>document.querySelector(selector);
 const edits=['a','b','c'];

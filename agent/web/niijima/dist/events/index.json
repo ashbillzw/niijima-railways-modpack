@@ -6,6 +6,12 @@
       "image": "../assets/feedback-banner.svg",
       "url": "./feedback-v1.6/",
       "alt": "v1.6测试期间Bug反馈/功能建议收集"
+    },
+    {
+      "id": "delivery-v1.6",
+      "image": "./delivery-v1.6/button-442.jpg",
+      "url": "./delivery-v1.6/",
+      "alt": "v1.6 美团外卖，跑一单赚双份！"
     }
   ]
 }
