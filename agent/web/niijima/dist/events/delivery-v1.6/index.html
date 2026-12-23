@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>新島鉃道</title>
+  <!--# include virtual="/v3/_includes/head.html" -->
+  <link rel="stylesheet" href="delivery.css">
+  <script src="delivery.js" defer></script>
+</head>
+<body>
+  <div class="console v3-chrome chrome-header"><!--# include virtual="/v3/_includes/header.html" --></div>
+  <main>
+    <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <symbol id="spark" viewBox="0 0 40 50"><path d="M19 1Q21 21 39 24Q21 28 21 49Q18 29 1 26Q18 22 19 1Z" fill="currentColor"/></symbol>
+        <symbol id="coin" viewBox="0 0 48 48"><g stroke-linejoin="round" stroke-linecap="round" stroke-width="2.4"><circle cx="24" cy="25" r="21" fill="#f19227" stroke="#b86022"/><circle cx="24" cy="22" r="20" fill="#ffda51" stroke="#c47020"/><circle cx="24" cy="22" r="15" fill="#ffb831" stroke="#fff8a7"/><path d="M24 11L27.2 18 35 19 29 25 30.5 32 24 28.5 17 32 18.5 25 13 19 21 18Z" fill="#fff18b" stroke="#e78921"/><path d="M7 15Q11 6 22 5" fill="none" stroke="#fffbd9"/></g></symbol>
+        <symbol id="copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></g></symbol>
+      </defs></svg>
+    <section class="poster" aria-label="新島鉃道 1.6 外卖活动">
+      <div class="mast" aria-label="活动横幅">
+        <div class="seal">
+          <svg aria-hidden="true" viewBox="0 0 22 19" fill="currentColor" shape-rendering="crispEdges">
+            <path fill-rule="evenodd" d="M2 8V5h2V3h3V1h8v2h3v2h2v3z M6 5v1h2V5zM10 3v1h2V3zM14 5v1h2V5zM1 10h8l3 2 3-2h6v3H1zM2 15h18v2h-2v1H4v-1H2z"/>
+          </svg>
+          <b>美团外卖</b><small>v1.6</small>
+        </div>
+      </div>
+      <div class="layout">
+        <div class="pitch">
+          <div class="title">
+            <h1><span>跑一单</span><span>赚双份<em>！</em></span></h1>
+            <div class="badge" aria-label="报酬乘二"><div><b>报酬</b><strong>×2</strong></div></div>
+            <svg aria-hidden="true" class="burst"><use href="#spark"/></svg>
+          </div>
+          <p class="lead">活动期间新接的外卖单，<b>整单报酬翻倍！</b></p>
+        </div>
+        <div class="art">
+          <div class="halo"></div>
+          <svg aria-hidden="true" class="twinkle a"><use href="#spark"/></svg><svg aria-hidden="true" class="twinkle b"><use href="#spark"/></svg>
+          <svg aria-hidden="true" class="money c"><use href="#coin"/></svg><svg aria-hidden="true" class="money d"><use href="#coin"/></svg>
+          <img src="kotone.png" alt="穿着黄色配送服的ことね，提着印有像素汉堡的外卖袋跑来" width="1122" height="1402">
+          <div class="shout">
+            <svg class="bubble" aria-hidden="true" viewBox="0 0 200 100" preserveAspectRatio="none">
+              <path d="M100 2 C155 2 198 22 198 50 C198 78 155 98 100 98 Q79 98 61 94 L27 117 Q35 101 37 87 C15 78 2 65 2 50 C2 22 45 2 100 2 Z" fill="#fffef9" stroke="#374237" stroke-width="3.2" stroke-linejoin="round"/>
+            </svg>
+            <span>双倍？！<br>这单我接啦！</span>
+          </div>
+        </div>
+        <section class="slip" aria-labelledby="guide">
+          <span class="tape"></span>
+          <div class="sliphead"><h2 id="guide">接单指南</h2><div class="dotted"></div><span class="barcode" aria-hidden="true"></span></div>
+          <ol>
+            <li>
+              <b>查单</b><span>在聊天栏查看可接订单</span>
+              <button type="button"><code>/美团 接单</code><svg aria-hidden="true"><use href="#copy"/></svg></button>
+            </li>
+            <li>
+              <b>接单</b><span>填入想接的订单号</span>
+              <button type="button"><code>/美团 接单 <em>&lt;订单号&gt;</em></code><svg aria-hidden="true"><use href="#copy"/></svg></button>
+            </li>
+            <li>
+              <b>送达</b><span>带齐餐品，前往主世界收餐点</span>
+              <button type="button"><code>/美团 送达</code><svg aria-hidden="true"><use href="#copy"/></svg></button>
+            </li>
+          </ol>
+          <div class="note"><span>［*支持拼音或英文输入指令］</span></div>
+        </section>
+      </div>
+    </section>
+  </main>
+  <div class="console v3-chrome chrome-footer"><!--# include virtual="/v3/_includes/footer.html" --></div>
+  <output id="ack" aria-live="polite" hidden></output>
+</body>
+</html>

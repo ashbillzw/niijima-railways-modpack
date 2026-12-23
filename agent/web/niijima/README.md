@@ -4,6 +4,14 @@
 
 反馈页也用 `tab` 选择初始标签：`/v3/feedback/?tab=bug` 打开 Bug 反馈，`?tab=suggestion` 打开功能建议，`?tab=journal` 打开通讯投稿。省略或传入未知值时显示 Bug 反馈。
 
+## 2026-12-23 美团外卖双倍报酬活动
+
+活动页位于 [dist/events/delivery-v1.6/](dist/events/delivery-v1.6/)。[桌面定稿](design/20261223-delivery/desktop.jpeg)与[手机定稿](design/20261223-delivery/mobile.jpeg)采用红白格封签和中文指令。页面使用公共导航、页脚、字体及橙色胶带。插画为本次活动生成的配送服造型。手机端导航按官网实际可用空间折叠。
+
+首页在反馈之后显示外卖入口。[活动索引](dist/events/index.json)提供 442 × 162 的 JPG，首页模板另提供 884 × 324 的同构图版本。游戏内从首页进入时保留 `in_game=1`。固定入口 `/v3/events/` 仍由 `dist/config/activity.json` 指向反馈。
+
+更新时先放置活动目录及首页模板，再更新活动索引。检查 `/v3/` 和 `/v3/events/delivery-v1.6/`，确认反馈入口仍可用，并在游戏内另验新接订单的结算倍率。下架时先从索引移除 `delivery-v1.6`，再撤下首页对应模板和活动目录。网页不控制游戏倍率。
+
 ## 2026-12-23 Atelier
 
 「更多」里的 [Atelier](https://mc1.ashbill.com:25572/v3/atelier/) 是独立部署的 MLTD 模型查看器。[前端源码、自适应布局入口与本地预览](atelier/README.md)放在 `atelier/`。发布 `dist/` 时保留服务器上的 `atelier` 符号链接。见 [NAS 目录、源码恢复与回滚](入口与部署计划.md#atelier)。
