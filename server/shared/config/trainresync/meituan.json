@@ -7,6 +7,7 @@
   "farProbability": 0.25,
   "basePriceMultiplier": 2,
   "eventActive": true,
+  "broadcastDelivery": true,
   "deliveryBaseRate": 0,
   "playerMultiplier": 1.5,
   "farMultiplier": 1.5,
