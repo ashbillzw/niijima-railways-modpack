@@ -4,7 +4,8 @@ import {Vector3,Quaternion,Matrix4} from 'three';
 // The off-axis projection keeps the composition fixed during wheel zoom.
 export function salonCamera(camera,orbit,draw,center,size,stage,reduced){
   const {controls}=orbit;
-  let restore=null,raf=0,shift=0,opened=false;
+  let restore=null,raf=0,shift=0,opened=false,destination=null;
+  let albumShift=.184,headZoom=1,span=0;
   const snapshot=()=>({rotation:camera.quaternion.clone(),target:controls.target.clone(),zoom:camera.zoom,shift});
   function project(){
     const w=stage.clientWidth,h=stage.parentElement?.clientHeight||stage.clientHeight;
@@ -20,24 +21,61 @@ export function salonCamera(camera,orbit,draw,center,size,stage,reduced){
   const excess=(v,limit)=>v-Math.max(-limit,Math.min(limit,v));
   function setModel(model){
     group=model;
-    // Measure the silhouette in the fixed album view once per costume.
+    // One scan per costume. Also reserve the full turning radius on narrow stages.
     topEdge=-Infinity;
+    let radiusSq=0;
     for(const mesh of group.children){
       const points=mesh.geometry.attributes.position;
-      for(let i=0;i<points.count;i++)
-        topEdge=Math.max(topEdge,sample.fromBufferAttribute(points,i).dot(up));
+      for(let i=0;i<points.count;i++){
+        sample.fromBufferAttribute(points,i);
+        topEdge=Math.max(topEdge,sample.dot(up));
+        radiusSq=Math.max(radiusSq,sample.x*sample.x+sample.z*sample.z);
+      }
     }
+    span=2*Math.sqrt(radiusSq);
+  }
+  // Main is the visible composition. Any extra canvas above it sits under the wordmark.
+  // The desktop has its own original crop. Elsewhere cover is the fraction behind the album.
+  function resize({fitWidth=.442,fitHeight=.84,cover,closeup=false}={}){
+    const w=stage.clientWidth,h=stage.parentElement.clientHeight;
+    const width=cover===undefined?size.x:Math.max(size.x,span);
+    const scale=Math.min(h*fitHeight/size.y,w*fitWidth/width);
+    const oldTop=camera.top,oldHead=headZoom,wasFull=albumShift===null;
+    camera.left=-(camera.right=w/scale/2);
+    camera.bottom=-(camera.top=h/scale/2);
+    headZoom=Math.min(controls.maxZoom,Math.max(1,Math.min(2*camera.top/(size.y*.34),2*camera.right/.52)));
+    albumShift=cover===undefined ? .184 : cover>=1 ? null : Math.max(0,cover/2);
+
+    // Keep any user zoom relative to the active preset, including the saved pre-album view.
+    if(closeup&&headZoom!==oldHead){
+      const view=restore||camera;
+      view.zoom=Math.max(controls.minZoom,Math.min(controls.maxZoom,view.zoom*headZoom/oldHead));
+      if(!restore&&travelling)destination.zoom=headZoom;
+    }
+    if(opened){
+      const fill=wasFull||travelling?1.41:camera.zoom*size.y/(2*oldTop);
+      const view=albumShift===null?restore:pose(fill);
+      if(travelling)Object.assign(destination,view);
+      else{
+        camera.zoom=view.zoom;
+        shift=view.shift;
+        orbit.place(view.rotation,view.target);
+        controls.enabled=albumShift!==null;
+      }
+    }
+    project();
   }
   function pose(fill=1.41){
     const height=size.y/fill;
     const y=((topEdge??center.y+size.y/2)-.42*height)/up.y;
-    return {rotation:facing,target:new Vector3(0,y,0),zoom:camera.top*2/height,shift:.184};
+    return {rotation:facing,target:new Vector3(0,y,0),zoom:camera.top*2/height,shift:albumShift};
   }
   controls.domElement.addEventListener('pointermove',e=>{pan=e.buttons===1;},true);
   controls.addEventListener('end',()=>{pan=false;});
   function constrain(){
     if(travelling)return false;
     if(opened){
+      if(albumShift===null)return false;
       const fill=camera.zoom*size.y/(2*camera.top);
       const view=pose(Math.max(.86,Math.min(3.8,fill)));
       camera.zoom=view.zoom;
@@ -85,7 +123,8 @@ export function salonCamera(camera,orbit,draw,center,size,stage,reduced){
     if(opened===open)return;
     opened=open;
     if(!restore)restore=snapshot();
-    fly(open?pose():restore,820);
+    // A full sheet has no visible model beside it. Keep the user's camera in place.
+    fly(open&&albumShift!==null?pose():restore,albumShift===null?0:820);
   }
   // The approach and the turn share one RAF. Interrupting either leaves the
   // current camera transform intact for the incoming OrbitControls gesture.
@@ -115,6 +154,7 @@ export function salonCamera(camera,orbit,draw,center,size,stage,reduced){
     cancelAnimationFrame(raf);
     raf=0;
     travelling=false;
+    destination=null;
     controls.enabled=controls.enablePan=controls.enableRotate=controls.zoomToCursor=true;
   }
   function frame(degrees,y,zoom,arrived){
@@ -126,6 +166,7 @@ export function salonCamera(camera,orbit,draw,center,size,stage,reduced){
   }
   function fly(to,ms,arrived){
     travelling=true;
+    destination=to;
     pan=false;
     cancelAnimationFrame(raf);
     const from=snapshot();
@@ -146,7 +187,8 @@ export function salonCamera(camera,orbit,draw,center,size,stage,reduced){
       draw();
       if(t<1){raf=requestAnimationFrame(step);return;}
       raf=0;
-      controls.enabled=true;
+      destination=null;
+      controls.enabled=!opened||albumShift!==null;
       if(!opened){
         restore=null;
         controls.enablePan=controls.enableRotate=controls.zoomToCursor=true;
@@ -160,5 +202,6 @@ export function salonCamera(camera,orbit,draw,center,size,stage,reduced){
     orbit.pivot.copy(center);
     fly({...snapshot(),zoom:1,target:center.clone()},340);
   }
-  return {spin,stopSpin,transition,frame,resetScale,project,setModel,constrain,get composing(){return !!restore;}};
+  return {spin,stopSpin,transition,frame,resetScale,project,resize,setModel,constrain,
+    get headZoom(){return headZoom;},get composing(){return !!restore;}};
 }

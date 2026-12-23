@@ -1,0 +1,217 @@
+/* Keep the studio controls, including the reset button, in one place in the DOM.
+   Only the shortest rails and the phone's direction bar fold the zoom controls. */
+body.studio.salon[data-edit=a] .lens #zoomToggle{display:none}
+
+body.studio.salon[data-edit=a]:is([data-format=compact],[data-format=book],[data-format=pocket]){
+ --tap:44px;
+ --rail-edge:max(5px,var(--safe-r));
+ --rail-count:4;
+ --scale-height:144px;
+ --rail-center:calc((100dvh + var(--safe-t) - var(--safe-b))/2);
+ --rail-join:calc(var(--rail-center) + (var(--rail-count)*var(--tap) - var(--scale-height))/2);
+ &:has(#styleRow:not([hidden])){--rail-count:5}
+ &[data-format=book]{
+   --rail-center:calc((100dvh + var(--head) - var(--dock))/2);
+   --tap:clamp(34px,calc((100dvh - var(--head) - var(--dock) - 20px)/8),44px);
+   --scale-height:calc(3 * var(--tap) + 12px);
+   .controller .lens .zoom button,.controller .lens .zoom #zoom{height:var(--tap)}
+ }
+ .tools,.controller .lens{
+   position:fixed;inset:auto var(--rail-edge) auto auto;grid-area:auto;z-index:9;
+   display:flex;flex-direction:column;gap:0;align-items:center;
+   margin:0!important;padding:0;width:48px;touch-action:manipulation
+ }
+ .tools{top:var(--rail-join);transform:translateY(-100%)}
+ .tools .railRow,.tools>button,.tools #exportToggle,.tools .railRow>button{
+   width:var(--tap);height:var(--tap);padding:0
+ }
+ .tools .railRow.unfold>button,.tools #styleRow.unfold #styleToggle{
+   opacity:1;pointer-events:inherit;background:#f7e9df;border-color:#e5c6aa;color:var(--sel)
+ }
+ .tools>*,.controller .lens .zoom{translate:none!important}
+ .controller .lens{
+   top:var(--rail-join);height:var(--scale-height);
+   justify-content:flex-end;border-top:1px solid var(--edge);
+   .zoom{flex-direction:column-reverse;border:none;gap:0;padding:0}
+   .zoom button,.zoom #zoom,#zoomToggle{
+     width:44px;min-width:44px;height:44px;padding:0;
+     font:14px "Atelier Roman",serif;font-variant-numeric:tabular-nums;color:var(--muted)
+   }
+ }
+ .tools :is(.railRow .railChoices,.railRow #parts,#styleRow #styleChoices),
+ .controller .lens:has(#zoomToggle[aria-expanded=true]) .zoom{
+   position:absolute;inset:50% calc(100% + 5px) auto auto;
+   width:var(--menu-width,max-content);max-width:calc(100vw - 76px - var(--safe-l) - var(--rail-edge));
+   margin:0;gap:4px;padding:6px;border-radius:30px;
+   background:linear-gradient(120deg,#fffdf9,#faf2e6);
+   border:1px solid #d4b494;box-shadow:0 5px 18px #6b341c20,inset 0 0 0 3px #fffcf8;
+   transform:translateY(-50%);transform-origin:right center
+ }
+ .tools .railRow :is(.railChoices,#parts) button{width:44px;height:44px}
+ .tools .railRow #parts{
+   display:flex;justify-content:center;flex-wrap:wrap;
+   max-height:65dvh;overflow:auto;overscroll-behavior:contain
+ }
+ /* Keep the open part controls clear of the centre of the costume. */
+ &:not([data-format=pocket]) .tools .railRow #parts{
+   --menu-width:106px; /* two 44px buttons, their gap and the gilded edge */
+   max-height:calc(100dvh - var(--safe-t) - var(--safe-b) - 64px)
+ }
+ &[data-format=book] .tools .railRow #parts{
+   max-height:calc(100dvh - var(--head) - var(--dock) - var(--scale-height))
+ }
+ .tools .railRow :is(.railChoices,#parts) button:hover:before{display:none}
+ .tools #styleRow #styleChoices{gap:12px;padding:8px 12px 17px;border-radius:46px}
+ .tools #styleRow #styleChoices button{width:var(--size);height:var(--size)}
+ .tools :is(#shadeChoices,#styleChoices,#parts) button:hover{transform:none}
+ .tools button:focus-visible,.lens button:focus-visible,#exportBox button:focus-visible{
+   outline:2px solid var(--sel);outline-offset:1px
+ }
+ @media(max-height:440px){
+   --tap:clamp(32px,calc((100dvh - var(--safe-t) - var(--safe-b) - 14px)/6),44px);
+   --scale-height:calc(var(--tap) + 8px)
+ }
+ &[data-format=pocket]{
+   --tap:clamp(38px,11vw,44px);
+   --lamp-center:calc((var(--rail-count) - 1.5)*var(--tap));
+   --hair-size:clamp(52px,min(9dvh,20vw),94px);
+   .tools{
+     top:0;transform:none;flex-direction:row;width:max-content;height:var(--head);
+     padding-top:var(--safe-t)
+   }
+   .tools .railRow{position:static}
+   .tools :is(.railRow .railChoices,.railRow #parts,#styleRow #styleChoices){
+     inset:100% var(--menu-center,0) auto auto;transform:none;transform-origin:top right;
+     max-width:calc(100vw - var(--rail-edge) - max(6px,var(--safe-l)))
+   }
+   .tools #shadeChoices{--menu-center:var(--lamp-center);translate:50% 0}
+   .tools #styleRow{--size:var(--hair-size)}
+   .tools .railRow #parts button{
+     --part-size:clamp(36px,calc((100vw - var(--safe-l) - var(--safe-r) - 52px)/7),44px);
+     width:var(--part-size);height:var(--part-size)
+   }
+   /* Let the actual name and costume use the space beside the popover.
+      The full-width parts tray temporarily takes the place of both. */
+   &:has(#partsToggle[aria-expanded=true]) #sampler .identity{opacity:0}
+   &:has(#styleToggle[aria-expanded=true]) #sampler .identity{
+     right:calc(var(--rail-edge) + 2 * var(--hair-size) + 50px)
+   }
+   &:has(#shade[aria-expanded=true]) #sampler .identity{
+     right:calc(var(--rail-edge) + var(--lamp-center) + 88px)
+   }
+   @media(max-height:550px){
+     &:has(.tools .railRow.unfold) #sampler #current{max-width:100%}
+     &:has(.tools .railRow.unfold) #sampler .garment{display:none}
+   }
+   .controller .lens{
+     inset:auto var(--rail-edge) var(--dock) auto;justify-content:center;
+     height:var(--bearing);width:54px;border:0
+   }
+ }
+}
+
+/* Fold the scale controls next to the live percentage, away from the model. */
+@media(max-height:440px){
+ body.studio.salon[data-edit=a]:is([data-format=book],[data-format=compact]){
+   .controller .lens #zoomToggle{display:flex;height:var(--tap)}
+   .lens #zoomToggle:not([aria-expanded=true])+.zoom{display:none}
+   .controller .lens:has(#zoomToggle[aria-expanded=true]) .zoom{
+     inset:auto calc(100% + 5px) 0 auto;flex-direction:row;transform:none
+   }
+ }
+}
+
+/* The optional comparison view (?hair=pair / compare) uses a two-style
+   sampler in place of the normal popover. Leave room for the name beside it. */
+body.studio.salon[data-edit=a]:is([data-format=compact],[data-format=book],[data-format=pocket]){
+ #sampler:has(#hairPair:not([hidden])) .identity{margin:0}
+ #sampler #hairPair:not([hidden]){margin-top:6px;gap:3px;justify-content:space-between}
+ #sampler #hairPair img{height:clamp(30px,4.4dvh,48px);width:auto;aspect-ratio:1}
+ #sampler #hairPair button{font-size:12px;min-height:32px;min-width:36px;justify-content:center;gap:2px}
+ #sampler #hairPair button:last-child{margin:0;border:0;white-space:nowrap;color:var(--sel)}
+ #sampler #hairPair button[aria-pressed=true] span{box-shadow:0 1px var(--sel)}
+ &:is([data-format=book],[data-format=compact]){
+   #sampler:has(#hairPair:not([hidden])) #current:after{display:none}
+   @media(max-height:860px){
+     #sampler:has(#hairPair:not([hidden])) .folio,#sampler #hairPair img{display:none}
+     #sampler #hairPair:not([hidden]){margin-top:0}
+   }
+   @media(max-height:500px){
+     #sampler:has(#hairPair:not([hidden])) .garment{margin:0;flex-direction:row;gap:6px}
+     #sampler:has(#hairPair:not([hidden])) .garment em{flex:none}
+   }
+ }
+ &[data-format=pocket]:has(#hairPair:not([hidden])){
+   --intro:clamp(77px,12.5dvh,120px);
+   #sampler .identity{padding-right:108px;flex-direction:column;justify-content:center;align-items:stretch;gap:3px}
+   #sampler #current{max-width:100%}
+   #sampler:has(#hairPair) .garment{margin:0;gap:6px}
+   #sampler #hairPair:not([hidden]){
+     position:absolute;right:0;top:50%;transform:translateY(-50%);margin:0;
+     display:grid;grid-template-columns:repeat(2,44px);gap:0 4px
+   }
+   #sampler #hairPair button:last-child{grid-column:1/-1}
+   &:has(.tools .railRow.unfold) #sampler .identity{opacity:0}
+   @media(max-height:740px){
+     #sampler #hairPair img{display:none}
+     #sampler .folio{display:none}
+   }
+ }
+ #hairProof{
+   inset:var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l);margin:auto;
+   width:min(96vw,147dvh,100vw - var(--safe-l) - var(--safe-r) - 12px);
+   max-height:calc(100dvh - var(--safe-t) - var(--safe-b) - 12px);
+   overflow:auto;padding:clamp(12px,2.5dvh,26px) clamp(10px,2vw,24px);
+   h2{font-size:clamp(15px,2.2dvh,23px);overflow-wrap:anywhere}
+   header button{width:40px;height:40px;font-size:24px;flex-shrink:0}
+   .proofGrid{grid-template-columns:2.4em repeat(4,minmax(0,1fr));gap:clamp(4px,1vw,15px);font-size:clamp(12px,1.7dvh,17px);letter-spacing:.03em}
+   .proofGrid em{font-size:inherit}
+ }
+}
+body.studio.salon[data-edit=a][data-format=pocket]{
+ .controller .lens #zoomToggle{display:flex;width:100%;height:100%}
+ .lens #zoomToggle:not([aria-expanded=true])+.zoom{display:none}
+ .controller .lens:has(#zoomToggle[aria-expanded=true]) .zoom{
+   inset:auto 0 100% auto;flex-direction:row;transform:none
+ }
+}
+
+/* Preserve the four transparent previews and keep actions reachable when
+   long costume names wrap, browser chrome moves, or the viewport rotates. */
+body.studio.salon[data-edit=a]:is([data-format=compact],[data-format=book],[data-format=pocket]){
+ #exportBox{
+   inset:var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l);
+   width:min(94vw,208dvh,940px);max-width:calc(100vw - 20px - var(--safe-l) - var(--safe-r));
+   max-height:calc(100dvh - 20px - var(--safe-t) - var(--safe-b));
+   margin:auto;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+   outline-offset:-5px;padding:clamp(16px,3.5dvh,32px) clamp(12px,2.4vw,24px);
+   svg{width:18px;height:18px}
+   #cancelExport{inset:11px 11px auto auto;height:40px;width:40px}
+   .folioName,h2{padding-inline:38px;overflow-wrap:anywhere}
+   h2{font-size:clamp(19px,3.25dvh,29px);line-height:1.3}
+   .exportLook{flex-wrap:wrap;gap:3px 10px;font-size:clamp(12px,1.8dvh,15px);overflow-wrap:anywhere}
+   em{font-size:1.06em;white-space:nowrap}
+   .proofs{
+     grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(0,1fr);
+     gap:6px;height:clamp(90px,min(22vw,100dvh - 190px),245px);margin:2.8dvh auto
+   }
+   .proofs:before,.proofs:after{display:none}
+   #exportMessage{position:static;font-size:14px;margin-bottom:12px}
+   &:has(#exportMessage:not([hidden])) .proofs:empty{height:0;margin-block:12px}
+   #download{min-height:44px;padding:0 26px;gap:9px;font-size:15px;border-radius:26px}
+   @media(max-aspect-ratio:1/1){
+     width:min(94vw,64dvh);
+     .proofs{
+       grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));
+       height:clamp(150px,min(94vw,100dvh - 255px),57dvh)
+     }
+   }
+   @media(max-height:440px){
+     padding-block:13px;
+     .folioName{display:none}
+     h2{margin:0 0 3px}
+     #cancelExport{inset:8px 8px auto auto}
+     .proofs{margin:8px auto;height:clamp(72px,min(22vw,100dvh - 168px),205px)}
+   }
+ }
+}

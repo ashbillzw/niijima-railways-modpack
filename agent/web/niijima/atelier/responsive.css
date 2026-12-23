@@ -1,0 +1,321 @@
+/* One stage, one set of camera controls. The surrounding furniture moves;
+   the canvas stays mounted so a resize never discards the current pose. */
+body.studio.salon[data-edit=a]{
+ --safe-l:env(safe-area-inset-left,0px);
+ --safe-r:env(safe-area-inset-right,0px);
+ --safe-t:env(safe-area-inset-top,0px);
+ --safe-b:env(safe-area-inset-bottom,0px);
+ #sampler .reelTabs,#viewPairs #framing{display:none}
+ .reelTabs button,.reel button,#viewPairs button{touch-action:manipulation}
+ #sampler :is(.reelFoot,.reelLabel,.reelTabs) button:focus-visible,#viewPairs #framing:focus-visible{
+   outline:2px solid var(--sel);outline-offset:1px
+ }
+ /* Beyond the reference ratio, keep the swatches and portraits close to the model. */
+ &[data-panorama]{
+   --column:clamp(254px,39dvh,21vw);
+   --rim:clamp(22px,4.4dvh,65px);
+   --wing:max(0px,50vw - 106dvh);
+   grid-template-columns:var(--wing) var(--column) minmax(0,1fr) var(--wing);
+   grid-template-areas:"brand brand brand brand" ". left view .";
+   .wordmark{padding-left:calc(var(--wing) + var(--rim))}
+   #sampler{background:linear-gradient(90deg,var(--bg),#fffaf4 24%,#fcf9f3)}
+   #album{padding-left:calc(var(--wing) + var(--rim));padding-right:var(--rim)}
+   #albumLight{right:calc(var(--wing) + var(--rim))}
+   main:before{right:calc(-1 * var(--wing));background:radial-gradient(ellipse 70dvh 80% at 118dvh 45%,#fffdf8,#f6e9db 90%,#f0e1ce)}
+   &:has(#stage.grid):not(.browsing){background:#eff0ed}
+   #sampler #current h1{font-size:4.35dvh}
+   #sampler #current h1.long{font-size:2.95dvh}
+   #sampler #current:after{width:4dvh}
+   #sampler .film{margin-inline:-1.4dvh}
+   #sampler .reelFoot{gap:1dvh}
+   #sampler .reelFoot output{min-width:10dvh}
+   #sampler .reelLabel button{gap:.85dvh;padding-inline:1.4dvh}
+   #viewPairs .viewPair{left:calc(50% - 57cqh)}
+   #viewPairs .viewPair:nth-child(n+3){left:calc(50% + 57cqh)}
+ }
+}
+
+/* Keep touch and keyboard targets independent of the old 800px library mode. */
+body.studio.salon[data-edit=a]:is([data-format=compact],[data-format=book],[data-format=pocket]){
+ --head:calc(var(--safe-t) + clamp(48px,6.4dvh,72px));
+ --dock:0px;
+ --rim:clamp(14px,2.5vw,32px);
+ --edge-room:calc(52px + var(--safe-r));
+ --logo:calc(var(--head) - var(--safe-t));
+ --pad:clamp(12px,2.8vw,24px);
+ min-width:0;
+ .bar,.controller{display:contents}
+ .controller .angles,#library,#expand{display:none!important}
+ .wordmark{padding:var(--safe-t) var(--safe-r) 0 calc(var(--rim) + var(--safe-l));min-width:0}
+ .wordmark #signature{height:var(--logo);gap:clamp(5px,1vw,10px);padding:0}
+ #signature svg{width:calc(.47 * var(--logo));height:calc(.47 * var(--logo));margin:0;flex-shrink:0}
+ #signature .swash{height:calc(.67 * var(--logo))}
+ #signature:has(.swash) i{font-size:clamp(6px,calc(.13 * var(--logo)),10px);gap:5px}
+ #signature:has(.swash) i:before,#signature:has(.swash) i:after{width:calc(.3 * var(--logo))}
+ #sampler .identity{min-width:0;margin:0}
+ #sampler #current small{display:none}
+ #sampler .folio{display:block;font-size:clamp(10px,1.4dvh,13px);letter-spacing:.13em;line-height:1.2;margin-bottom:6px}
+ #sampler .folio,#sampler #current h1,#sampler .reelFoot output{
+   overflow:hidden;white-space:nowrap;text-overflow:ellipsis
+ }
+ #sampler #current h1{font-size:clamp(19px,2.8vw,32px);letter-spacing:.05em}
+ #sampler #current h1.long{font-size:clamp(15px,1.86vw,21px)}
+ #sampler #current:after{display:block;margin-top:clamp(8px,1.3dvh,14px);width:24px}
+ #sampler .garment{display:flex;flex-direction:column;gap:4px;min-width:0;margin-top:clamp(8px,1.3dvh,14px)}
+ #sampler .garment em{font-size:clamp(13px,1.7dvh,17px);line-height:1.25;letter-spacing:.04em}
+ #sampler .garment span{font-size:clamp(12px,1.45dvh,16px);line-height:1.45;letter-spacing:.035em;min-width:0}
+ #sampler .reel{padding:0;grid-template-columns:minmax(0,1fr);grid-template-rows:38px minmax(0,1fr) 36px}
+ #sampler .reelLabel h2{font-size:clamp(15px,1.7dvh,19px)}
+ #sampler .reelLabel i{margin:0 9px 0 12px}
+ #sampler .reelLabel button{gap:5px;font-size:13px;height:30px;padding:0 10px;letter-spacing:.06em;position:relative}
+ #sampler .reelLabel button:before{content:"";position:absolute;inset:-6px -4px}
+ #sampler .reelLabel button svg{width:14px;height:14px}
+ #sampler .reelFoot{gap:3px}
+ #sampler .reelFoot output{font-size:13px;min-width:0;width:7em}
+ #sampler .reelFoot button{flex:none;width:40px;height:36px}
+ #sampler .reelFoot button svg{width:18px;height:18px}
+ #sampler .film{margin:0 -5px;container-type:size;perspective:330px}
+ #sampler #castStrip .film button{height:min(84%,48cqw);--edge-width:clamp(2px,2.5cqh,5px)}
+ #sampler #dressStrip .film button{height:min(85%,61cqw);border-width:clamp(2px,2.8cqh,4px)}
+ #sampler .film button{
+   transform:translate(-50%,-50%) translate3d(calc(var(--pos)*81%),0,calc(var(--dist)*-32px)) rotateY(calc(-19deg*var(--pos)))
+ }
+ #sampler .film button[aria-pressed=true]{transform:translate(-50%,-50%);filter:none}
+ main{min-width:0;min-height:0;margin-right:var(--edge-room)}
+ #stage{inset:0;overflow:clip}
+ #stage .backdrop{left:50%;width:min(49cqw,66cqh);inset-block:4.6% 4.2%}
+ #viewPairs{--plate:min(17cqw,26cqh);--orb:clamp(32px,7.6cqh,60px)}
+ #viewPairs .viewPair{left:max(13.5%,50% - 55cqh);top:27%}
+ #viewPairs .viewPair:nth-child(n+3){left:min(86.5%,50% + 55cqh)}
+ #viewPairs .viewPair:nth-child(even){top:73%}
+ #error{max-width:88%;max-height:76%;overflow:auto}
+ #status{max-width:94%;white-space:normal;text-align:center}
+ #gestureHint{max-width:100%;font-size:12px;bottom:4px;gap:9px}
+ #silk span{width:clamp(96px,19dvh,160px)}
+ /* Park the curtain's shadow beyond the canvas, even on narrow screens. */
+ &:not(.changing) #silk div:first-child{transform:translateX(calc(-100% - 40px))}
+ &:not(.changing) #silk div:nth-child(2){transform:translateX(calc(100% + 40px))}
+ #silk i{font-size:10px}
+ #silk em{font-size:13px}
+ &:has(#stage.grid){background:#eff0ed}
+ &:not(.browsing):has(#stage.grid) #sampler{background:var(--paper)}
+ /* The album replaces the rail, leaving the whole right-hand page for the camera. */
+ &[data-sheet=split].browsing main{margin-right:0}
+ &[data-format=compact][data-sheet=split].browsing .wordmark{width:50vw;justify-content:flex-start;padding-left:calc(var(--rim) + var(--safe-l))}
+ &[data-format=book][data-sheet=split].browsing main{grid-row:2 / -1}
+ &[data-format=compact][data-sheet=full].browsing .wordmark{width:100vw;justify-content:flex-start;padding-left:calc(var(--rim) + var(--safe-l))}
+ @media(pointer:coarse){
+   #sampler .reelFoot button{position:relative}
+   #sampler .reelFoot button:after{content:"";position:absolute;inset:-3px -2px}
+ }
+ @media(hover:none){
+   #gestureHint{display:none}
+   #viewPairs .viewPair button[data-frame=head]{
+     background:none;border:0;box-shadow:none;outline:0;width:40px;height:40px;
+     bottom:-12px;right:-10px;transform:none
+   }
+   #viewPairs .viewPair:nth-child(n+3) button[data-frame=head]{right:auto;left:-10px}
+   #viewPairs button[data-frame=head] span{display:none}
+   #viewPairs button[data-frame=head] .magnify{
+     display:block;
+     inset:8px;width:24px;height:24px;color:var(--muted);background:#fffcf6;border:1px solid #d6b696;padding:3px
+   }
+   #viewPairs button[data-frame=head][aria-pressed=true] .magnify{background:var(--sel);color:white}
+ }
+}
+
+/* On landscape tablets and low windows the masthead belongs to the left panel. */
+body.studio.salon[data-edit=a][data-format=compact]{
+ --column:calc(clamp(162px,24vw,320px) + var(--safe-l));
+ --rim:clamp(10px,1.9vw,26px);
+ --head:calc(var(--safe-t) + clamp(38px,10.6dvh,64px));
+ grid-template-columns:var(--column) minmax(0,1fr);
+ grid-template-rows:var(--head) minmax(0,1fr);
+ grid-template-areas:"brand view" "left view";
+ .wordmark{justify-content:center;padding-inline:var(--safe-l) 0}
+ .wordmark #signature{--logo:min(21vw,calc(var(--head) - var(--safe-t)),calc((var(--column) - var(--safe-l) - 20px)*.36))}
+ #sampler,#sampler:has(#hairPair:not([hidden])){
+   grid-template-rows:28fr 34fr 38fr;
+   padding:0 var(--rim) max(var(--safe-b),6px) calc(var(--rim) + var(--safe-l))
+ }
+ #sampler:before{display:none}
+ #sampler .identity{align-self:center;container-type:inline-size}
+ main{margin-block:var(--safe-t) var(--safe-b);--fit-width:.515;--fit-height:.845}
+ #stage .backdrop{width:min(50cqw,66cqh)}
+ @media(max-height:519px),(max-width:759px){
+   #sampler,#sampler:has(#hairPair:not([hidden])){grid-template-rows:minmax(0,26fr) minmax(0,35fr) minmax(0,39fr)}
+   #sampler #current:after,#sampler .reelLabel i,#sampler .reelFoot output{display:none}
+   #sampler #current h1{font-size:clamp(17px,4.5dvh,26px)}
+   #sampler #current h1.long{font-size:min(clamp(14px,3.15dvh,18px),9.3cqw);letter-spacing:.025em}
+   #sampler .folio{margin-bottom:3px;font-size:10px}
+   #sampler .garment{display:flex;flex-direction:row;align-items:baseline;gap:7px;margin-top:4px}
+   #sampler .garment span{display:block;white-space:nowrap;text-overflow:ellipsis;font-size:11px}
+   @container (max-width:175px){
+     #sampler .garment{flex-direction:column;gap:1px}
+     #sampler .garment span{width:100%}
+   }
+   #sampler .reel{position:relative;grid-template-rows:clamp(32px,10dvh,44px) minmax(0,1fr);border-top:1px solid var(--edge)}
+   #sampler .reelLabel h2{font-size:14px}
+   #sampler .reelLabel button{height:100%;padding:0 2px;background:none;border:0;box-shadow:none;font-size:13px}
+   #sampler .reelLabel button:before{inset:0}
+   #sampler .reelFoot{grid-area:2/1;pointer-events:none;justify-content:space-between;z-index:1}
+   #sampler .reelFoot button{pointer-events:auto;width:clamp(34px,5.2vw,44px);height:44px}
+   #sampler .film{grid-area:2/1;margin:0 27px;mask-image:none}
+   #sampler .film button[aria-pressed=false]{opacity:0;visibility:hidden}
+   #sampler #castStrip .film button{height:min(83%,88cqw)}
+   #sampler #dressStrip .film button{height:min(83%,116cqw)}
+ }
+ @media(max-height:360px){
+   #sampler .folio{display:none}
+   #sampler .garment{margin-top:1px}
+   #sampler .reel{grid-template-rows:29px minmax(0,1fr)}
+   #sampler .reelFoot button{height:36px}
+ }
+}
+
+/* In a square or vertical folio both reels share one lower band. */
+body.studio.salon[data-edit=a][data-format=book]{
+ --dock:calc(clamp(160px,23.5dvh,292px) + var(--safe-b));
+ grid-template-columns:minmax(0,1fr);
+ grid-template-rows:var(--head) minmax(0,1fr) var(--dock);
+ grid-template-areas:"brand" "view" "left";
+ main{--fit-width:.515;--fit-height:.86;margin-left:var(--safe-l)}
+ #sampler,#sampler:has(#hairPair:not([hidden])){
+   grid-template-columns:28fr 36fr 36fr;grid-template-rows:minmax(0,1fr);
+   padding:8px var(--safe-r) calc(6px + var(--safe-b)) var(--safe-l);
+   background:linear-gradient(#fffaf4,#fcf9f4);border-top:1px solid #d6b99c
+ }
+ #sampler:before,#sampler .inlay{display:none}
+ #sampler .identity{width:auto;padding-inline:var(--rim) 10px}
+ #sampler #current h1{font-size:clamp(21px,2.95vw,34px)}
+ #sampler #current h1.long{font-size:clamp(15px,1.98vw,23px)}
+ #sampler .reel{border-left:1px solid #e3ceba;padding-inline:var(--rim)}
+ #sampler #castStrip .film button{height:min(86%,54cqw)}
+ #sampler #dressStrip .film button{height:min(86%,72cqw)}
+ #stage .backdrop{width:min(50cqw,66cqh)}
+ /* A tall folio has room above the sleeves for the upper two portraits. */
+ @media(max-aspect-ratio:7/10){
+   main{--fit-width:.785;--fit-height:.745}
+   #stage .backdrop{width:min(55cqw,60cqh);inset-block:6%}
+   #viewPairs{--plate:min(15cqw,16cqh)}
+   #viewPairs .viewPair{left:10.5%;top:16%}
+   #viewPairs .viewPair:nth-child(n+3){left:89.5%}
+   #viewPairs .viewPair:nth-child(even){top:82%}
+ }
+ @media(max-height:710px){
+   #sampler .reel{grid-template-rows:34px minmax(0,1fr) 32px}
+   #sampler .reelFoot button{height:32px}
+ }
+}
+
+/* The phone keeps a real, continuously rotatable model above the active reel. */
+body.studio.salon[data-edit=a][data-format=pocket]{
+ --head:calc(clamp(44px,6.75dvh,62px) + var(--safe-t));
+ --intro:clamp(69px,10dvh,90px);
+ --bearing:clamp(42px,5.75dvh,54px);
+ --dock:calc(clamp(116px,19dvh,202px) + var(--safe-b));
+ --tab-h:clamp(40px,5.6dvh,50px);
+ --rim:clamp(12px,4.5vw,28px);
+ grid-template-columns:minmax(0,1fr);
+ grid-template-rows:var(--head) var(--intro) minmax(0,1fr) var(--bearing) var(--dock);
+ grid-template-areas:"brand" "." "view" "." "left";
+ .wordmark{--logo:min(calc(var(--head) - var(--safe-t)),max(26px,calc((100vw - 5 * clamp(38px,11vw,44px) - 42px - var(--safe-l) - var(--safe-r)) / 2.54)))}
+ .wordmark #signature{gap:5px}
+ .wordmark #signature:has(.swash) i{font-size:clamp(5px,calc(.129 * var(--logo)),8px);gap:4px}
+ main{margin-inline:var(--safe-l) var(--safe-r);--fit-width:.935;--fit-height:.865}
+ #stage .backdrop{width:min(86cqw,72cqh);inset-block:3.2% 3.3%}
+ #stage .backdrop:after{inset:max(-6px,-2.7cqh)}
+ #status,#error{left:50%;width:max-content;max-width:90%;font-size:13px}
+ &.browsing #error{left:50%}
+ #sampler,#sampler:has(#hairPair:not([hidden])){
+   padding:0 var(--safe-r) var(--safe-b) var(--safe-l);border-top:1px solid #d4ae87;
+   background:linear-gradient(#fffaf5,#fcf7ee);
+   grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)
+ }
+ #sampler:before,#sampler .inlay,#sampler #current:after,#gestureHint{display:none}
+ #sampler .identity{
+   position:fixed;inset:var(--head) calc(var(--rim) + var(--safe-r)) auto calc(var(--rim) + var(--safe-l));
+   width:auto;height:var(--intro);display:flex;flex-direction:column;justify-content:center;align-items:stretch;
+   gap:clamp(2px,.48dvh,5px);margin:0
+ }
+ #sampler .folio{margin:0;font-size:clamp(10px,1.27dvh,12px)}
+ #sampler #current h1{font-size:clamp(19px,2.95dvh,28px);line-height:1.2;letter-spacing:.08em}
+ #sampler #current h1.long{font-size:clamp(17px,2.45dvh,23px)}
+ #sampler .garment{flex-direction:row;align-items:baseline;gap:9px;margin:0;overflow:hidden}
+ #sampler .garment span{display:block;font-size:clamp(12px,1.6dvh,15px);white-space:nowrap;text-overflow:ellipsis}
+ #sampler .garment em{font-size:clamp(13px,1.8dvh,16px);flex:none}
+ #sampler .reel:not(.currentReel){display:none}
+ #sampler .reelTabs{display:flex;position:absolute;left:calc(var(--safe-l) + var(--rim) - 6px);top:0;gap:8px;height:var(--tab-h);z-index:3}
+ #sampler .reelTabs button{
+   font:500 16px var(--book);padding-inline:6px;letter-spacing:.07em;position:relative;height:100%;
+   color:var(--muted);min-width:44px
+ }
+ #sampler .reelTabs button[aria-selected=true]{color:var(--sel);font-weight:600}
+ #sampler .reelTabs button[aria-selected=true]:after{
+   content:"";position:absolute;inset:auto 6px 0;height:2px;background:currentColor
+ }
+ #sampler .reel{position:relative;grid-template-rows:var(--tab-h) minmax(0,1fr)}
+ #sampler .reelLabel{border-bottom:1px solid #ecdcca;padding:0 var(--rim) 0 calc(116px + var(--rim))}
+ #sampler .reelLabel h2,#sampler .reelFoot output{display:none}
+ #sampler .reelLabel i{margin:0 12px 0 0}
+ #sampler .reelLabel button{padding-inline:12px;font-size:14px}
+ #sampler .reelFoot{grid-area:2/1;pointer-events:none;justify-content:space-between;padding:0 4px;z-index:1}
+ #sampler .reelFoot button{pointer-events:auto;width:44px;height:44px}
+ #sampler .reelFoot button svg{width:20px;height:20px}
+ #sampler .film{grid-area:2/1;margin:0 41px;perspective:440px;mask-image:linear-gradient(90deg,transparent,#000 7% 93%,transparent)}
+ #sampler #castStrip .film button{height:min(81%,32cqw)}
+ #sampler #dressStrip .film button{height:min(85%,42cqw)}
+ #sampler .film button{opacity:calc(1 - var(--dist)*.24)}
+ #sampler .film button[aria-pressed=false]{
+   transform:translate(-50%,-50%) translate3d(calc(var(--pos)*118%),0,calc(var(--dist)*-34px)) rotateY(calc(-12deg*var(--pos)))
+ }
+ #sampler .film button.peripheral{visibility:hidden}
+ #viewPairs{
+   display:grid;inset:100% 0 auto;height:var(--bearing);padding:0 64px 0 4px;gap:0;
+   grid-template-columns:repeat(4,minmax(0,1fr)) 1.15fr;align-items:stretch;
+   border-radius:0;font:500 clamp(13px,3.9vw,16px) var(--book)
+ }
+ #viewPairs .viewPair,#viewPairs .viewPair:nth-child(n){
+   display:flex;position:static;transform:none;width:auto;height:100%;aspect-ratio:auto;opacity:1
+ }
+ /* Keep the current crop when switching directions. The active buttons retain
+    their original accessible names and pressed state in both crops. */
+ #viewPairs .viewPair img,#viewPairs .viewPair svg,#viewPairs .viewPair button[data-frame=head] :is(span,.magnify){display:none}
+ #viewPairs .viewPair button[data-frame],#viewPairs #framing{
+   display:flex;align-items:center;justify-content:center;position:relative;
+   inset:auto;width:100%;height:100%;padding:0;gap:4px;transform:none;border:none;outline:none;box-shadow:none;opacity:1;
+   font:inherit;color:var(--muted);background:none;pointer-events:auto;border-radius:0
+ }
+ #viewPairs[data-frame=body] .viewPair button[data-frame=head],#viewPairs[data-frame=head] .viewPair button[data-frame=body]{display:none}
+ #viewPairs .viewPair button[data-frame]:before{
+   content:attr(data-caption);position:static;box-shadow:none;background:none
+ }
+ #viewPairs .viewPair button[aria-pressed=true]{color:var(--sel);font-weight:600}
+ #viewPairs .viewPair button[aria-pressed=true]:after{
+   content:"";position:absolute;bottom:8%;width:5px;height:5px;background:var(--sel);transform:rotate(45deg)
+ }
+ #viewPairs .viewPair button[data-frame]:focus-visible,#viewPairs #framing:focus-visible{outline:1px solid var(--sel);outline-offset:-3px}
+ #viewPairs #framing{color:var(--sel)}
+ #viewPairs #framing:before{content:"";position:absolute;inset:30% auto 30% 0;width:1px;background:#d6b99c}
+ #viewPairs #framing svg{display:block;width:17px;height:17px;flex:none}
+ @media(max-width:369px){
+   #viewPairs #framing span{display:none}
+   #viewPairs #framing svg{width:20px;height:20px}
+ }
+ @media(max-width:319px){
+   .wordmark #signature{height:calc(var(--head) - var(--safe-t))}
+   #signature:has(.swash) i{bottom:calc(50% - var(--logo)*.43)}
+ }
+ @media(max-height:550px){
+   --intro:44px;--head:calc(42px + var(--safe-t));--dock:calc(104px + var(--safe-b));--tab-h:38px;
+   #sampler .folio{display:none}
+   #sampler .identity{flex-direction:row;gap:10px;align-items:center;justify-content:flex-start}
+   #sampler #current{flex:none;max-width:58%}
+   #sampler #current h1{font-size:17px}
+ }
+ @media(max-height:390px){
+   --intro:32px;--dock:calc(90px + var(--safe-b));--bearing:38px;
+   #sampler .reelLabel button{height:30px}
+   #sampler .reelLabel button:before{inset:-4px}
+ }
+}

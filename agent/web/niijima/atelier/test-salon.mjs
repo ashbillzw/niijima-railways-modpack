@@ -4,6 +4,20 @@ import {OrthographicCamera,Vector3,Quaternion,Float32BufferAttribute} from 'thre
 import {modelOrbit} from './model-orbit.mjs';
 import {salonCamera} from './salon-camera.mjs';
 import {wardrobeChoice} from './salon-choice.mjs';
+import {studioLayout} from './layout.mjs';
+
+// The album uses the available width independently of the position of the reels.
+for(const [w,h,format,sheet,panorama=false] of [
+  [280,650,'pocket','full'],[390,844,'pocket','full'],[459,320,'pocket','full'],
+  [460,320,'compact','full'],[844,390,'compact','full'],[819,600,'compact','full'],
+  [820,489,'compact','full'],[820,490,'compact','split'],[1024,768,'compact','split'],
+  [649,880,'pocket','full'],[650,880,'book','full'],[768,1024,'book','full'],
+  [1024,1024,'book','split'],[1180,820,'compact','split'],
+  [1100,639,'compact','split'],[1100,640,'desktop','split'],[1440,810,'desktop','split'],
+  [2120,1000,'desktop','split'],[2121,1000,'desktop','split',true],[3840,1080,'desktop','split',true]
+]){
+  assert.deepEqual(studioLayout(w,h),{format,sheet,panorama},w+' × '+h);
+}
 
 const choice=wardrobeChoice();
 const normal={outfits:[{code:'ss001'},{code:'ss201'},{code:'ss101'}]};

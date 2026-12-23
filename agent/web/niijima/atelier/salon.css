@@ -146,8 +146,8 @@ body.studio.salon[data-edit=a]{
  /* A portrait only recedes when the subject is sliding into its space. */
  #viewPairs .viewPair{transition:transform .38s var(--turn),opacity .34s;transform-origin:left center}
  #viewPairs .viewPair:nth-child(n+3){transform-origin:right center}
- #stage[data-clear=left]~#viewPairs .viewPair:nth-child(-n+2),
- #stage[data-clear=right]~#viewPairs .viewPair:nth-child(n+3){
+ &:not([data-format=pocket]) #stage[data-clear=left]~#viewPairs .viewPair:nth-child(-n+2),
+ &:not([data-format=pocket]) #stage[data-clear=right]~#viewPairs .viewPair:nth-child(n+3){
    transform:translate(-50%,-50%) scale(.52);opacity:.28;
    &:is(:hover,:focus-within){opacity:1}
    button[data-frame=head]{width:10vh;height:10vh}
