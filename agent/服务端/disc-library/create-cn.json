@@ -1,0 +1,12 @@
+{
+  "serverId": "create-cn",
+  "port": 18797,
+  "directory": "/synology/MCShare/niijima/disc-library/create-cn",
+  "indexDirectory": "/var/lib/niijima-disc/create-cn",
+  "playbackBaseUrl": "https://mc1.ashbill.com:25572/discs/",
+  "ttsPort": 18791,
+  "ttsKeyFile": "/etc/niijima/create-cn-tts.key",
+  "ttsVoice": "shizuka",
+  "ttsCooldownSeconds": 0,
+  "ffmpeg": "/usr/local/bin/ffmpeg"
+}
