@@ -1,0 +1,17 @@
+{
+  "name": "新手礼包与教程书",
+  "category": "trainresync:welcome",
+  "icon": "minecraft:chest",
+  "sortnum": 2,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "首次获得担保后，请在背包的收件箱内查看欢迎邮件、领取新手礼包。$(br2)输入 $(#854122)/教程$() 可再次领取本书。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)教程书　内容　获取方式$()$(br)记忆中的幻想乡　车万女仆、女仆仓管　书＋红色染料＋白色染料$(br)女仆奉上！　女仆餐厅　书＋青色染料＋羽毛"
+    }
+  ]
+}

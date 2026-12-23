@@ -1,0 +1,13 @@
+{
+  "name": "让两列车安全交会",
+  "category": "trainresync:railway",
+  "icon": "minecraft:redstone_torch",
+  "sortnum": 3,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "看 $(bold)列车信号机$() 的「用信号机避免相撞」。会车线要能停下整列车。双向单线上设信号机时，同一位置要放方向相反的一对。"
+    }
+  ]
+}

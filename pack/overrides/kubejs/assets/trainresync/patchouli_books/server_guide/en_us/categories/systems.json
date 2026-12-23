@@ -1,0 +1,6 @@
+{
+  "name": "电力、燃料与列车广播",
+  "icon": "minecraft:lightning_rod",
+  "sortnum": 6,
+  "description": "软横跨线和支撑线都可连接栅栏、活板门、锁链、铁栏杆和绝缘子。接触线应位于受电弓正上方。"
+}

@@ -1,0 +1,17 @@
+{
+  "name": "自动进出料与收取奶酪",
+  "category": "trainresync:cauldrons",
+  "icon": "minecraft:comparator",
+  "sortnum": 3,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "机械动力管道和泵可向空锅送入牛奶，每次可少于 250 mB。牛奶可泵出，奶昔用玻璃瓶取，奶酪熟成后用空桶取。水龙头可将锅内液体向下排出。发射器朝向锅，放入对应容器后用红石脉冲触发；装瓶或装桶时须有足够余量。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "比较器可从锅侧读取信号。水、牛奶和药水按液量输出 0～15，空锅为 0，满锅为 15。$(br2)$(bold)状态　信号$()$(br)满锅牛奶　15$(br)熟成中　7$(br)已熟成　0$(br2)判断奶酪熟成时，检测信号从 7 降到 0。空锅也输出 0。"
+    }
+  ]
+}

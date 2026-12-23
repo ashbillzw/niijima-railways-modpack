@@ -1,0 +1,13 @@
+{
+  "name": "染色与清洗",
+  "category": "trainresync:cauldrons",
+  "icon": "minecraft:red_dye",
+  "sortnum": 4,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "手持染料右击满水锅制成染液，再用皮革装备右击染色。清水可洗去皮革装备或潜影盒的颜色，也可洗去旗帜最上层图案。每次清洗消耗 250 mB 水。"
+    }
+  ]
+}

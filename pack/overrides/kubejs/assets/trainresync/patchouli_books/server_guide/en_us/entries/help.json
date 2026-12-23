@@ -1,0 +1,13 @@
+{
+  "name": "如何求助",
+  "category": "trainresync:welcome",
+  "icon": "minecraft:writable_book",
+  "sortnum": 3,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "遇到问题请使用游戏菜单或官网上方的「$(l:https://mc1.ashbill.com:25572/v3/events/feedback-v1.6/)反馈$(/l)」，请附上错误报告、截图或录屏。也欢迎大家提建议。$(br2)有疑问也可以直接在 QQ 交流群（$(l:https://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=1xyMvEEOkVvxyGGDJUqK1GdyyKybgIkM&authKey=C3KdoawrXbb4O1wznFvqFYqHtgmswpL6lJsUPiP9afsAjkydrF8U0NHZkCwn4zHN&noverify=0&group_code=549428882)549428882$(/l)）里问。"
+    }
+  ]
+}

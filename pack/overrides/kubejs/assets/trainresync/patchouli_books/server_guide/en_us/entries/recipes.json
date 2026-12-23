@@ -1,0 +1,17 @@
+{
+  "name": "用拼音和英文搜配方",
+  "category": "trainresync:player",
+  "icon": "minecraft:crafting_table",
+  "sortnum": 1,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "本服JEI做了英文名和拼音同时搜索的兼容。在搜索框输入 $(#854122)?$() 查看更多用法。$(br2)鼠标悬停在物品上时，或直接看向方块时，可按 $(bold)R$() 查询配方，按 $(bold)U$() 查询用途。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "输入 $(#854122)@$() 加模组名可按模组筛选。"
+    }
+  ]
+}

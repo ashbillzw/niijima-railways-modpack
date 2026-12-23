@@ -1,0 +1,13 @@
+{
+  "name": "线路材料与建材替代",
+  "category": "trainresync:building",
+  "icon": "minecraft:iron_ingot",
+  "sortnum": 1,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "不同模组的铜线、铁杆、锌板及相关配方已统一。$(br2)制作农夫乐事的安全网时，可以用锦致装饰的麻绳代替绳子。"
+    }
+  ]
+}

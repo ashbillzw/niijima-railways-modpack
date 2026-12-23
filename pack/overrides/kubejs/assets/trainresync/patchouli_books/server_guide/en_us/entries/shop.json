@@ -1,0 +1,21 @@
+{
+  "name": "在商店购买新岛礼盒",
+  "category": "trainresync:economy",
+  "icon": "minecraft:ender_chest",
+  "sortnum": 4,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "（奖池还没做好，现在还不能领取奖品！！）$(br2)在聊天栏输入 $(#854122)/商店$()、$(#854122)/shangdian$() 或 $(#854122)/servershop$()，点击可直接购买！"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)礼盒　售价$()$(br)新岛礼盒　250 元$(br)新岛礼盒【SR以上确定】　1,250 元$(br)新岛礼盒【SSR以上确定】　5,000 元"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "手持礼盒右击，随机获得一封对应档位的信封。手里有多个礼盒时，背包里要留一个空格。请保管好信封，等奖池开放后再凭信封领取奖品。现在右击信封只会显示提示，不会消耗信封。"
+    }
+  ]
+}

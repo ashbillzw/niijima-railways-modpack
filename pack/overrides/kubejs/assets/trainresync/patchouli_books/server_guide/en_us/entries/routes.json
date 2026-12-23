@@ -1,0 +1,17 @@
+{
+  "name": "查线路与找站台",
+  "category": "trainresync:travel",
+  "icon": "minecraft:oak_sign",
+  "sortnum": 0,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(l:https://mc1.ashbill.com:25572/v3/?tab=rail-network)乘换案内$(/l) · $(l:https://mc1.ashbill.com:25572/v3/?tab=bluemap)三维地图$(/l) · $(l:https://mc1.ashbill.com:25572/v3/?tab=create-cn-rail-map)主服轨道实况$(/l)$(br2)「乘换案内」保留了历次的线路图，乘车请参照现行图。车站位置及出入口可在三维地图上查看，列车位置可在主服轨道实况上查看。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "站台上可按终点站区分方向。环线也可以看下一站。"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "组装列车与布置车厢",
+  "category": "trainresync:railway",
+  "icon": "minecraft:furnace_minecart",
+  "sortnum": 1,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "组车看 $(bold)列车站$()，手动驾驶看 $(bold)列车驾驶台$()。各节车厢分开粘。除了$(l:riding)座位和家具$(/l)，部分方块小镇装饰品也能随车装配。$(br2)直线和弯道限速均约为 $(bold)200 km/h$()。每列最多 $(bold)256 个转向架$()。长度较大的列车，装配时需要考虑加载策略。"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "兑换蓝图与制作装饰",
+  "category": "trainresync:building",
+  "icon": "minecraft:stonecutter",
+  "sortnum": 0,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "在切石机中放入对应面额的硬币，可兑换方块小镇蓝图。$(br2)$(bold)硬币　可兑换的蓝图$()$(br)1元币　基础方块、石材、木材$(br)16元币　交通、设施、商店、窗、额外形状$(br)64元币　家具、照明、织物、餐饮、招牌、生物"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "在切石机中放入生物蓝图，可制作落叶生成器。用 8 块黄色羊毛围住普通礼包，可合成画师礼包，打开可获得两件画师工具。"
+    }
+  ]
+}

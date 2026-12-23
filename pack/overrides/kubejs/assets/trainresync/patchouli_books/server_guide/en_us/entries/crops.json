@@ -1,0 +1,17 @@
+{
+  "name": "种子、面包、米饭",
+  "category": "trainresync:cooking",
+  "icon": "minecraft:wheat_seeds",
+  "sortnum": 0,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "农夫乐事的野生稻会掉落森罗物语的稻种。大米用森罗物语的，米饭、番茄和番茄种子用农夫乐事的。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "做面包时，可以用森罗物语的驴拉磨把小麦直接磨成面团，也可以用机械动力先磨粉，再加水搅拌。小麦粉和面团在不同模组的配方里通用。"
+    }
+  ]
+}

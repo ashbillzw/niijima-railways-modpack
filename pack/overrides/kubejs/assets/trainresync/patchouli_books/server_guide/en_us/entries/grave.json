@@ -1,0 +1,13 @@
+{
+  "name": "找回墓碑",
+  "category": "trainresync:land",
+  "icon": "minecraft:recovery_compass",
+  "sortnum": 2,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "笔记上可以查看死亡地点和维度。打破自己的墓碑即可取回物品，在别人领地里也能取回。"
+    }
+  ]
+}

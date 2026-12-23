@@ -1,0 +1,13 @@
+{
+  "name": "巧克力条与热可可",
+  "category": "trainresync:cooking",
+  "icon": "minecraft:cocoa_beans",
+  "sortnum": 1,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "巧克力条统一用机械动力的，手工制作每次产出 1 条。$(br2)把可可豆压榨、磨成粉，取两份可可粉、一份糖和一份奶放入厨锅，用玻璃瓶接取热可可。用搅拌机也能做出同样的热可可。"
+    }
+  ]
+}

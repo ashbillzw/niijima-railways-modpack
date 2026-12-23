@@ -1,0 +1,21 @@
+{
+  "name": "准备音乐与设置报站",
+  "category": "trainresync:systems",
+  "icon": "minecraft:jukebox",
+  "sortnum": 1,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "时刻表里的「播放唱片」可用于报站或播放区间音乐。在网络音乐机的电脑上用「文字转语音」（TTS）制作报站唱片。拿唱片点击时刻表的唱片槽即可复制曲目。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "例如从南站开往北站，在「前往北站」的「并行执行」（等待条件下方）里添加以下两项。$(br2)$(bold)触发条件　动作$()$(br)发车后 5 秒　播放唱片（区间音乐）$(br)到达前 200 米　播放唱片（北站报站录音）"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "到站报站可选「停车后 0 秒」。「播放唱片」也可以单独作为时刻表的一步。停站时间仍按等待条件计算，录音没播完也会发车。"
+    }
+  ]
+}

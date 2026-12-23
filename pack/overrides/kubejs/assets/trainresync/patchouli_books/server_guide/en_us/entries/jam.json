@@ -1,0 +1,17 @@
+{
+  "name": "果酱、果冻与乳制品",
+  "category": "trainresync:cauldrons",
+  "icon": "minecraft:apple",
+  "sortnum": 2,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)苹果果酱、苹果果冻$()$(br)用柠檬片右击满水的炼药锅，点燃锅下的营火，依次放入 6 个苹果，再加糖。$(br2)果酱用玻璃瓶取，一锅 3 瓶。做果冻的话，先不装瓶，往果酱里加黏液球，再用碗盛。其他水果的用量可在 JEI 查询。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)牛奶、奶酪和奶昔$()$(br)两种配方均需要一满锅牛奶。$(br2)$(bold)成品　制作　取出$()$(br)奶酪　棕色蘑菇右击　$(l:automation)熟成$(/l)后用空桶$(br)奶昔　冰淇淋右击（返碗）　玻璃瓶，每锅 4 瓶"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "查看余量与加热",
+  "category": "trainresync:cauldrons",
+  "icon": "minecraft:campfire",
+  "sortnum": 0,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "清水、牛奶和药水均为每瓶 250 mB，满锅 1000 mB（4 瓶）。准星对准炼药锅时，Jade 显示内容和余量。JEI 的「点击炼药锅」和「点击加热的炼药锅」可查询不同锅液和温度对应的配方。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "有水的炼药锅正下方放置点燃的营火可使水沸腾，熄灭营火即可停止加热。沸腾的液体可对实体造成伤害。接触药水会获得锅内药效，接触牛奶会清除身上的药水效果。"
+    }
+  ]
+}

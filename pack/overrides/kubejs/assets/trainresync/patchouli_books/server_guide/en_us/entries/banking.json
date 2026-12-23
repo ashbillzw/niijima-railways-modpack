@@ -1,0 +1,17 @@
+{
+  "name": "银行、店铺和授权",
+  "category": "trainresync:economy",
+  "icon": "minecraft:emerald",
+  "sortnum": 2,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)银行终端$()　可存取硬币。手持银行卡右击可绑定账户。$(br2)$(bold)售货机$()　右击交易，潜行右击可配置「出售」或「收购」。将已绑定的银行卡放入售货机时，收入直接存入绑定账户。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)店铺授权$()　要让另一位玩家管理售货机，先由该玩家手持身份卡右击，再由店主将这张卡放入售货机的「授权名单」。$(br2)$(bold)投币器$()　支付设定金额后，可发出红石脉冲，驱动收费设施。"
+    }
+  ]
+}

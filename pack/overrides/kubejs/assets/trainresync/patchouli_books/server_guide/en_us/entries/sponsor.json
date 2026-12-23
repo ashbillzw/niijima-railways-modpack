@@ -1,0 +1,13 @@
+{
+  "name": "提供担保",
+  "category": "trainresync:welcome",
+  "icon": "minecraft:name_tag",
+  "sortnum": 1,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "输入 $(#854122)/老带新 <玩家名>$() 来为新玩家提供担保。担保满30分钟，新人即可正式入服！"
+    }
+  ]
+}

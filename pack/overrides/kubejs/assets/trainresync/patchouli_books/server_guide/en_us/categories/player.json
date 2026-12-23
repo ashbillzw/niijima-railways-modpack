@@ -1,0 +1,6 @@
+{
+  "name": "玩家模型与配方",
+  "icon": "minecraft:player_head",
+  "sortnum": 2,
+  "description": "$(k:key.yes_steve_model.player_model.desc) 选择玩家模型，$(k:key.yes_steve_model.animation_roulette.desc) 打开模型的动作轮盘。若需添加新的 YSM 模型，请向服主申请。"
+}

@@ -1,0 +1,6 @@
+{
+  "name": "建筑、装饰与小玩法",
+  "icon": "minecraft:bricks",
+  "sortnum": 10,
+  "description": "在切石机中放入对应面额的硬币，可兑换方块小镇蓝图。"
+}

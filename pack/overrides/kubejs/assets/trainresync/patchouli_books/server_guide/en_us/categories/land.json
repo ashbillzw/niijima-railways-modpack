@@ -1,0 +1,6 @@
+{
+  "name": "地图、领地与物品安全",
+  "icon": "minecraft:map",
+  "sortnum": 3,
+  "description": "按 $(bold)M$() 打开区块地图，再按 $(bold)C$() 划定自己的领地。按住鼠标左键拖动可圈地，右键拖动取消。游戏中按 $(bold)F3＋G$() 可查看区块边界。"
+}

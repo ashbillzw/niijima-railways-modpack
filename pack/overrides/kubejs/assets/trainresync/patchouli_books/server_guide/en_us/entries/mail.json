@@ -1,0 +1,17 @@
+{
+  "name": "收发邮件与支付邮费",
+  "category": "trainresync:economy",
+  "icon": "minecraft:paper",
+  "sortnum": 3,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "打开背包，点击邮箱按钮收发邮件。阅读邮件时按 $(bold)Enter$() 领取附件。美团外卖的通知也在这里。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)收件人　每封邮费　寄信上限$()$(br)指定玩家、$(#854122)@p$()　32 元　合计每天 5 封$(br)$(#854122)@a$() 全服其他玩家（含离线玩家）　512 元　每周 1 封$(br2)$(#854122)@p$() 在这里指$(bold)除自己以外的所有在线玩家$()。"
+    }
+  ]
+}

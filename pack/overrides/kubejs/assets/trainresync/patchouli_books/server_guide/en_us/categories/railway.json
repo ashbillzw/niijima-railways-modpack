@@ -1,0 +1,6 @@
+{
+  "name": "铺轨、组车与运行",
+  "icon": "minecraft:rail",
+  "sortnum": 5,
+  "description": "在物品栏或 JEI 里，把鼠标移到下文加粗的物品上，长按 $(bold)W$() 查看机械动力的「思索」（Ponder）动画。$(br2)主服列车需要$(l:fuel)燃料$(/l)或$(l:catenary)接触网$(/l)供电，否则只能以极低的速度调车运行。"
+}

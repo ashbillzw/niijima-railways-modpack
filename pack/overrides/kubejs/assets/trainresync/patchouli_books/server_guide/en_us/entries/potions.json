@@ -1,0 +1,17 @@
+{
+  "name": "混药、稀释和药箭",
+  "category": "trainresync:cauldrons",
+  "icon": "minecraft:brewing_stand",
+  "sortnum": 1,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "不同药水可倒入同一口锅混合，加水可稀释。$(br2)加热混药时，若锅内已有至少 8 种药效，再加入新的药效可能爆炸，并破坏附近方块。加水或重复加入已有药效不会因此爆炸，但仍保持不稳定状态。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "普通箭浸入药水可制成药箭，每支消耗 250 mB，保留锅内药效时长。荧光墨囊或发光浆果可加入水或药水。发光水可制作光灵箭，发光药水制成的箭还带有原药效。"
+    }
+  ]
+}

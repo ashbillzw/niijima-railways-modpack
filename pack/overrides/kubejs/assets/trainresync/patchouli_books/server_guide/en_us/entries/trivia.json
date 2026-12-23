@@ -1,0 +1,13 @@
+{
+  "name": "你知道吗？",
+  "category": "trainresync:building",
+  "icon": "minecraft:lead",
+  "sortnum": 2,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "鼓风机对着肥皂块吹风时，肥皂块的另一面会冒泡泡。$(br2)本服的拴绳也能牵$(bold)村民、流浪商人、熊猫、海龟、蝙蝠和鱼$()。$(br2)女仆的清雪任务也能铲锦致装饰的灰烬。"
+    }
+  ]
+}

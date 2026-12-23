@@ -1,0 +1,17 @@
+{
+  "name": "组队、授权与访客权限",
+  "category": "trainresync:land",
+  "icon": "minecraft:shield",
+  "sortnum": 1,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "按 $(bold)Delete$() 打开队伍界面，可邀请玩家加入队伍或设置盟友。与盟友一起建造时，可在队伍设置中调整「方块编辑模式」。开箱等权限在「方块交互模式」里设置。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "在别人领地里可以使用售货机、安山投币器、黄铜投币器、置物台和手摇曲柄，也可以与汽车、飞机和直升机交互。"
+    }
+  ]
+}

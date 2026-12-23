@@ -1,0 +1,13 @@
+{
+  "name": "乘车与换乘",
+  "category": "trainresync:travel",
+  "icon": "minecraft:minecart",
+  "sortnum": 1,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "右击座位乘车，按潜行键离座。部分换乘需出站步行至另一座车站。$(br2)床、女仆床和末地烛(?)都能当列车座位。方块小镇的马桶、绯红木沙发和橡木公园长椅等也能坐。"
+    }
+  ]
+}

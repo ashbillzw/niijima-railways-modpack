@@ -1,0 +1,13 @@
+{
+  "name": "写一张往返时刻表",
+  "category": "trainresync:railway",
+  "icon": "minecraft:clock",
+  "sortnum": 2,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "看 $(bold)列车时刻表$() 的演示。依次填入两站，勾选「一直循环」。原路折返时，车头车尾各要一个朝外的驾驶台和一名司机，两端共用一张时刻表。"
+    }
+  ]
+}

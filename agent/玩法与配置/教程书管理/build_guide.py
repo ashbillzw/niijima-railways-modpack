@@ -1,0 +1,149 @@
+"""从全稿生成 Patchouli 85 资源。只处理本书使用的 Markdown 子集。"""
+import argparse
+import html
+import json
+from pathlib import Path
+import re
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+SOURCE = HERE.parent / "服务器教程书全稿-20261218.md"
+OUTPUT = ROOT / "pack/overrides/kubejs/assets/trainresync/patchouli_books/server_guide/en_us"
+
+# 条目 ID 也用于首次入服和书签，调序时跟随标题移动。
+CHAPTERS = {
+    "入服与求助": ("welcome", "book", {
+        "加入服务器": "joining oak_door", "提供担保": "sponsor name_tag",
+        "新手礼包与教程书": "starter chest", "如何求助": "help writable_book"}),
+    "新岛币、交易与邮件": ("economy", "gold_ingot", {
+        "硬币与余额": "coins gold_nugget", "如何获取新岛币": "earning diamond",
+        "银行、店铺和授权": "banking emerald", "收发邮件与支付邮费": "mail paper",
+        "在商店购买新岛礼盒": "shop ender_chest"}),
+    "玩家模型与配方": ("player", "player_head", {
+        "选择模型与播放动作": "model armor_stand", "用拼音和英文搜配方": "recipes crafting_table"}),
+    "地图、领地与物品安全": ("land", "map", {
+        "看地图、划领地与调整范围": "claims compass", "组队、授权与访客权限": "teams shield",
+        "找回墓碑": "grave recovery_compass"}),
+    "查线路与乘车换乘": ("travel", "minecart", {
+        "查线路与找站台": "routes oak_sign", "乘车与换乘": "riding minecart"}),
+    "铺轨、组车与运行": ("railway", "rail", {
+        "铺轨和设置车站": "track rail", "组装列车与布置车厢": "assembly furnace_minecart",
+        "写一张往返时刻表": "schedule clock", "让两列车安全交会": "signals redstone_torch"}),
+    "电力、燃料与列车广播": ("systems", "lightning_rod", {
+        "架设接触网与排查断电": "catenary copper_ingot", "准备音乐与设置报站": "announcements jukebox",
+        "让车门跟随时刻表": "doors iron_door", "给列车和飞机选燃料": "fuel lava_bucket"}),
+    "美团外卖": ("delivery", "bread", {
+        "骑手接单、备餐与送达": "courier golden_carrot", "顾客点餐和撤单": "ordering bowl",
+        "报酬与特殊订单": "rewards emerald"}),
+    "作物、料理与饮品": ("cooking", "wheat", {
+        "种子、面包、米饭": "crops wheat_seeds", "巧克力条与热可可": "cocoa cocoa_beans",
+        "糖浆、奶茶与果汁装瓶": "drinks melon_slice"}),
+    "炼药锅实验室": ("cauldrons", "cauldron", {
+        "查看余量与加热": "heating campfire", "混药、稀释和药箭": "potions brewing_stand",
+        "果酱、果冻与乳制品": "jam apple", "自动进出料与收取奶酪": "automation comparator",
+        "染色与清洗": "dye red_dye"}),
+    "建筑、装饰与小玩法": ("building", "bricks", {
+        "兑换蓝图与制作装饰": "blueprints stonecutter", "线路材料与建材替代": "materials iron_ingot",
+        "你知道吗？": "trivia lead"}),
+}
+KEYS = {"Alt＋Y": "key.yes_steve_model.player_model.desc",
+        "Z": "key.yes_steve_model.animation_roulette.desc"}
+
+
+def lines(text):
+    # 书页正文宽 116 px。为字重、按键修饰符和换行保留余量。
+    text = re.sub(r"\$\(k:[^)]+\)", "按键组合", text)
+    total = 0
+    text = text.replace("$(br2)", "\n\n").replace("$(br)", "\n")
+    for line in re.sub(r"\$\([^)]*\)", "", text).split("\n"):
+        width = sum(6 if c.isascii() else 10 for c in line)
+        total += max(1, (width + 107) // 108)
+    return total
+
+
+def pages(body, inline):
+    blocks = []
+    for raw in body.strip().split("\n\n"):
+        if raw.startswith("|"):
+            rows = raw.splitlines()
+            header, _, *data = rows
+            def row(line):
+                cells = [inline(c.strip()) for c in line.strip("|").split("|")]
+                return "　".join(cells)
+            blocks.append("$(br)".join(["$(bold)" + row(header) + "$()"] + [row(d) for d in data]))
+        elif raw.startswith("**") and raw.count("**") == 2 and raw.endswith("**"):
+            blocks.append(inline(raw) + "$(br)")
+        else:
+            blocks.append(inline(raw))
+    result = []
+    for block in blocks:
+        if result and result[-1].endswith("$(br)"):
+            result[-1] += block
+        elif result and lines(result[-1]) + 1 + lines(block) <= (11 if len(result) == 1 else 13):
+            result[-1] += "$(br2)" + block
+        else:
+            result.append(block)
+    return [{"type": "patchouli:text", "text": text} for text in result]
+
+
+def generate():
+    source = SOURCE.read_text(encoding="utf-8-sig")
+    urls = dict(re.findall(r"^\[(\w+)\]: (https://\S+)$", source, re.M))
+    footer = (ROOT / "agent/web/niijima/dist/_includes/footer.html").read_text(encoding="utf-8")
+    qq = html.unescape(re.search(r'https://qm\.qq\.com/[^"]*group_code=549428882[^"]*', footer)[0])
+    anchors = {}
+    for title, (category, _, entries) in CHAPTERS.items():
+        anchors[title.replace("、", "")] = category
+        for name, spec in entries.items():
+            anchors[name.replace("、", "")] = spec.split()[0]
+
+    def inline(text):
+        text = re.sub(r"\[([^\]]+)\]\[(\w+)\]", lambda m: f"$(l:{urls[m[2]]}){m[1]}$(/l)", text)
+        text = re.sub(r"\[([^\]]+)\]\(#([^)]+)\)", lambda m: f"$(l:{anchors[m[2]]}){m[1]}$(/l)", text)
+        for label, key in KEYS.items():
+            text = text.replace(f"**{label}**", f"$(k:{key})")
+        text = text.replace("549428882", f"$(l:{qq})549428882$(/l)")
+        text = re.sub(r"\*\*(.+?)\*\*", r"$(bold)\1$()", text)
+        return re.sub(r"`([^`]+)`", r"$(#854122)\1$()", text)
+
+    files = {}
+    chapters = re.split(r"^## ", source.split("\n[network]:")[0], flags=re.M)[1:]
+    for i, chapter in enumerate(chapters):
+        title, body = chapter.split("\n", 1)
+        intro, *sections = re.split(r"^### ", body, flags=re.M)
+        category, icon, entries = CHAPTERS[title]
+        # 第六章有独立导语。其他章在目录左侧摘录首段，条目仍可独立阅读。
+        preview = intro.strip() or sections[0].split("\n\n")[1]
+        files[f"categories/{category}.json"] = dict(name=title, icon="minecraft:" + icon,
+            sortnum=i, description="$(br2)".join(map(inline, preview.split("\n\n"))))
+        for j, section in enumerate(sections):
+            name, body = section.split("\n", 1)
+            entry, item = entries[name].split()
+            files[f"entries/{entry}.json"] = dict(name=name, category="trainresync:" + category,
+                icon="minecraft:" + item, sortnum=j, read_by_default=True, pages=pages(body, inline))
+        if len(sections) != len(entries):
+            raise ValueError(f"章节数量不匹配 {title}")
+    if len(files) != len(anchors) or len(chapters) != len(CHAPTERS):
+        raise ValueError("目录与条目 ID 不匹配")
+    return files
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check", action="store_true")
+    check = parser.parse_args().check
+    files = generate()
+    extra = {p.relative_to(OUTPUT).as_posix() for p in OUTPUT.rglob("*.json")} - files.keys()
+    if extra:
+        raise SystemExit(f"存在未引用文件 {sorted(extra)}")
+    for name, data in files.items():
+        path = OUTPUT / name
+        content = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+        if check:
+            if path.read_text(encoding="utf-8") != content:
+                raise SystemExit(f"请更新 {name}")
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content, encoding="utf-8", newline="\n")
+    print(len(CHAPTERS), "chapters,", len(files)-len(CHAPTERS), "entries,",
+          sum(len(f.get("pages", [])) for f in files.values()), "pages")

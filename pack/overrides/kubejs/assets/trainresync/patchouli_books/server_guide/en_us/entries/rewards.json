@@ -1,0 +1,13 @@
+{
+  "name": "报酬与特殊订单",
+  "category": "trainresync:delivery",
+  "icon": "minecraft:emerald",
+  "sortnum": 2,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "玩家单由玩家点餐，动物单由系统提供。送达点暂未显示动物，请按粒子效果提示确认送达点。$(br2)配送高品质的森罗料理，可能获得额外报酬。"
+    }
+  ]
+}

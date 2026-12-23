@@ -1,0 +1,13 @@
+{
+  "name": "如何获取新岛币",
+  "category": "trainresync:economy",
+  "icon": "minecraft:diamond",
+  "sortnum": 1,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "合成栏兑换：1 颗钻石 → 1 枚 16元币；1 枚 16元币＋1 枚 1元币 → 1 颗钻石。$(br2)也可以自己开店，或将物品卖给设为「收购」的售货机。喜欢做饭的可以试试$(l:delivery)美团外卖$(/l)。更多玩法绝赞开发中！"
+    }
+  ]
+}

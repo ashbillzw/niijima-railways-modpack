@@ -1,0 +1,13 @@
+{
+  "name": "铺轨和设置车站",
+  "category": "trainresync:railway",
+  "icon": "minecraft:rail",
+  "sortnum": 0,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "看 $(bold)列车轨道$() 的演示学铺轨。本服一次最多铺 $(bold)128 格$()，弯道也一样。设站时，箭头要朝列车进站的方向。"
+    }
+  ]
+}

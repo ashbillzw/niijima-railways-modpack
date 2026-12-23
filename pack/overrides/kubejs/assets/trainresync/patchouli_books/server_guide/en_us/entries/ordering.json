@@ -1,0 +1,13 @@
+{
+  "name": "顾客点餐和撤单",
+  "category": "trainresync:delivery",
+  "icon": "minecraft:bowl",
+  "sortnum": 1,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "在主世界的收餐位置输入 $(#854122)/美团 点餐$()。无人接单时，可输入 $(#854122)/美团 取消点餐$() 取消。接单后无法撤单。$(br2)餐品随机决定，点餐时只需指定收餐位置。"
+    }
+  ]
+}

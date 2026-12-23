@@ -1,0 +1,17 @@
+{
+  "name": "架设接触网与排查断电",
+  "category": "trainresync:systems",
+  "icon": "minecraft:copper_ingot",
+  "sortnum": 0,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "软横跨线和支撑线都可连接栅栏、活板门、锁链、铁栏杆和绝缘子。接触线应位于受电弓正上方。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "将受电弓装在车顶，再组装列车。注册电气化列车时，提示会显示识别到的受电弓数量。受电弓接触线路后，列车由接触网供电。若总在同一位置断电，检查该处接触线是否对准受电弓。"
+    }
+  ]
+}

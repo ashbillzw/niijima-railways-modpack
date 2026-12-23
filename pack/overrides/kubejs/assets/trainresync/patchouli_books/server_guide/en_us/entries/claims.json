@@ -1,0 +1,13 @@
+{
+  "name": "看地图、划领地与调整范围",
+  "category": "trainresync:land",
+  "icon": "minecraft:compass",
+  "sortnum": 0,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "按 $(bold)M$() 打开区块地图，再按 $(bold)C$() 划定自己的领地。按住鼠标左键拖动可圈地，右键拖动取消。游戏中按 $(bold)F3＋G$() 可查看区块边界。$(br2)建造高质量、美观的建筑需要更多领地额度时，可向管理员或服主申请提高领地额度。"
+    }
+  ]
+}

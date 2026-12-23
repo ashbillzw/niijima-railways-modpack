@@ -1,0 +1,6 @@
+{
+  "name": "查线路与乘车换乘",
+  "icon": "minecraft:minecart",
+  "sortnum": 4,
+  "description": "$(l:https://mc1.ashbill.com:25572/v3/?tab=rail-network)乘换案内$(/l) · $(l:https://mc1.ashbill.com:25572/v3/?tab=bluemap)三维地图$(/l) · $(l:https://mc1.ashbill.com:25572/v3/?tab=create-cn-rail-map)主服轨道实况$(/l)"
+}

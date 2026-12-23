@@ -1,0 +1,13 @@
+{
+  "name": "给列车和飞机选燃料",
+  "category": "trainresync:systems",
+  "icon": "minecraft:lava_bucket",
+  "sortnum": 3,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)燃料　列车效率　飞机效率$()$(br)岩浆　1.25×　1×$(br)种子油　1×　1×$(br)荧光油　2×　$(bold)4×$()$(br)生物乙醇　$(bold)4×$()　2×"
+    }
+  ]
+}
