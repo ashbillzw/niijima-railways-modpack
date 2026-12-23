@@ -1,0 +1,22 @@
+{
+  "spec": 2,
+  "metadata": {
+    "name": "最上静香 SS001 · 03 偏建模"
+  },
+  "properties": {
+    "height_scale": 0.7,
+    "width_scale": 0.7,
+    "default_texture": "ss001"
+  },
+  "files": {
+    "player": {
+      "model": {
+        "main": "models/main.json",
+        "arm": "models/arm.json"
+      },
+      "texture": [
+        "textures/ss001.png"
+      ]
+    }
+  }
+}

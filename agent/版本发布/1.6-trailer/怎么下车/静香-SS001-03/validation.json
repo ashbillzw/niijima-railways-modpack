@@ -1,0 +1,71 @@
+{
+  "roundtrip": {
+    "main": {
+      "group_count": 70,
+      "boxes": 898,
+      "max_error_units": 1.59172680966919e-06,
+      "face_count_per_format": 5388,
+      "textures_equal": true,
+      "archive_members_and_paths": true
+    },
+    "arm": {
+      "group_count": 10,
+      "boxes": 66,
+      "max_error_units": 1.1100444528174927e-06,
+      "face_count_per_format": 396,
+      "textures_equal": true,
+      "archive_members_and_paths": true
+    }
+  },
+  "glb": {
+    "glb_sha256": "903cdd0bfacfa396c10e55204bacf7912d4e7211ac4e6075258c9bd319169975",
+    "unit": 0.04375,
+    "quads": 5388,
+    "vertices": 21552,
+    "triangles": 10776,
+    "max_normal_length_error": 7.455088861796355e-07,
+    "max_winding_error_deg": 0.002240682211728224,
+    "max_uv_inset_error_px": 1.4160156297293724e-05,
+    "max_closure_error": 2.0435878198554747e-06,
+    "texture_sha256": "b576029e247c58f257b0a12c353a58669e33e5ebc6b21bf858da26ebe87ad2fb",
+    "texture_size": [
+      1024,
+      1024
+    ],
+    "nodes": 70,
+    "meshes": 62,
+    "boxes": 898,
+    "bounds": [
+      [
+        -7.807463237217495,
+        -4.741123684125017e-08,
+        -5.772258894784111
+      ],
+      [
+        7.80843666621617,
+        40.73585203770229,
+        7.115989842006139
+      ]
+    ],
+    "ysm_texture_match": true,
+    "scene_sha256": "6748322410c4c0d87e0bd905f200d10838515abb36023b3ba80b1af184126c98",
+    "comparison": {
+      "reference_sha256": "1336ce5749b533abcd03ec47ea589e2a96f18245657dc824482926d6ce07f6a5",
+      "max_position_error": 6.786586190798971e-07,
+      "max_normal_error": 2.9800415024539006e-08,
+      "max_uv_error_px": 0.0,
+      "texture_match": true,
+      "epsilon": 1e-05
+    }
+  },
+  "contact": {
+    "boxes": 898,
+    "components": 1,
+    "ignored": 0,
+    "duplicates": 0,
+    "shared_planes": 0
+  },
+  "tested_in_blockbench": false,
+  "tested_in_game": false,
+  "animations": false
+}
