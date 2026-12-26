@@ -1,6 +1,7 @@
 {
   "basicSettings": {
     "screenWhitelist": [
+      "de.keksuccino.fancymenu.customization.customgui.CustomGuiBaseScreen",
       "net.mehvahdjukaar.supplementaries.client.screens.TextHolderEditScreen",
       "net.minecraft.client.gui.screens.inventory.BookEditScreen",
       "net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen"
