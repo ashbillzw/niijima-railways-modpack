@@ -58,7 +58,7 @@ useTickCounter = false
 	#All files with paths matching this pattern will be skipped
 	#Example: '.*\.temp$' excludes all files ending with .temp
 	#Leave empty to disable regex-based file exclusion
-	ignored_files_regex = ""
+	ignored_files_regex = "(?:.*/)?DistantHorizons[.]sqlite(?:-.*)?"
 
 [mod_compat]
 	#Should backup notifications be sent to Discord by using mc2discord? (needs to be installed)
