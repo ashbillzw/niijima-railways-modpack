@@ -34,5 +34,7 @@
   "block.bellsandwhistles.polished_scorchia_pilot": "磨制黑渣排障器",
   "block.bellsandwhistles.polished_scoria_pilot": "磨制熔渣排障器",
   "block.bellsandwhistles.polished_tuff_pilot": "磨制凝灰岩排障器",
-  "block.bellsandwhistles.polished_veridium_pilot": "磨制辉绿排障器"
+  "block.bellsandwhistles.polished_veridium_pilot": "磨制辉绿排障器",
+  "creativetab.bellsandwhistlestab": "机械动力：列车装饰",
+  "itemGroup.bellsandwhistlestab": "机械动力：列车装饰"
 }

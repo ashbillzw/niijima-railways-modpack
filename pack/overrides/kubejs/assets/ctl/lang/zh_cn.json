@@ -12,5 +12,6 @@
   "block.ctl.ilb_block": "车内灯方块",
   "block.ctl.htlb_block": "头尾灯方块",
   "item.ctl.ic_htlb_block": "头尾灯（半成品）",
-  "item.ctl.ic_ilb_block": "车内灯（半成品）"
+  "item.ctl.ic_ilb_block": "车内灯（半成品）",
+  "itemGroup.ctl.ctl_tab": "机械动力：列车灯"
 }

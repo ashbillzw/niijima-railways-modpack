@@ -3,8 +3,10 @@
   "railwayTempArchive": "/synology/MCShare/csjwp/minecraft/railway-recovery/create-cn/",
   "playerSponsorship": {
     "mode": "primary",
+    "ranksSource": "create-cn",
     "ranksFile": "/var/lib/niijima/players/create-cn-ranks.json"
   },
   "meituan": true,
+  "maintenanceReason": "1.6服务端测试。",
   "tabPerformance": true
 }

@@ -1,0 +1,77 @@
+type = fancymenu_layout
+
+layout-meta {
+  identifier = pause_screen
+  render_custom_elements_behind_vanilla = false
+  last_edited_time = 1758621746292
+  is_enabled = true
+  randommode = false
+  randomgroup = 1
+  randomonlyfirsttime = false
+  layout_index = 0
+  [loading_requirement_container_meta:a22bcd6c-b596-41aa-a674-4858d99b33eb-1798200000000] = [groups:][instances:]
+}
+
+layout_action_executable_blocks {
+}
+
+element {
+  button_element_executable_block_identifier = 75eb82e3-5d8f-4914-bec6-9ab696f3f119-1798200000000
+  [executable_action_instance:fd6770fa-1a2d-4417-a99c-8bddbef05fe5-1798200000000][action_type:opengui] = niijima_admin
+  [executable_block:75eb82e3-5d8f-4914-bec6-9ab696f3f119-1798200000000][type:generic] = [executables:fd6770fa-1a2d-4417-a99c-8bddbef05fe5-1798200000000;]
+  backgroundnormal = [source:local]/config/fancymenu/assets/admin-tools.png
+  backgroundhovered = [source:local]/config/fancymenu/assets/admin-tools-hover.png
+  restartbackgroundanimations = true
+  nine_slice_custom_background = false
+  nine_slice_border_x = 5
+  nine_slice_border_y = 5
+  hoverlabel = {"placeholder":"local","values":{"key":"niijima.admin.tools"}}
+  label = {"placeholder":"local","values":{"key":"niijima.admin.tools"}}
+  navigatable = true
+  widget_active_state_requirement_container_identifier = 98386911-2cb9-4734-8ae3-aed94a0ce693-1798200000000
+  [loading_requirement_container_meta:98386911-2cb9-4734-8ae3-aed94a0ce693-1798200000000] = [groups:][instances:]
+  is_template = false
+  template_apply_width = false
+  template_apply_height = false
+  template_apply_posx = false
+  template_apply_posy = false
+  template_apply_opacity = false
+  template_apply_visibility = false
+  template_apply_label = false
+  template_share_with = buttons
+  nine_slice_slider_handle = false
+  nine_slice_slider_handle_border_x = 5
+  nine_slice_slider_handle_border_y = 5
+  element_type = custom_button
+  instance_identifier = 60486975-758a-47e2-985e-2f16c4364a33-1798200000000
+  custom_element_layer_name = 管理员工具
+  appearance_delay = no_delay
+  appearance_delay_seconds = 1.0
+  fade_in_v2 = no_fading
+  fade_in_speed = 1.0
+  fade_out = no_fading
+  fade_out_speed = 1.0
+  base_opacity = 1.0
+  auto_sizing = false
+  auto_sizing_base_screen_width = 3840
+  auto_sizing_base_screen_height = 2160
+  sticky_anchor = false
+  anchor_point = top-left
+  x = 9
+  y = 10
+  width = 83
+  height = 20
+  stretch_x = false
+  stretch_y = false
+  stay_on_screen = true
+  element_loading_requirement_container_identifier = c4c27131-b8cd-432c-a25e-aa6a38c528f0-1798200000000
+  [loading_requirement_container_meta:c4c27131-b8cd-432c-a25e-aa6a38c528f0-1798200000000] = [groups:][instances:]
+  enable_parallax = false
+  parallax_intensity_v2 = 0.5
+  invert_parallax = false
+  animated_offset_x = 0
+  animated_offset_y = 0
+  load_once_per_session = false
+  in_editor_color = #FFC800FF
+  layer_hidden_in_editor = false
+}

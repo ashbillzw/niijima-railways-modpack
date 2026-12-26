@@ -1,0 +1,21 @@
+[Unit]
+Description=Niijima guide player lists
+After=local-fs.target
+
+[Service]
+Type=simple
+User=ashbill
+ExecStart=/usr/bin/python3 -IB /usr/local/lib/niijima-guide/roster.py --servers /home/ashbill/minecraft-server --state /var/lib/niijima-guide/private --output /var/lib/niijima-guide/lists
+StateDirectory=niijima-guide
+StateDirectoryMode=0755
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+PrivateNetwork=yes
+Restart=on-failure
+RestartSec=15
+
+[Install]
+WantedBy=multi-user.target

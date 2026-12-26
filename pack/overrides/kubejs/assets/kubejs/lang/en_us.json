@@ -1,3 +1,9 @@
 {
-  "item.kubejs.andesite_alloy_nugget": "Andesite Alloy Nugget"
+  "item.kubejs.andesite_alloy_nugget": "Andesite Alloy Nugget",
+  "itemGroup.niijima.crystal_clear": "Crystal Clear",
+  "itemGroup.niijima.interiors": "Create: Interiors",
+  "itemGroup.niijima.create_central_kitchen": "CCK",
+  "itemGroup.niijima.rsgauges": "Gauges and Switches",
+  "itemGroup.niijima.kubejs": "KubeJS",
+  "itemGroup.niijima.vanillabackport": "Vanilla Backport"
 }

@@ -1,4 +1,6 @@
-﻿param([ValidateSet('pack', 'test', 'all')][string]$Mode = 'pack')
+﻿param([ValidateSet('pack', 'test', 'all', 'server', 'launcher', 'admin', 'admin-launcher')][string]$Mode = 'pack',
+      [string]$Client, [string]$Release, [string]$Targets = 'pcl,launcher',
+      [ValidatePattern('^[1-9][0-9]{0,3}$')][string]$Beta)
 
 $ErrorActionPreference = 'Stop'
 $Repo = Split-Path $PSScriptRoot -Parent
@@ -41,6 +43,27 @@ function Sync-PackVersion($Pack, $Index) {
     # Only touch the staging copy; never replace version-like text throughout the pack.
     Write-Index $Pack $Index
     foreach ($update in $updates) { [IO.File]::WriteAllText($update.Path, $update.Text, $Utf8) }
+}
+
+function Get-WebOrigin($Config) {
+    $data = [IO.File]::ReadAllText((Join-Path $Config 'trainresync/endpoints.json')) | ConvertFrom-Json
+    $origin = [string]$data.webBaseUrl
+    $uri = [uri]$origin
+    if (!$uri.IsAbsoluteUri -or $uri.Scheme -ne 'https' -or !$uri.Host -or $uri.Port -lt 1 -or
+        $uri.UserInfo -or $origin -cne $uri.GetLeftPart([UriPartial]::Authority)) {
+        throw 'Expected a canonical HTTPS origin in endpoints.json.'
+    }
+    return $origin
+}
+
+function Sync-PackEndpoints($Pack) {
+    $config = Join-Path $Pack 'overrides/config'
+    $overlay = Join-Path $config 'fancymenu/customization/drippy_loading_overlay_layout.txt'
+    if (!(Test-Path -LiteralPath $overlay)) { return }
+    $layout = [IO.File]::ReadAllText($overlay)
+    if (!$layout.Contains('{{webBaseUrl}}')) { return } # Older branches
+    $origin = Get-WebOrigin $config
+    [IO.File]::WriteAllText($overlay, $layout.Replace('{{webBaseUrl}}', $origin), $Utf8)
 }
 
 function Test-CachedFile($Path, $Entry) {
@@ -173,31 +196,111 @@ function Compress-Pack($Pack, $Name, $Work) {
     Write-Host "Built: $destination"
 }
 
-function Build-Pack($Branch, $Suffix, $Label, [string]$Kind) {
+function Build-Server {
+    $python = $env:NIIJIMA_PYTHON
+    $options = @('-X', 'utf8', '-B', (Join-Path $Repo 'scripts/build_server.py'))
+    if (!$python) {
+        if (Get-Command py -ErrorAction SilentlyContinue) {
+            $python = 'py'
+            $options = @('-3') + $options
+        } else { $python = 'python' }
+    }
+    $json = & $python @options --requirements
+    if ($LASTEXITCODE -ne 0) { throw 'Cannot resolve server files.' }
+    foreach ($entry in ($json | ConvertFrom-Json).files) { Get-CachedFile $entry | Out-Null }
+    if ($Beta) { $options += @('--beta', $Beta) }
+    if ($Client) { $options += @('--client', $Client) }
+    if ($Release) { $options += @('--release', $Release) }
+    Invoke-Checked $python $options
+}
+
+function Merge-AdminPack($Pack, $Index, $Admin) {
+    $extra = Get-Content -LiteralPath (Join-Path $Admin 'modrinth.files.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($extra.files -isnot [array] -or !$extra.files.Count) { throw 'Expected a non-empty pack-admin files array.' }
+    $overrides = Join-Path $Pack 'overrides'
+    $configs = @(
+        'config/tweakerge.json',
+        'config/fancymenu/customization/niijima_admin_pause.txt',
+        'config/fancymenu/customization/niijima_admin.txt',
+        'config/fancymenu/assets/admin-tools.png',
+        'config/fancymenu/assets/admin-tools-hover.png',
+        'kubejs/assets/niijima_admin/lang/zh_cn.json',
+        'kubejs/assets/niijima_admin/lang/en_us.json',
+        'kubejs/assets/niijima_admin/lang/ja_jp.json'
+    )
+    $paths = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+    $sorted = [Collections.Generic.SortedDictionary[string,object]]::new([StringComparer]::OrdinalIgnoreCase)
+    foreach ($entry in @($Index.files) + @($extra.files)) {
+        $path = [string]$entry.path
+        if (!$path -or $path -match '[:\\]|(^|/)\.{0,2}(/|$)|[. ](/|$)') { throw "Invalid index path: $path" }
+        if (!$paths.Add($path)) { throw "Duplicate index path: $path" }
+        $hosts = foreach ($url in $entry.downloads) { ([uri]$url).Host }
+        $group = if ($hosts -contains 'cdn.modrinth.com') { 0 } elseif ($hosts -like '*.forgecdn.net') { 1 } else { 2 }
+        $sorted.Add("$group/$path", $entry)
+    }
+    foreach ($config in $configs) {
+        if ($paths.Contains($config)) { throw "Indexed admin config: $config" }
+    }
+    foreach ($path in @($extra.files.path) + $configs) {
+        if (Test-Path -LiteralPath (Join-Path $overrides $path)) { throw "Admin path already in overrides: $path" }
+    }
+    $Index.files = @($sorted.Values)
+    foreach ($config in $configs) {
+        $dest = Join-Path $overrides $config
+        [void][IO.Directory]::CreateDirectory((Split-Path $dest -Parent))
+        Copy-Item -LiteralPath (Join-Path $Admin "overrides/$config") -Destination $dest
+    }
+    $fm = Join-Path $overrides 'config/fancymenu'
+    $screens = Join-Path $fm 'custom_gui_screens.txt'
+    $menus = Join-Path $fm 'customizablemenus.txt'
+    if ([IO.File]::ReadAllText($screens) -match 'identifier\s*=\s*niijima_admin\b') { throw 'Duplicate admin screen.' }
+    [IO.File]::AppendAllText($screens, "`n" + [IO.File]::ReadAllText((Join-Path $Admin 'admin-screen.txt')), $Utf8)
+    if ([IO.File]::ReadAllText($menus) -notmatch 'net\.minecraft\.client\.gui\.screens\.PauseScreen\s*\{') {
+        [IO.File]::AppendAllText($menus, "`nnet.minecraft.client.gui.screens.PauseScreen {`n}`n", $Utf8)
+    }
+    $key = [IO.File]::ReadAllText((Join-Path $Build 'admin-guide.path')).Trim()
+    if ($key -cnotmatch '^[0-9a-f]{32}$') { throw 'Expected a 32 digit lowercase hex path in build/admin-guide.path.' }
+    $origin = Get-WebOrigin (Join-Path $overrides 'config')
+    $page = Join-Path $fm 'customization/niijima_admin.txt'
+    $layout = [IO.File]::ReadAllText($page).Replace('{{webBaseUrl}}', $origin).Replace('{{adminPath}}', $key)
+    [IO.File]::WriteAllText($page, $layout, $Utf8)
+}
+
+function Build-Pack($Commit, $Suffix, $Label, [string]$Kind) {
     $work = Join-Path $Staging ([guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $work -Force | Out-Null
     try {
         $pack = Join-Path $work 'pack'
-        if ($Branch) {
+        if ($Commit) {
             $tar = Join-Path $work 'source.tar'
-            Invoke-Checked 'git' @('-C', $Repo, 'archive', '--format=tar', "--output=$tar", "refs/heads/$Branch", 'pack')
+            $sources = @('pack')
+            if ($Suffix -eq '.a') { $sources += 'pack-admin' }
+            Invoke-Checked 'git' (@('-C', $Repo, 'archive', '--format=tar', "--output=$tar", $Commit) + $sources)
             Invoke-Checked '7z' @('x', $tar, "-o$work", '-y')
         } else {
             Copy-Item -LiteralPath (Join-Path $Repo 'pack') -Destination $pack -Recurse
         }
         $index = Read-Index $pack
+        if ($Suffix -eq '.a') {
+            $sourceRoot = if ($Commit) { $work } else { $Repo }
+            Merge-AdminPack $pack $index (Join-Path $sourceRoot 'pack-admin')
+        }
         $version = [string]$index.versionId -replace '^(\d+\.\d+)\.0(?=\.|$)', '$1'
+        if ($version -match '^1\.6(?:\.\d+)?\.ab$') { throw 'The 1.6 .ab edition has been retired.' }
+        if ($Beta) { $version += '.beta{0:D2}' -f [int]$Beta }
         if ($Suffix -and -not $version.EndsWith($Suffix)) { $version += $Suffix }
-        if ($Branch -or $version -ne $index.versionId) {
+        if ($Commit -or $Suffix -or $version -ne $index.versionId) {
             $index.versionId = $version
             $index.name = "新岛铁道 v$version$Label"
         }
-        if ($Branch) {
-            $extension = if ($Kind -eq 'modrinth') { 'mrpack' } else { 'zip' }
+        if ($Commit) {
+            $extension = if ($Kind -eq 'modrinth') { 'mrpack' } elseif ($Kind -eq 'launcher') { 'launcher.zip' } else { 'zip' }
             $name = "$($index.name).$extension"
             if ($name.IndexOfAny([IO.Path]::GetInvalidFileNameChars()) -ge 0) { throw "Invalid output name: $name" }
+        } elseif ($Suffix -eq '.a') {
+            $name = if ($Kind -eq 'launcher') { 'pack-admin-launcher.zip' } else { 'pack-admin.zip' }
         } else {
-            $name = if ($Kind -eq 'test') { 'pack-test.zip' } else { 'pack.zip' }
+            $name = if ($Kind -eq 'test') { 'pack-test.zip' } elseif ($Kind -eq 'launcher') { 'pack-launcher.zip' } else { 'pack.zip' }
         }
         if ($Kind -eq 'test') {
             if ([string]$index.versionId -notmatch '^(\d+\.\d+)') { throw 'Invalid base version for test build.' }
@@ -209,7 +312,8 @@ function Build-Pack($Branch, $Suffix, $Label, [string]$Kind) {
         }
         # Shared by all variants; a future full release must keep this step too.
         Sync-PackVersion $pack $index
-        if ($Kind -in @('test', 'modrinth')) { Expand-Index $pack $index ($Kind -eq 'test') }
+        Sync-PackEndpoints $pack
+        if ($Kind -in @('test', 'modrinth', 'launcher')) { Expand-Index $pack $index ($Kind -ne 'modrinth') }
         if ($Kind -eq 'test') {
             Set-TestOptions $pack
             Set-TestWorldRules $pack
@@ -219,7 +323,7 @@ function Build-Pack($Branch, $Suffix, $Label, [string]$Kind) {
                 Copy-Item -LiteralPath $minescript -Destination (Join-Path $pack 'overrides/mods')
             }
         }
-        if (!$Branch -or $Branch -eq 'master') { Test-MigrationDefaults $pack }
+        if (!$Commit -or $Suffix -in @('', '.m')) { Test-MigrationDefaults $pack }
         Compress-Pack $pack $name $work
         if ($Kind -eq 'test') { [IO.File]::WriteAllText($sequencePath, [string]$sequence, $Utf8) }
     } finally {
@@ -231,6 +335,52 @@ function Build-Pack($Branch, $Suffix, $Label, [string]$Kind) {
     }
 }
 
+function Get-BatchJobs {
+    $selected = @($Targets.Split(',') | ForEach-Object { $_.Trim().ToLowerInvariant() } | Select-Object -Unique)
+    $head = git -C $Repo rev-parse --verify HEAD
+    if ($LASTEXITCODE -ne 0) { throw 'A committed pack source is required.' }
+    $inputs = @('pack', 'server', 'scripts', 'updater/update.py', 'build-all.bat')
+    if ($selected -contains 'admin' -or $selected -contains 'admin-launcher') { $inputs += 'pack-admin' }
+    $changed = git -C $Repo status --porcelain --untracked-files=all -- @inputs
+    if ($LASTEXITCODE -ne 0 -or $changed) {
+        throw 'Batch builds require clean pack, server and build sources. Use a single local build for uncommitted work.'
+    }
+    $version = [string](Read-Index (Join-Path $Repo 'pack')).versionId -replace '^(\d+\.\d+)\.0$', '$1'
+    if ($version -notmatch '^\d+\.\d+(?:\.\d+)?$') { throw "Expected a regular release version, got '$version'." }
+
+    foreach ($target in $selected) {
+        $commit = $head
+        $suffix = $label = ''
+        $kind = 'pack'
+        switch ($target) {
+            'pcl' {}
+            'launcher' { $kind = 'launcher' }
+            'modrinth' { $kind = 'modrinth'; $suffix = '.m' }
+            'admin' { $suffix = '.a' }
+            'admin-launcher' { $suffix = '.a'; $kind = 'launcher' }
+            'fcl' { $suffix = '.f' }
+            default { throw "Unknown target '$target'. Expected pcl, launcher, modrinth, admin, admin-launcher or fcl." }
+        }
+        if ($suffix -eq '.a') { $label = ' 管理员版' }
+        if ($suffix -eq '.f') {
+            $series = $version -replace '^(\d+\.\d+).*$', '$1'
+            $branch = "fcl-$series"
+            $label = ' 高兼容性版（手机可用）'
+            $commit = git -C $Repo rev-parse --quiet --verify "refs/heads/$branch"
+            if ($LASTEXITCODE -ne 0) { throw "Local branch missing: $branch" }
+            $base = git -C $Repo log -1 --format=%H $head -- pack
+            if ($LASTEXITCODE -ne 0 -or !$base) { throw 'Missing pack history.' }
+            git -C $Repo merge-base --is-ancestor $base $commit
+            if ($LASTEXITCODE -ne 0) { throw "$branch lacks the current pack commit $base." }
+            $source = git -C $Repo show "${commit}:pack/modrinth.index.json"
+            if ($LASTEXITCODE -ne 0) { throw "Missing pack index: $branch" }
+            $actual = [string](($source -join "`n") | ConvertFrom-Json).versionId -replace '^(\d+\.\d+)\.0(?=\.|$)', '$1'
+            if ($actual -notin @($version, "$version$suffix")) { throw "Version mismatch: $branch has $actual, expected $version$suffix." }
+        }
+        @{ Commit = $commit; Suffix = $suffix; Label = $label; Kind = $kind }
+    }
+}
+
 # Allow local, offline function tests without running the build entry point.
 if ($MyInvocation.InvocationName -eq '.') { return }
 try {
@@ -238,24 +388,26 @@ try {
     if (Test-Path -LiteralPath $legacyOutput) {
         Write-Warning "旧打包目录仍存在：$legacyOutput。当前产物在 build/，请删除旧 output/；脚本不会自动删除。"
     }
-    Get-Command 7z -ErrorAction Stop | Out-Null
-    $variants = @(
-        @{ Branch = 'master'; Suffix = ''; Label = '' },
-        @{ Branch = 'admin-1.6'; Suffix = '.a'; Label = ' 管理员版' },
-        @{ Branch = 'ashbill-1.6'; Suffix = '.ab'; Label = ' AshBill版' },
-        @{ Branch = 'fcl-1.6'; Suffix = '.f'; Label = ' 高兼容性版（手机可用）' }
-    )
+    if ($Mode -ne 'server') { Get-Command 7z -ErrorAction Stop | Out-Null }
+    if ($Mode -ne 'server' -and ($PSBoundParameters.ContainsKey('Client') -or $PSBoundParameters.ContainsKey('Release'))) {
+        throw 'Use build-server.bat for -Client and -Release.'
+    }
+    if ($Mode -ne 'all' -and $PSBoundParameters.ContainsKey('Targets')) { throw '-Targets requires -Mode all.' }
+    if ($Beta -and $Mode -notin @('all','server')) { throw '-Beta requires -Mode all or server.' }
     if ($Mode -eq 'all') {
-        foreach ($variant in $variants) {
-            & git -C $Repo show-ref --verify --quiet "refs/heads/$($variant.Branch)"
-            if ($LASTEXITCODE -ne 0) { throw "Local branch missing: $($variant.Branch)" }
-        }
+        if ($Beta -and !$PSBoundParameters.ContainsKey('Targets')) { $Targets = 'launcher,admin-launcher' }
+        $jobs = @(Get-BatchJobs)
+        if ($Beta -and ($jobs | Where-Object { $_.Kind -ne 'launcher' })) { throw 'Beta builds support launcher and admin-launcher only.' }
     }
     New-Item -ItemType Directory -Path $Build, $Cache, $Staging -Force | Out-Null
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
     if ($Mode -eq 'all') {
-        foreach ($variant in $variants) { Build-Pack $variant.Branch $variant.Suffix $variant.Label 'pack' }
-        Build-Pack 'master' '.m' '' 'modrinth'
+        foreach ($job in $jobs) { Build-Pack @job }
+    } elseif ($Mode -eq 'server') {
+        Build-Server
+    } elseif ($Mode -in @('admin', 'admin-launcher')) {
+        $kind = if ($Mode -eq 'admin-launcher') { 'launcher' } else { 'pack' }
+        Build-Pack '' '.a' ' 管理员版' $kind
     } else {
         Build-Pack '' '' '' $Mode
     }

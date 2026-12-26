@@ -1,3 +1,10 @@
 {
-  "webBaseUrl": "https://mc1.ashbill.com:25572"
+  "webBaseUrl": "https://mc1.ashbill.com:25572",
+  "addresses": {
+    "mc1": "mc1.ashbill.com:25591",
+    "mc5": "mc5.ashbill.com:25591",
+    "mc2": "mc2.ashbill.com:25590",
+    "mc6": "mc6.ashbill.com:25590"
+  },
+  "discServers": ["create-cn", "train-cn"]
 }

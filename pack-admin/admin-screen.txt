@@ -1,0 +1,8 @@
+custom_gui {
+  identifier = niijima_admin
+  title =
+  allow_esc = true
+  transparent_world_background = false
+  transparent_world_background_overlay = false
+  pause_game = true
+}

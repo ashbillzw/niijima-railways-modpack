@@ -52,5 +52,6 @@
   "extendedbogeys.bogeys.styles.quintuple_axle_short": "短型0-10-0驱动轮",
   "extendedbogeys.bogeys.styles.quintuple_axle_pistonless": "无活塞0-10-0驱动轮",
   "extendedbogeys.bogeys.styles.sextuple_axle_long": "长型0-12-0驱动轮",
-  "extendedbogeys.bogeys.styles.sextuple_axle_short": "短型0-12-0驱动轮"
+  "extendedbogeys.bogeys.styles.sextuple_axle_short": "短型0-12-0驱动轮",
+  "itemGroup.extendedbogeys": "扩展转向架"
 }

@@ -410,5 +410,7 @@
   "item.createdeco.netherite_sheet": "下界合金板",
   "item.createdeco.zinc_coin": "锌硬币",
   "item.createdeco.zinc_coinstack": "锌硬币堆",
-  "item.createdeco.zinc_sheet": "锌板"
+  "item.createdeco.zinc_sheet": "锌板",
+  "itemGroup.createdeco.bricks_tab": "机械动力：装饰砖块",
+  "itemGroup.createdeco.props_tab": "机械动力：装饰摆件"
 }

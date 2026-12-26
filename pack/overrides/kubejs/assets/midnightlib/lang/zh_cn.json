@@ -1,0 +1,11 @@
+{
+  "midnightlib.midnightconfig.background_texture": "配置界面背景纹理",
+  "midnightlib.midnightconfig.config_screen_list": "启用配置界面列表",
+  "midnightlib.midnightconfig.enum.ConfigButton.FALSE": "§c否",
+  "midnightlib.midnightconfig.enum.ConfigButton.MODMENU": "§bModMenu",
+  "midnightlib.midnightconfig.enum.ConfigButton.TRUE": "§a是",
+  "midnightlib.midnightconfig.title": "MidnightLib 配置",
+  "midnightlib.overview.title": "MidnightConfig 概览",
+  "modmenu.descriptionTranslation.midnightlib": "MidnightDust 团队的模组共用库。\n提供配置接口、模组自动集成、通用工具和装饰功能。",
+  "modmenu.summaryTranslation.midnightlib": "MidnightDust 团队的模组共用库。"
+}

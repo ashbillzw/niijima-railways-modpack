@@ -32,7 +32,7 @@
               "@162-183",
               "@190-198",
               "@199-200",
-              "201"
+              "@201-216"
             ],
             "file": "ashbill/migration/options.txt.defaults.159"
           },
@@ -48,9 +48,14 @@
           },
           {
             "fromLegacyVersions": [
+              "1.5.0.ab"
+            ],
+            "file": "ashbill/migration/options.txt.effective.1.5.0.ab"
+          },
+          {
+            "fromLegacyVersions": [
               "1.5.0",
               "1.5.0.a",
-              "1.5.0.ab",
               "1.5.0.m",
               "1.4.4",
               "1.4.4.a",

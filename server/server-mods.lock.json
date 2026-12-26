@@ -1,0 +1,114 @@
+{
+  "files": [
+    {
+      "path": "mods/radium-mc1.20.1-0.12.4+git.26c9d8e.jar",
+      "hashes": {
+        "sha1": "f5f5f792473bb7b85ec221f75c5afb3740afb13a",
+        "sha512": "7b59c491d72801257c740626faab8c14ed580db28493c474147341531bca3de5ea822d4042d3786ae619449b6f6ffc1001a1cdc1b9276ec900e57ab17dd8989a"
+      },
+      "fileSize": 713454,
+      "downloads": [
+        "https://cdn.modrinth.com/data/2gvRmQXx/versions/n947JjJH/radium-mc1.20.1-0.12.4%2Bgit.26c9d8e.jar"
+      ]
+    },
+    {
+      "path": "mods/servercore-forge-1.5.2+1.20.1.jar",
+      "hashes": {
+        "sha1": "75c6418edc76da55ec89f417e8c43c9d1873fceb",
+        "sha512": "650f54dcf6d44e26cbc180ca5779857574692f02ff2a55146ed085db1665dde7fb578c75d655e3de064ed56599bc6d38dd547f5f123381c0a54867b98f805b0c"
+      },
+      "fileSize": 1508496,
+      "downloads": [
+        "https://cdn.modrinth.com/data/4WWQxlQP/versions/rx1c7m6q/servercore-forge-1.5.2%2B1.20.1.jar"
+      ]
+    },
+    {
+      "path": "mods/AutoRestart-1.20.1-2.0.2.jar",
+      "hashes": {
+        "sha1": "8c18af494ad897cab3b77c17cca0d6f5e4c8722b",
+        "sha512": "9663e1c1f8511be6e7caec51746e4d20c66049aae41945c49338e1ba9ed78c0360b249e4f48cba5f890ab655ae8ce02c9bcb8f6bd4a1dd4121e1a566bbee54c4"
+      },
+      "fileSize": 121386,
+      "downloads": [
+        "https://cdn.modrinth.com/data/N93mhFhT/versions/nH7LrRhA/AutoRestart-1.20.1-2.0.2.jar"
+      ]
+    },
+    {
+      "path": "mods/memoryleakfix-forge-1.17+-1.1.5.jar",
+      "hashes": {
+        "sha1": "9f60142dd94631800386a16a4ad70ad9e84cd78a",
+        "sha512": "f4d7b0eb70a605ffb81bebd24fd125d8c0bc7917c3e00f27bee64988836323de5a3d205e89a4a5f8ae75741ca874f62996e7c8e5ed489dc3c1824337e93d263f"
+      },
+      "fileSize": 227925,
+      "downloads": [
+        "https://cdn.modrinth.com/data/NRjRiSSD/versions/3w0IxNtk/memoryleakfix-forge-1.17%2B-1.1.5.jar"
+      ]
+    },
+    {
+      "path": "mods/CreateSchematicChecker-0.21.12-0.5.1j-forge-1.20.1.jar",
+      "hashes": {
+        "sha1": "6a4b0c1ec8a9e5fc75bcb480edcae3db4f27fb0a",
+        "sha512": "a0ec4b039622d0f373dc390ed3492d44db8321910d2f5a51bf2266e5c306646d631fec15ed4a85affb5f57d7716b4d1a00e0ed36ac5c444591c81d4651a9b4d8"
+      },
+      "fileSize": 203200,
+      "downloads": [
+        "https://cdn.modrinth.com/data/ULzrAD1U/versions/EtoLQvDx/CreateSchematicChecker-0.21.12-0.5.1j-forge-1.20.1.jar"
+      ]
+    },
+    {
+      "path": "mods/collective-1.20.1-7.94.jar",
+      "hashes": {
+        "sha1": "d032a4a3b799bb91b6e46b7085cc4b68de87168d",
+        "sha512": "99b2b6d6c4141fe8d1da6a5180cc3fe803a34e806c964080972c47f15b14450716c8e45be67920d6699d81b78a4766d9fd868ae9959f92f80631658913fb6a91"
+      },
+      "fileSize": 655590,
+      "downloads": [
+        "https://cdn.modrinth.com/data/e0M1UDsY/versions/35WC69l2/collective-1.20.1-7.94.jar"
+      ]
+    },
+    {
+      "path": "mods/SimpleBackups-1.20.1-3.1.16.jar",
+      "hashes": {
+        "sha1": "4c4ea50c26839bdd207211330ff09f78b586d41f",
+        "sha512": "bd6f3ffa6223be067242a06b5fda7351c761358ce910350f9f5e55ebe3cd4d73dce2399f49f3d40a8e33ebf3402b849ff62459caeb6e9622d60d888d227b98e4"
+      },
+      "fileSize": 45626,
+      "downloads": [
+        "https://cdn.modrinth.com/data/fzSKSXVK/versions/kCkJMHhj/SimpleBackups-1.20.1-3.1.16.jar"
+      ]
+    },
+    {
+      "path": "mods/zombieproofdoors-1.20.1-3.5.jar",
+      "hashes": {
+        "sha1": "50287b03aa5fe149cad75a69ec607c7b580c797b",
+        "sha512": "c6fdc7b1cf610f9adfa0f8093cd6c1365c01a83dfba24ed5dc4580fcd5535de0a2c1917dbc3ce110c6b8c4db0b30867572264a53af5c75b8035b7389a8967492"
+      },
+      "fileSize": 19398,
+      "downloads": [
+        "https://cdn.modrinth.com/data/hDKfXb0T/versions/HSkr4Fbi/zombieproofdoors-1.20.1-3.5.jar"
+      ]
+    },
+    {
+      "path": "mods/BlueMap-5.3-forge-1.20.jar",
+      "hashes": {
+        "sha1": "63697b589da28c335016a1e7755ccb9309cbc09e",
+        "sha512": "3885e5085d6475c5d5dbc50d51ed207f5cebbaa1ad4d6eeec02ba56c317ae7b0080394ff0732334fd8cdf4d2a6b94506ecb700a4b385fdaf3728f024bf42c14e"
+      },
+      "fileSize": 4780414,
+      "downloads": [
+        "https://cdn.modrinth.com/data/swbUV1cr/versions/aHbq9KFB/BlueMap-5.3-forge-1.20.jar"
+      ]
+    },
+    {
+      "path": "mods/toofast-1.20-0.4.3.5.jar",
+      "hashes": {
+        "sha1": "a6163b39827b483fb2976c916d99fce6cbf247a9",
+        "sha512": "722b6788724c813978d468100f85532ea5a9f07830d4a0475aa6050434bef5da3e51ccd235ed7158b6797d938ab10b9b3f79422e72517c2e20761dd923c5d602"
+      },
+      "fileSize": 3875,
+      "downloads": [
+        "https://cdn.modrinth.com/data/w6JSkKSH/versions/2pix3xrW/toofast-1.20-0.4.3.5.jar"
+      ]
+    }
+  ]
+}

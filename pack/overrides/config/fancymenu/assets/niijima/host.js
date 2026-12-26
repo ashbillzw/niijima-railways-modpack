@@ -1,10 +1,9 @@
 (() => {
   const local = document.querySelector('#local'), live = document.querySelector('#live');
-  const online = 'https://mc1.ashbill.com:25572';
+  let online=null, addresses={};
   const state = {type:'niijima:state',openingActions:true,skipped:false,choices:{},more:false,readings:{}};
   try {state.skipped=sessionStorage.getItem('niijima-opening-skipped')==='1'} catch {}
   const frames = new Set();
-  const addresses = {mc1:'mc1.ashbill.com:25591',mc5:'mc5.ashbill.com:25591',mc2:'mc2.ashbill.com:25590',mc6:'mc6.ashbill.com:25590'};
   let foreground=local, ready=false, homeReady=false, playing=false;
   function broadcast() {
     for (const f of frames) f.contentWindow.postMessage({...state,active:f===foreground},f===live?online:'*');
@@ -26,7 +25,7 @@
   }
   window.addEventListener('message',event=>{
     const f=[local,live].find(f=>f.contentWindow===event.source);
-    if(!f || (f===live?event.origin!==online:!['null','file://'].includes(event.origin)))return;
+    if(!f || (f===live?!online || event.origin!==online:!['null','file://'].includes(event.origin)))return;
     const m=event.data;
     if(!m || typeof m!=='object')return;
     if(m.type==='niijima:hello'){frames.add(f);broadcast();return}
@@ -65,5 +64,18 @@
     }
   });
   local.src='local.html?in_game=1';
-  live.src=online+'/v3/?in_game=1';
+  function connect({webBaseUrl, addresses: nodes}) {
+    addresses=nodes || {};
+    if (!webBaseUrl) return;
+    online=webBaseUrl;
+    live.src=online+'/v3/?in_game=1';
+  }
+  function loadEndpoints(attempt=0) {
+    const retry=()=>{if (attempt<20) setTimeout(()=>loadEndpoints(attempt+1),250)};
+    if (typeof window.niijimaServerStatus!=='function') return retry();
+    window.niijimaServerStatus({request:'endpoints',onFailure:retry,onSuccess:json=>{
+      connect(JSON.parse(json));
+    }});
+  }
+  loadEndpoints();
 })();

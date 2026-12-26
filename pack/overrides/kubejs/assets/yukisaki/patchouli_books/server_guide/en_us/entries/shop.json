@@ -1,0 +1,17 @@
+{
+  "name": "在商店购买新岛礼盒",
+  "category": "yukisaki:economy",
+  "icon": "yukisaki:gift_box_normal",
+  "sortnum": 4,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "（奖池还没做好，现在还不能领取奖品！！）$(br2)在聊天栏输入 $(#854122)/商店$()，点击可直接购买！"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)$(#854122)礼盒  售价$()$(br2)$(bold)新岛礼盒$()$(br)250 元  $(c:/商店 normal)[购买]$(/c)$(br2)$(bold)新岛礼盒【SR以上确定】$()$(br)1,250 元  $(c:/商店 sr)[购买]$(/c)$(br2)$(bold)新岛礼盒【SSR以上确定】$()$(br)5,000 元  $(c:/商店 ssr)[购买]$(/c)$(br2)右击会打开$(bold)整组$()礼盒，$(br)获得随机稀有度的信封，$(br)待奖池制作完成后$(br)可以抽取奖品。"
+    }
+  ]
+}

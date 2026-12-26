@@ -19,5 +19,6 @@
   "item.createaddition.spool.tooltip.summary": "用于存储线缆。",
   "block.createaddition.large_connector.tooltip.behaviour2": "手持_金线轴_或_琥珀金线轴_时，可与最多 6 个其他_大型连接器_建立_线缆连接_。",
   "createaddition.ponder.electric_motor.text_2": "在背面上滚动鼠标滚轮可改变电动马达的转速输出",
-  "block.createaddition.digital_adapter.tooltip.summary": "一种_计算机外围设备_，提供了控制_翻牌显示器_、_转速表_、_应力表_、_绳索滑轮_、_软管滑轮_，_升降机滑轮_，_动力活塞_、_动力轴承_和_转速控制器_的接口。"
+  "block.createaddition.digital_adapter.tooltip.summary": "一种_计算机外围设备_，提供了控制_翻牌显示器_、_转速表_、_应力表_、_绳索滑轮_、_软管滑轮_，_升降机滑轮_，_动力活塞_、_动力轴承_和_转速控制器_的接口。",
+  "itemGroup.createaddition:main": "机械动力：创想附加"
 }

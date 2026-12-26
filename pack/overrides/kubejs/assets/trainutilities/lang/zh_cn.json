@@ -82,7 +82,7 @@
   "advancement.trainutilities.incomplete_prototype_doors.description": "它吱呀作响，还总是卡住。",
   "advancement.trainutilities.door_ingrediants": "零件仓库",
   "advancement.trainutilities.door_ingrediants.description": "拥有至少一种基础门零件",
-  "itemGroup.trainutilities.doors_tab": "Create: TrainUtilities - 门",
+  "itemGroup.trainutilities.doors_tab": "机械动力：列车实用设施 - 门",
   "gui.trainutilities.selection_screen.blockplacementscreen_de": "德式站台方块",
   "gui.trainutilities.selection_screen.blockplacementscreen_nl": "荷式站台方块",
   "gui.trainutilities.selection_screen.blockplacementscreen_ch": "瑞士式站台方块",
@@ -272,5 +272,6 @@
   "gui.trainutilities.tooltip.class_350_sound": "350型车门音效",
   "gui.trainutilities.tooltip.class_390_sound": "390型车门音效",
   "gui.trainutilities.tooltip.class_450_sound": "450型车门音效",
-  "gui.trainutilities.tooltip.1996_stock_sound": "1996型车门音效"
+  "gui.trainutilities.tooltip.1996_stock_sound": "1996型车门音效",
+  "itemGroup.trainutilities.trainutils_tab": "机械动力：列车实用设施"
 }

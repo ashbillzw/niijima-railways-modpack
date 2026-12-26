@@ -1,4 +1,10 @@
 {
   "block.kubejs.solid_industrial_iron_block": "实心工业铁块",
-  "item.kubejs.andesite_alloy_nugget": "安山合金粒"
+  "item.kubejs.andesite_alloy_nugget": "安山合金粒",
+  "itemGroup.niijima.crystal_clear": "机械动力：晶莹剔透",
+  "itemGroup.niijima.interiors": "机械动力：内饰",
+  "itemGroup.niijima.create_central_kitchen": "机械动力：中央厨房",
+  "itemGroup.niijima.rsgauges": "红石测量与开关",
+  "itemGroup.niijima.kubejs": "整合包物品",
+  "itemGroup.niijima.vanillabackport": "原版内容回移"
 }

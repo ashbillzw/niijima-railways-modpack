@@ -181,7 +181,7 @@ element {
 }
 
 element {
-  source = [source:web]https://mc1.ashbill.com:25572/netimage/splash-screen-overlay.png
+  source = [source:web]{{webBaseUrl}}/netimage/splash-screen-overlay.png
   repeat_texture = false
   nine_slice_texture = false
   nine_slice_texture_border_x = 5

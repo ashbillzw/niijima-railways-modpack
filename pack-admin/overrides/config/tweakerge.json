@@ -1,0 +1,10 @@
+{
+  "TweakHotkeys": {
+    "tweakFreeCamera": {
+      "keys": "BUTTON_5"
+    }
+  },
+  "TweakToggles": {
+    "tweakFreeCamera": false
+  }
+}

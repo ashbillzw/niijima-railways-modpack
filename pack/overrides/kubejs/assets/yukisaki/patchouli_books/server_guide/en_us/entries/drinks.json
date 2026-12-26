@@ -1,0 +1,17 @@
+{
+  "name": "糖浆、奶茶与果汁装瓶",
+  "category": "yukisaki:cooking",
+  "icon": "kaleidoscope_tavern:watermelon_juice",
+  "sortnum": 2,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)奶茶$()　做奶茶要用融糖。每份糖加热可得 250 mB 融糖。做榴莲奶茶还要用榴莲肉，用斧头切开一颗榴莲可得 6 份。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)焦糖$()　取 2 份糖（或 500 mB 融糖）和 250 mB 奶，加热搅拌可得 250 mB 焦糖。做夹心糖用的焦糖，现在也能拿来调焦糖冰咖啡了。$(br2)$(bold)西瓜汁$()　装瓶机灌好的西瓜汁也能倒进玻璃罐了。手持西瓜汁右击倒入，换森罗酒馆的空瓶右击取出。每罐可装 12 瓶。"
+    }
+  ]
+}

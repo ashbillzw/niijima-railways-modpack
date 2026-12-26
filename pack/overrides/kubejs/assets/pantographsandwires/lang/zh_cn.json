@@ -118,5 +118,7 @@
   "item.pantographsandwires.catenary_headspan.dropper_exists": "此位置已有接触线吊线。",
   "item.pantographsandwires.catenary_headspan.invalid_dropper_position": "无法在此位置创建接触线吊线。",
   "item.pantographsandwires.catenary_headspan.small_height_difference": "高度差过小，允许范围：%s米～%s米",
-  "item.pantographsandwires.catenary_headspan.large_height_difference": "高度差过大，允许范围：%s米～%s米"
+  "item.pantographsandwires.catenary_headspan.large_height_difference": "高度差过大，允许范围：%s米～%s米",
+  "itemGroup.pantographsandwires.tab": "机械动力：受电弓与接触网",
+  "gui.pantographsandwires.sodium_error.title": "机械动力：受电弓与接触网"
 }
