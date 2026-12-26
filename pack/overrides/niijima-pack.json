@@ -80,6 +80,19 @@
               "1.4.2"
             ],
             "file": "ashbill/migration/options.txt.defaults.1.4.2"
+          },
+          {
+            "fromPackIds": [
+              "217"
+            ],
+            "file": "ashbill/migration/options.txt.defaults.217"
+          },
+          {
+            "fromPackIds": [
+              "1"
+            ],
+            "file": "ashbill/migration/options.txt.defaults.admin.1",
+            "channel": "admin"
           }
         ]
       },
