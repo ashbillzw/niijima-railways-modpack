@@ -12,7 +12,21 @@ const endpoints = [
 ];
 const panel = container.querySelector('#screen-slot');
 const mapImage = new URL('game-entry-map.jpg', document.currentScript.src).href;
-let choices = {}, readings = {}, portrait;
+const messages = {
+  zh: ['连接中', '未能连接', '仅限白名单', '停服维护'],
+  en: ['Connecting', 'Cannot connect', 'Whitelist only', 'Maintenance'],
+  ja: ['接続中', '接続できません', 'ホワイトリスト限定', 'メンテナンス中']
+};
+const [connecting, failed, restricted, maintenance] = messages[document.documentElement.lang.split('-')[0]] || messages.zh;
+const icons = {
+  normal: 'M12 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0M2 20v-2a7 7 0 0 1 14 0v2M15 5a3 3 0 0 1 0 6m3 3a6 6 0 0 1 4 6',
+  limited: 'M6 10h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2M7 10V7a5 5 0 0 1 10 0v3M12 15v2',
+  stop: 'M14 2a6 6 0 0 0-6 8L2 16a3.5 3.5 0 0 0 5 5l6-6a6.8 6.8 0 0 0 8-8l-4 4-4-1-1-4 4-4z'
+};
+const rooms = { 主服:{id:'create-cn'}, 测试服:{id:'train-cn'} };
+const readings = {};
+let choices = {}, portrait, renderTimer, scrollFrame;
+let probeTimeout = 5000, sampleLifetime = 6000;
 
 function cardArtwork(server, position) {
   const test = server === '测试服';
@@ -24,6 +38,9 @@ function cardArtwork(server, position) {
       <text x="30" y="26" font-size="20" font-weight="650">${e.id}</text>
       <text x="86" y="25" font-size="14">${e.carrier}</text>
       <text class="reading" x="350" y="26" font-size="20" text-anchor="end"></text>
+      <svg x="155" width="195" height="38" overflow="hidden" pointer-events="none">
+        <text class="reason" y="26" font-size="17" font-weight="600"></text>
+      </svg>
     </g>`).join('');
   return `<g class="server-half" data-server="${server}" transform="translate(${position}) scale(${portrait ? .88 : 1})">
     <g transform="translate(12 0) skewX(-9)" font-size="84" font-weight="900" letter-spacing="-3">
@@ -31,7 +48,7 @@ function cardArtwork(server, position) {
       <text y="91" stroke="currentColor" stroke-width="1.1" paint-order="stroke fill">${server}</text>
     </g>
     <svg y="113" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
-      <circle cx="9" cy="8" r="3"/><path d="M2 20v-2a7 7 0 0 1 14 0v2M15 5a3 3 0 0 1 0 6m3 3a6 6 0 0 1 4 6"/>
+      <path class="access-icon" stroke-linejoin="round"/>
     </svg>
     <svg x="30" y="108" width="320" height="30"><text class="players" y="22" font-size="14"></text></svg>
     ${rows}
@@ -109,30 +126,112 @@ function layout() {
 
 function showReading(field, value, pending) {
   if (value == null && pending) {
-    if (!field.firstElementChild) field.innerHTML = '连接中.<tspan class="connecting-dot second">.</tspan><tspan class="connecting-dot third">.</tspan>';
+    if (!field.firstElementChild) field.innerHTML = connecting + '.<tspan class="connecting-dot second">.</tspan><tspan class="connecting-dot third">.</tspan>';
   } else {
     field.textContent = value ?? '—';
   }
 }
 
-function render() {
-  for (const card of panel.querySelectorAll('.server-half')) {
-    const server = card.dataset.server;
-    const samples = endpoints.filter(e => e.server === server).map(e => readings?.[e.id]);
-    const sample = samples.find(s => Number.isFinite(s?.players));
-    const names = (sample?.names || []).slice(0, Math.min(3, sample?.players || 0));
-    const players = names.length ? names.join(', ') + (sample.players > names.length ? ' +' + (sample.players - names.length) : '') : sample?.players;
-    showReading(card.querySelector('.players'), players, readings != null && samples.some(s => !s?.sampledAt));
-    card.querySelector('.automatic text').textContent = choices[server] ? '进入 ' + choices[server] : '自动选择节点';
-    for (const row of card.querySelectorAll('.route')) {
-      const id = row.dataset.node, ms = readings?.[id]?.ms;
-      row.setAttribute('aria-pressed', String(choices[server] === id));
-      showReading(row.querySelector('.reading'), Number.isFinite(ms) ? ms + ' ms' : null, readings != null && !readings[id]?.sampledAt);
-    }
+// Both rows share one timeline. Peeking at a ping only changes visibility.
+function scrollReasons(now) {
+  scrollFrame = 0;
+  if (!active || !gameTab || !skipped || document.hidden) return;
+  for (const { motion } of Object.values(rooms)) {
+    if (!motion) continue;
+    const phase = Math.max(0, now - motion.start) % (2000 + motion.distance / .042);
+    const x = -Math.min(motion.distance, Math.max(0, phase - 1000) * .042);
+    for (const label of motion.labels) label.setAttribute('x', x);
+    if (!scrollFrame) scrollFrame = requestAnimationFrame(scrollReasons);
   }
 }
-layout();
-new ResizeObserver(layout).observe(panel);
+
+function setReason(room, card, mode, reason) {
+  const labels = card.querySelectorAll('.reason');
+  for (const label of labels) if (label.textContent !== reason) label.textContent = reason;
+  const width = labels[0].parentNode.width.baseVal.value;
+  const distance = reason ? labels[0].getComputedTextLength() - width : 0;
+  const old = room.motion;
+  const same = old && old.reason === reason && old.mode === mode;
+  const start = same ? old.start : performance.now();
+  room.motion = distance > 0 ? {start, labels, distance, reason, mode} : null;
+  for (const label of labels) {
+    label.setAttribute('text-anchor', room.motion ? 'start' : 'end');
+    if (!room.motion || !same) label.setAttribute('x', room.motion ? 0 : width);
+  }
+  if (room.motion && !scrollFrame) scrollFrame = requestAnimationFrame(scrollReasons);
+}
+
+function acceptReadings(nodes, settings) {
+  if (settings) {
+    cadence = Math.max(50, Math.min(settings.probeIntervalMs, settings.inactiveTimeoutMs / 2));
+    probeTimeout = settings.probeTimeoutMs || 5000;
+    sampleLifetime = settings.probeIntervalMs + probeTimeout;
+  }
+  for (const {id} of endpoints) {
+    const sample = nodes?.[id];
+    if (!Number.isSafeInteger(sample?.sampledAt) || sample.sampledAt <= (readings[id]?.sampledAt ?? 0)) continue;
+    const {ms, players, sampledAt} = sample;
+    if (sampledAt <= Date.now()) readings[id] = {
+      sampledAt,
+      ms: Number.isFinite(ms) && ms >= 0 ? ms : null,
+      players: Number.isSafeInteger(players) && players >= 0 ? players : null
+    };
+  }
+}
+
+function currentSample(room, id) {
+  const sample = readings[id];
+  if (sample && sample.sampledAt > (room.after ?? 0) && Date.now() - sample.sampledAt < sampleLifetime) return sample;
+}
+
+function render() {
+  clearTimeout(renderTimer);
+  const now = performance.now(), visible = active && skipped && gameTab && !document.hidden;
+  let next = Infinity;
+  for (const card of panel.querySelectorAll('.server-half')) {
+    const server = card.dataset.server, room = rooms[server];
+    const access = window.niijimaMenuAccess?.(room.id);
+    const mode = access?.mode || 'normal', reason = access?.reason || '';
+    if (room.mode === 'stop' && mode !== 'stop') {
+      room.after = Date.now();
+      room.started = null;
+    }
+    room.mode = mode;
+    if (!visible || mode === 'stop') room.started = null;
+    else room.started ??= now;
+    const elapsed = room.started == null ? 0 : now - room.started;
+    const waiting = !local && window.niijimaMenuAccess && !access;
+    const hold = waiting && elapsed < 1000;
+    if (hold) next = Math.min(next, 1000 - elapsed);
+    card.dataset.access = mode;
+    card.querySelector('.access-icon').setAttribute('d', icons[mode]);
+    let players, pending = false;
+    for (const row of card.querySelectorAll('.route')) {
+      const id = row.dataset.node;
+      const sample = currentSample(room, id);
+      const valid = sample?.ms != null;
+      const probing = hold || (!sample && elapsed < probeTimeout) || (!valid && waiting && elapsed < 4000);
+      if (sample) next = Math.min(next, sample.sampledAt + sampleLifetime - Date.now());
+      if (!sample && elapsed < probeTimeout) next = Math.min(next, probeTimeout - elapsed);
+      if (!valid && waiting && elapsed < 4000) next = Math.min(next, 4000 - elapsed);
+      if (valid && !hold) players ??= sample.players;
+      pending ||= probing;
+      const value = mode === 'stop' ? '' : probing ? null : valid ? sample.ms + ' ms' : failed;
+      const field = row.querySelector('.reading');
+      field.setAttribute('font-size', valid ? 20 : 18);
+      showReading(field, value, probing);
+      row.setAttribute('aria-pressed', String(choices[server] === id));
+      row.classList.toggle('has-reason', !!reason);
+      const carrier = endpoints.find(e => e.id === id).carrier;
+      row.setAttribute('aria-label', [id, carrier, reason, field.textContent].filter(Boolean).join(' '));
+    }
+    setReason(room, card, mode, reason);
+    const caption = mode === 'stop' ? maintenance : mode === 'limited' ? restricted : players;
+    showReading(card.querySelector('.players'), caption, pending);
+    card.querySelector('.automatic text').textContent = choices[server] ? '进入 ' + choices[server] : '自动选择节点';
+  }
+  if (visible && Number.isFinite(next)) renderTimer = setTimeout(render, Math.max(1, Math.ceil(next)));
+}
 panel.addEventListener('keydown', event => {
   if ((event.key === 'Enter' || event.key === ' ') && event.target.matches('[role=button]')) {
     event.preventDefault();
@@ -150,7 +249,8 @@ panel.addEventListener('click', event => {
     render(); changed();
   } else {
     const routes = endpoints.filter(e => e.server === server);
-    const best = routes.filter(e => Number.isFinite(readings[e.id]?.ms)).sort((a,b) => readings[a.id].ms - readings[b.id].ms)[0];
+    const best = routes.filter(e => currentSample(rooms[server],e.id)?.ms != null)
+      .sort((a,b) => readings[a.id].ms - readings[b.id].ms)[0];
     execute(choices[server] || (best || routes[0]).id);
   }
 });
@@ -185,10 +285,10 @@ function selectTab(game) {
   screen.classList.toggle('game-active',game);
   power.setAttribute('aria-pressed',String(game));
   if(game)document.querySelectorAll('.map-switcher .console-key').forEach(b=>b.setAttribute('aria-pressed','false'));
+  render();
 }
 power.onclick = () => selectTab(true);
 document.querySelectorAll('.map-switcher .console-key').forEach(b=>b.addEventListener('click',()=>selectTab(false)));
-selectTab(true);
 function execute(name) {
   post({type:'niijima:action',name});
 }
@@ -220,6 +320,7 @@ function skip() {
 let nativeOpeningActions = false;
 function enterHome() {
   skip();
+  render();
   if (inGameFrame) post({type:'niijima:skip'});
 }
 function opening() {
@@ -292,8 +393,7 @@ window.addEventListener('message',e=>{
   nativeOpeningActions = m.openingActions === true;
   active=m.active;
   if(m.skipped)skip();else {opening();syncOpeningSound()}
-  if('readings' in m)readings=m.readings;
-  if(m.gameMenu)cadence=Math.max(50,Math.min(m.gameMenu.probeIntervalMs,m.gameMenu.inactiveTimeoutMs/2));
+  acceptReadings(m.readings, m.gameMenu);
   render();
   applying=false;
   if(m.skipped)post({type:'niijima:home-ready'});
@@ -311,18 +411,24 @@ async function read() {
   try{
     const result=await window.readNiijimaStatus();
     if(!result)return;
-    readings=result.nodes;
-    cadence=Math.max(50,Math.min(result.gameMenu.probeIntervalMs,result.gameMenu.inactiveTimeoutMs/2));
+    acceptReadings(result.nodes, result.gameMenu);
     render();
-  }catch(error){readings=null;render();console.debug('Game server status',error)}
+  }catch{render()}
   finally{busy=false}
 }
 async function poll(){await read();setTimeout(poll,cadence)}
+layout();
+new ResizeObserver(layout).observe(panel);
+window.addEventListener('niijima:access',render);
+document.addEventListener('visibilitychange',render);
+document.fonts.ready.then(render);
+selectTab(true);
 poll();
 if(inGameFrame)post({type:'niijima:hello'});
 else {
   try{skipped=sessionStorage.getItem('niijima-opening-skipped')==='1'}catch{}
   if(!skipped)opening();
+  render();
   read();
 }
 

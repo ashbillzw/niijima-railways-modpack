@@ -15,6 +15,13 @@
 .entry-art .route[aria-pressed=true] circle { fill:currentColor; }
 .entry-art .route[aria-pressed=true] rect { fill:#e3f2bb18; }
 .entry-art .route:hover rect { fill:#fff6dc55; }
+.entry-art .route:focus-visible { outline:none; }
+.entry-art .route:focus-visible rect { fill:#fff6dc55; stroke:currentColor; stroke-width:1.5; }
+.entry-art .server-half:not([data-access="normal"]) .players { font-size:17px; font-weight:800; }
+.entry-art .route .reason, .entry-art .route.has-reason .reading { visibility:hidden; }
+.entry-art .route.has-reason .reason { visibility:visible; }
+.entry-art [data-access="limited"] .route:is(:hover,:focus-visible) .reading { visibility:visible; }
+.entry-art [data-access="limited"] .route:is(:hover,:focus-visible) .reason { visibility:hidden; }
 .entry-art .automatic:hover, .entry-art .native-single:hover { filter:brightness(1.13); }
 .game-home:not(.compact-navigation) .site-navigation .more-menu { display: block; }
 .game-home .screen { position:relative; }

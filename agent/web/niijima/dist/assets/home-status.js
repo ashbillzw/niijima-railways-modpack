@@ -202,7 +202,61 @@ frame?.addEventListener('load', () => {
 });
 
 const request = url => fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(4000) });
+// Selection cards use the same samples as the dashboard, independently of map probes.
+const menuPage = frame && document.documentElement.classList.contains('in-game');
+let noticeRev = -1, accessTimer;
+if (menuPage) window.niijimaMenuAccess = id => servers.get(id)?.access;
+
+function updateAccess() {
+  const now = performance.now();
+  let next = Infinity;
+  for (const server of servers.values()) {
+    const { data, notice, sampledLocallyAt } = server;
+    if (notice && notice.until > now) {
+      server.access = { mode: 'stop', reason: notice.reason };
+      next = Math.min(next, notice.until);
+      continue;
+    }
+    if (server.access?.mode === 'stop') {
+      server.notice = null;
+      server.reopened = now;
+      server.checked = false;
+    }
+    if (data?.running && data.whitelistEnabled === true && sampledLocallyAt > (server.reopened ?? -Infinity)
+        && sampledLocallyAt + freshness > now) {
+      const reason = typeof data.whitelistReason === 'string' ? data.whitelistReason.trim() : '';
+      server.access = { mode: 'limited', reason };
+      next = Math.min(next, sampledLocallyAt + freshness);
+    } else server.access = server.checked ? { mode: 'normal' } : null;
+  }
+  clearTimeout(accessTimer);
+  if (Number.isFinite(next)) accessTimer = setTimeout(updateAccess, Math.min(2_147_483_647, Math.ceil(next - now)));
+  window.dispatchEvent(new Event('niijima:access'));
+}
+
+async function readMaintenance() {
+  const sent = performance.now();
+  try {
+    const response = await request('/v3/status/maintenance.json');
+    if (!response.ok) return;
+    const { rev, servers: entries } = await response.json();
+    if (!Number.isSafeInteger(rev) || rev <= noticeRev || !entries || typeof entries !== 'object' || Array.isArray(entries)) return;
+    // Account for time spent in flight. A slow response must not revive a notice.
+    const remote = Date.parse(response.headers.get('Date'));
+    const offset = Number.isFinite(remote) ? sent - remote : performance.now() - Date.now();
+    for (const [id, server] of servers) {
+      const item = entries[id];
+      if (item === undefined) server.notice = null;
+      else if (Number.isSafeInteger(item?.until) && typeof item.reason === 'string' && item.reason.trim())
+        server.notice = { until: item.until + offset, reason: item.reason.trim() };
+    }
+    noticeRev = rev;
+    updateAccess();
+  } catch { /* A failed refresh cannot cancel an unexpired notice. */ }
+}
+
 async function readSnapshot(id, server) {
+  const sent = performance.now();
   try {
     const response = await request('/v3/status/' + id + '.json');
     if (!response.ok) throw Error();
@@ -211,9 +265,13 @@ async function readSnapshot(id, server) {
       && Number.isFinite(data.mspt) && data.mspt >= 0 && [data.onlinePlayers, data.totalLogins].every(n => Number.isSafeInteger(n) && n >= 0))) throw Error();
     // HTTP Date and sampledAt share the server clock; the player's clock need not.
     const received = performance.now();
-    const serverNow = Date.parse(response.headers.get('Date'));
+    let serverNow = Date.parse(response.headers.get('Date'));
+    if (menuPage) {
+      if (!Number.isFinite(serverNow)) serverNow = Date.now();
+      if (data.sampledAt > serverNow + 1000 || data.sampledAt <= (server.data?.sampledAt ?? 0)) return;
+    }
     if (Number.isFinite(serverNow)) {
-      server.sampledLocallyAt = received - Math.max(0, serverNow + 1000 - data.sampledAt);
+      server.sampledLocallyAt = (menuPage ? sent : received) - Math.max(0, serverNow + 1000 - data.sampledAt);
     } else if (!server.data) {
       server.sampledLocallyAt = received;
     } else if (data.sampledAt !== server.data.sampledAt) {
@@ -223,6 +281,11 @@ async function readSnapshot(id, server) {
     server.missingSince = null;
   } catch {
     server.missingSince ??= performance.now();
+  } finally {
+    if (menuPage) {
+      server.checked = true;
+      updateAccess();
+    }
   }
 }
 
@@ -244,6 +307,7 @@ async function poll() {
   if (document.hidden || polling) return;
   polling = true;
   const start = performance.now();
+  if (menuPage) readMaintenance();
   await Promise.all([...servers].map(([id, server]) => readSnapshot(id, server)));
   resuming = false;
   renderStatus();

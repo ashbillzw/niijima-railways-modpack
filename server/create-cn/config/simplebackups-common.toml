@@ -13,13 +13,13 @@ saveAll = true
 fullBackupTimer = 525960
 #The max amount of backup files to keep.
 #Range: 1 ~ 32767
-backupsToKeep = 10
+backupsToKeep = 7
 #The time between two backups in minutes
 #5 = each 5 minutes
 #60 = each hour
 #1440 = each day
 #Range: 1 ~ 32767
-timer = 1440
+timer = 2880
 #Compression level:
 #  0  = no compression (low CPU usage, larger files)
 #  9  = maximum compression (high CPU usage, smaller files)
@@ -31,7 +31,7 @@ sendMessages = true
 #The max size of storage the backup folder. If it takes more storage, old files will be deleted.
 #Needs to be written as <number><space><storage type>
 #Valid storage types: B, KB, MB, GB, TB
-maxDiskSize = "50 GB"
+maxDiskSize = "140 GB"
 #Used to define the output path.
 outputPath = "simplebackups"
 #Create backups, even if nobody is online
