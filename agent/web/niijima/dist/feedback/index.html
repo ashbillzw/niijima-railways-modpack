@@ -32,6 +32,10 @@
                 <small id="player-id-warning" class="id-warning" hidden>请输入游戏内ID，不正确输入可能无法收到奖励</small>
                 <span class="field-error" id="player-id-error"></span>
               </div>
+              <div class="field" id="pack-version-field" hidden>
+                <label for="pack-version">整合包版本</label>
+                <input class="input" id="pack-version" name="displayVersion" maxlength="64" autocomplete="off" spellcheck="false">
+              </div>
               <div class="field"><label for="feedback-title">标题</label><input class="input" id="feedback-title" name="title" maxlength="160" required aria-describedby="feedback-title-error"><span class="field-error" id="feedback-title-error"></span></div>
             </div>
             <div class="field"><label for="details">详情</label><textarea class="input" id="details" name="details" maxlength="15000" rows="6" required placeholder="复现步骤、预期和实际情况" aria-describedby="details-error"></textarea><span class="field-error" id="details-error"></span></div>

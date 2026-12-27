@@ -24,6 +24,21 @@
   frame.addEventListener('load', () => frame.contentWindow.postMessage({ type: 'niijima-feedback-measure' }, location.origin));
   const inGame = new URLSearchParams(location.search).get('in_game') === '1';
   if (inGame) {
+    // CEF can lose scroll chaining between the form frame and the event page.
+    const scene = document.querySelector('.page-scroll');
+    frame.addEventListener('load', () => {
+      frame.contentDocument?.addEventListener('wheel', event => {
+        if (!event.cancelable || event.defaultPrevented || !event.deltaY || event.ctrlKey || event.shiftKey ||
+            event.altKey || event.metaKey || document.querySelector('dialog[open]')) return;
+        const field = event.target.closest?.('textarea');
+        if (field && (event.deltaY < 0 ? field.scrollTop > 0 :
+            field.scrollTop + field.clientHeight < field.scrollHeight - 1)) return;
+        const page = getComputedStyle(scene).overflowY === 'auto' ? scene : document.scrollingElement;
+        const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? page.clientHeight : 1;
+        event.preventDefault();
+        page.scrollTop += event.deltaY * unit;
+      }, { passive: false });
+    });
     const url = new URL(frame.src);
     url.searchParams.set('in_game', '1');
     frame.src = url.href;

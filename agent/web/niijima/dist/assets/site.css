@@ -49,3 +49,17 @@
 .feedback-result .primary-button { margin:auto; }
 
 .feedback-shell .tabs { flex-wrap: wrap; }
+.form-grid.with-pack-version { grid-template-columns: minmax(0, 26%) 130px minmax(0, 1fr); gap: 0 18px; }
+.with-pack-version > .field { min-width: 0; }
+#pack-version { padding-inline: 10px; }
+@container site-viewport (max-width: 740px) {
+  .form-grid.with-pack-version { grid-template-columns: minmax(0, 1fr) 130px; column-gap: 14px; }
+  .with-pack-version > .field:last-child { grid-column: 1 / -1; }
+}
+@container site-viewport (max-width: 350px) {
+  .form-grid.with-pack-version { grid-template-columns: minmax(0, 1fr); }
+}
+/* User-entered text must stay readable while a webfont subset is missing. */
+#feedback-form :is(.input, .file-list, input[type=file]:valid) { font-family:"Noto Sans SC", system-ui, sans-serif; }
+#feedback-form .input::placeholder,
+#feedback-form input::file-selector-button { font-family:"Noto Sans SC", "Niijima Meow"; }

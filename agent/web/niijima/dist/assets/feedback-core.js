@@ -38,6 +38,11 @@ export async function packageFeedback(JSZip, values, files, limits, feedbackId, 
     return { name: file.name, path, bytes: file.size };
   });
   const report = { schemaVersion: 1, feedbackId, createdAt, type: values.type, ...(values.type === 'journal' ? { byline: values.playerId.trim() } : { playerId: values.playerId.trim() }), title: values.title.trim(), details: values.details.trim(), attachments };
+  if (values.type === 'bug') {
+    if (values.displayVersion) report.displayVersion = values.displayVersion;
+    if (values.pack?.['pack-id']) report['pack-id'] = values.pack['pack-id'];
+    if (values.pack?.channel) report.channel = values.pack.channel;
+  }
   const prefix = values.type === 'journal' ? 'journal' : 'feedback';
   zip.file(prefix + '.json', JSON.stringify(report, null, 2));
   const bytes = await zip.generateAsync({ type: 'uint8array', compression: 'STORE' });

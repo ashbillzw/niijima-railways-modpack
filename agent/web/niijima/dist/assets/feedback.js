@@ -10,6 +10,9 @@ const submitLabel = document.getElementById('submit-label');
 const status = document.getElementById('submission-status');
 const availability = document.getElementById('availability');
 const logs = document.getElementById('logs');
+const version = document.getElementById('pack-version');
+const pack = {};
+let packRequested = false;
 const inputs = { playerId: document.getElementById('player-id'), title: document.getElementById('feedback-title'), details: document.getElementById('details'), logs };
 const tabs = [...document.querySelectorAll('[role="tab"]')];
 let type = 'bug';
@@ -63,6 +66,7 @@ function selectTab(index) {
     else logs.value = '';
   }
   type = nextType;
+  updateVersionField();
   tabs.forEach((tab, i) => { tab.setAttribute('aria-selected', String(i === index)); tab.tabIndex = i === index ? 0 : -1; });
   document.getElementById('feedback-panel').setAttribute('aria-labelledby', tabs[index].id);
   logs.required = type !== 'suggestion';
@@ -140,6 +144,10 @@ form.addEventListener('submit', async event => {
   event.preventDefault();
   if (!endpoint || busy || submitted) return;
   const values = { type, playerId: inputs.playerId.value, title: inputs.title.value, details: inputs.details.value };
+  if (type === 'bug' && version) {
+    values.displayVersion = version.value.trim();
+    values.pack = pack;
+  }
   const files = type === 'suggestion' ? [] : [...logs.files];
   const errors = validateFeedback(values, files, settings.limits);
   clearErrors();
@@ -165,6 +173,39 @@ form.addEventListener('submit', async event => {
   } finally { setBusy(false); }
   showResult(submitted);
 });
+
+// Only ask the game for the installed pack when the Bug tab is used.
+function updateVersionField() {
+  if (!version) return;
+  const bug = type === 'bug';
+  version.closest('.field').hidden = !bug;
+  version.closest('.form-grid').classList.toggle('with-pack-version', bug);
+  if (!bug || packRequested || query.get('in_game') !== '1' || typeof window.niijimaServerStatus !== 'function') return;
+  packRequested = true;
+  let edited = false;
+  const markEdited = () => { edited = true; };
+  version.addEventListener('input', markEdited, { once: true });
+  version.addEventListener('compositionstart', markEdited, { once: true });
+  form.addEventListener('submit', markEdited, { once: true });
+  const deadline = performance.now() + 1000;
+  try {
+    window.niijimaServerStatus({ request: 'feedbackPack', onSuccess: json => {
+      if (performance.now() > deadline || busy || prepared) return;
+      try {
+        const data = JSON.parse(json);
+        const id = data?.['pack-id'];
+        if (typeof id === 'string' && /^[1-9]\d{0,19}$/.test(id)) {
+          pack['pack-id'] = id;
+          if (typeof data.channel === 'string' && /^[\w-]{1,64}$/.test(data.channel)) pack.channel = data.channel;
+        }
+        const value = data?.displayVersion;
+        if (edited || version.value || typeof value !== 'string' || !/^v\d[\w.+-]{0,62}$/.test(value)) return;
+        version.value = value;
+        version.readOnly = true;
+      } catch { /* Leave manual input available. */ }
+    }, onFailure: () => {} });
+  } catch { /* Older clients do not implement feedbackPack. */ }
+}
 
 // Feedback and journal reuse one input but keep separate, editable drafts.
 function setupNamePrefill(input, refreshWarning) {
@@ -200,22 +241,33 @@ function setupNamePrefill(input, refreshWarning) {
 let prefillName;
 const requestedTab = query.get('tab');
 const initialTab = tabs.findIndex(tab => tab.dataset.kind === requestedTab);
-if (initialTab >= 0) selectTab(initialTab);
+if (initialTab > 0) selectTab(initialTab);
+else updateVersionField();
 prefillName = setupNamePrefill(inputs.playerId, updateIdWarning);
-const configController = new AbortController();
-const configTimeout = setTimeout(() => configController.abort(), 8000);
-try {
-  const response = await fetch(configURL, { cache: 'no-store', signal: configController.signal });
-  if (!response.ok) throw new Error('Site configuration unavailable');
-  settings = await response.json();
-  if (!settings.messages || ![settings.limits?.maxAttachmentBytes, settings.limits?.maxArchiveBytes].every(n => Number.isSafeInteger(n) && n > 0)) throw new Error('Invalid site configuration');
-  logs.disabled = false;
-  updateEndpoint();
-} catch {
-  endpoint = null;
-  submit.disabled = true;
-} finally {
-  clearTimeout(configTimeout);
-  availability.textContent = endpoint ? '' : message('unavailable');
+// Only retry the configuration GET. A lost POST receipt does not mean that the upload failed.
+async function loadSettings(delay = 1000) {
+  try {
+    const response = await fetch(configURL, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+    if (!response.ok) throw new Error('Site configuration unavailable');
+    const config = await response.json();
+    if (!config.messages || ![config.limits?.maxAttachmentBytes, config.limits?.maxArchiveBytes].every(n => Number.isSafeInteger(n) && n > 0)) throw new Error('Invalid site configuration');
+    settings = config;
+    updateEndpoint();
+    logs.disabled = false;
+  } catch {
+    endpoint = null;
+    submit.disabled = true;
+    availability.textContent = message('unavailable');
+    let timer;
+    const retry = () => {
+      if (!navigator.onLine) return;
+      clearTimeout(timer);
+      window.removeEventListener('online', retry);
+      loadSettings(Math.min(delay * 2, 30000));
+    };
+    window.addEventListener('online', retry);
+    if (navigator.onLine) timer = setTimeout(retry, delay);
+  }
   resizeParent();
 }
+loadSettings();
