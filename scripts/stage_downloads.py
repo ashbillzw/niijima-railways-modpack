@@ -22,7 +22,7 @@ def describe(index, kind, key, source, launcher_update_id=None):
             if not parent or version != parent["version"] or not re.fullmatch(r"\d+\.\d+(?:\.\d+)?(?:\.beta\d{2,4})?", version):
                 raise ValueError("PCL package must match the published master ID and version")
             return version, f"新岛铁道 v{version}.p.zip"
-        if not re.fullmatch(r"\d+\.\d+(?:\.\d+)?\.f", version):
+        if not re.fullmatch(r"\d+\.\d+(?:\.\d+)?(?:\.beta\d{2,4})?\.f", version):
             raise ValueError("Expected FCL package")
         return version, f"新岛铁道 v{version}.zip"
 

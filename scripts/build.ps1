@@ -1,4 +1,4 @@
-﻿param([ValidateSet('pack', 'test', 'all', 'server', 'launcher', 'admin-launcher')][string]$Mode = 'pack',
+﻿param([ValidateSet('pack', 'test', 'all', 'server', 'launcher', 'admin-launcher', 'fcl')][string]$Mode = 'pack',
       [string]$Client, [string]$Release, [string]$Targets = 'pcl,launcher',
       [ValidatePattern('^[1-9][0-9]{0,3}$')][string]$Beta)
 
@@ -290,6 +290,10 @@ function Build-Pack($Commit, $Suffix, $Label, [string]$Kind) {
         } else {
             Copy-Item -LiteralPath (Join-Path $Repo 'pack') -Destination $pack -Recurse
         }
+        if ($Suffix -eq '.f') {
+            $python = if ($env:NIIJIMA_PYTHON) { $env:NIIJIMA_PYTHON } else { 'python' }
+            Invoke-Checked $python @('-X', 'utf8', '-B', (Join-Path $Repo 'scripts/fcl.py'), $pack)
+        }
         $index = Read-Index $pack
         if ($Suffix -eq '.a') {
             $sourceRoot = if ($Commit) { $work } else { $Repo }
@@ -311,6 +315,8 @@ function Build-Pack($Commit, $Suffix, $Label, [string]$Kind) {
             if ($name.IndexOfAny([IO.Path]::GetInvalidFileNameChars()) -ge 0) { throw "Invalid output name: $name" }
         } elseif ($Suffix -eq '.a') {
             $name = 'pack-admin-launcher.zip'
+        } elseif ($Suffix -eq '.f') {
+            $name = 'pack-fcl.zip'
         } else {
             $name = if ($Kind -eq 'test') { 'pack-test.zip' } elseif ($Kind -eq 'launcher') { 'pack-launcher.zip' } else { 'pack.zip' }
         }
@@ -335,7 +341,7 @@ function Build-Pack($Commit, $Suffix, $Label, [string]$Kind) {
                 Copy-Item -LiteralPath $minescript -Destination (Join-Path $pack 'overrides/mods')
             }
         }
-        if (!$Commit -or $Suffix -in @('', '.m')) { Test-MigrationDefaults $pack }
+        if ($Suffix -ne '.f' -and (!$Commit -or $Suffix -in @('', '.m'))) { Test-MigrationDefaults $pack }
         Compress-Pack $pack $name $work
         if ($Kind -eq 'test') { [IO.File]::WriteAllText($sequencePath, [string]$sequence, $Utf8) }
     } finally {
@@ -373,22 +379,6 @@ function Get-BatchJobs {
             default { throw "Unknown target '$target'. Expected pcl, launcher, modrinth, admin-launcher or fcl." }
         }
         if ($suffix -eq '.a') { $label = ' 管理员版' }
-        if ($suffix -eq '.f') {
-            if ($Beta) { throw 'FCL does not support -Beta.' }
-            $series = $version -replace '^(\d+\.\d+).*$', '$1'
-            $branch = "fcl-$series"
-            $label = ' 高兼容性版（手机可用）'
-            $commit = git -C $Repo rev-parse --quiet --verify "refs/heads/$branch"
-            if ($LASTEXITCODE -ne 0) { throw "Local branch missing: $branch" }
-            $base = git -C $Repo log -1 --format=%H $head -- pack
-            if ($LASTEXITCODE -ne 0 -or !$base) { throw 'Missing pack history.' }
-            git -C $Repo merge-base --is-ancestor $base $commit
-            if ($LASTEXITCODE -ne 0) { throw "$branch lacks the current pack commit $base." }
-            $source = git -C $Repo show "${commit}:pack/modrinth.index.json"
-            if ($LASTEXITCODE -ne 0) { throw "Missing pack index: $branch" }
-            $actual = [string](($source -join "`n") | ConvertFrom-Json).versionId -replace '^(\d+\.\d+)\.0(?=\.|$)', '$1'
-            if ($actual -notin @($version, "$version$suffix")) { throw "Version mismatch: $branch has $actual, expected $version$suffix." }
-        }
         @{ Commit = $commit; Suffix = $suffix; Label = $label; Kind = $kind }
     }
 }
@@ -418,6 +408,8 @@ try {
         Build-Server
     } elseif ($Mode -eq 'admin-launcher') {
         Build-Pack '' '.a' ' 管理员版' 'launcher'
+    } elseif ($Mode -eq 'fcl') {
+        Build-Pack '' '.f' '' 'pack'
     } else {
         Build-Pack '' '' '' $Mode
     }

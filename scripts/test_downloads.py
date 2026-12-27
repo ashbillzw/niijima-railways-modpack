@@ -30,6 +30,12 @@ class Downloads(unittest.TestCase):
             z.writestr("modrinth.index.json", json.dumps({"versionId": version, "files": [1] if files else []}))
         return path
 
+    def test_fcl_beta_uses_its_own_id(self):
+        stage(self.previous, self.output, {"fcl": ("4", self.package("1.6.beta07.f"))})
+        result = json.loads((self.output / "candidate.json").read_bytes())
+        self.assertEqual(result["channels"]["fcl"]["4"]["file"], "新岛铁道 v1.6.beta07.f.zip")
+        self.assertEqual(result["channels"]["master"], self.data["channels"]["master"])
+
     def test_independent_tables_and_names(self):
         stage(self.previous, self.output, {"pcl": ("10", self.package("1.6.beta05")),
               "fcl": ("4", self.package("1.6.f")), "launcherInstaller": ("7", self.exe),
