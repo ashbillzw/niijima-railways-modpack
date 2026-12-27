@@ -86,7 +86,8 @@
             "fromPackIds": [
               "217",
               "218",
-              "221"
+              "221",
+              "222"
             ],
             "file": "ashbill/migration/options.txt.defaults.217"
           },
@@ -94,7 +95,8 @@
             "fromPackIds": [
               "1",
               "2",
-              "4"
+              "4",
+              "5"
             ],
             "file": "ashbill/migration/options.txt.defaults.admin.1",
             "channel": "admin"

@@ -401,7 +401,9 @@ try {
     if ($Mode -eq 'all') {
         if ($Beta -and !$PSBoundParameters.ContainsKey('Targets')) { $Targets = 'launcher,admin-launcher' }
         $jobs = @(Get-BatchJobs)
-        if ($Beta -and ($jobs | Where-Object { $_.Kind -ne 'launcher' })) { throw 'Beta builds support launcher and admin-launcher only.' }
+        if ($Beta -and ($jobs | Where-Object { $_.Kind -ne 'launcher' -and !($_.Kind -eq 'pack' -and !$_.Suffix) })) {
+            throw 'Beta builds support pcl, launcher and admin-launcher only.'
+        }
     }
     New-Item -ItemType Directory -Path $Build, $Cache, $Staging -Force | Out-Null
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
