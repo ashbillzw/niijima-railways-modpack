@@ -13,9 +13,9 @@ const endpoints = [
 const panel = container.querySelector('#screen-slot');
 const mapImage = new URL('game-entry-map.jpg', document.currentScript.src).href;
 const messages = {
-  zh: ['连接中', '未能连接', '停服维护', '退出', '退出游戏'],
-  en: ['Connecting', 'Cannot connect', 'Maintenance', 'Exit', 'Quit game'],
-  ja: ['接続中', '接続できません', 'メンテナンス中', '終了', 'ゲームを終了']
+  zh: ['连接中', '未能连接', '停服维护', '退出游戏', '确认退出游戏'],
+  en: ['Connecting', 'Cannot connect', 'Maintenance', 'Quit game', 'Confirm quit'],
+  ja: ['接続中', '接続できません', 'メンテナンス中', 'ゲームを終了', '終了を確認']
 };
 const [connecting, failed, maintenance, exitLabel, quitLabel] = messages[document.documentElement.lang.split('-')[0]] || messages.zh;
 const icons = {

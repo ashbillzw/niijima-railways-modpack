@@ -28,12 +28,11 @@
 <path d="M1470.00,2640.00 L1426.00,2640.00 A16,16 0 0 0 1410.00,2656.00 L1410.00,2783.37 A16,16 0 0 1 1405.31,2794.69 L1144.69,3055.31 A16,16 0 0 1 1133.37,3060.00 L200.00,3060.00" stroke="#2289ad" stroke-width="24" fill="none" stroke-linejoin="round" stroke-linecap="round"><title>西海道2号线</title></path>
 <path d="M1000.00,2310.00 L1663.37,2310.00 A16,16 0 0 1 1674.69,2314.69 L1825.31,2465.31 A16,16 0 0 1 1830.00,2476.63 L1830.00,2733.37 A16,16 0 0 1 1825.31,2744.69 L1724.69,2845.31 A16,16 0 0 1 1713.37,2850.00 L1566.63,2850.00 A16,16 0 0 1 1555.31,2845.31 L1450.00,2740.00" stroke="#ffffff" stroke-width="32" fill="none" stroke-linejoin="round" stroke-linecap="round"><title>西海道-产区专线</title></path>
 <path d="M1000.00,2310.00 L1663.37,2310.00 A16,16 0 0 1 1674.69,2314.69 L1825.31,2465.31 A16,16 0 0 1 1830.00,2476.63 L1830.00,2733.37 A16,16 0 0 1 1825.31,2744.69 L1724.69,2845.31 A16,16 0 0 1 1713.37,2850.00 L1566.63,2850.00 A16,16 0 0 1 1555.31,2845.31 L1450.00,2740.00" stroke="#bf4c69" stroke-width="24" fill="none" stroke-linejoin="round" stroke-linecap="round"><title>西海道-产区专线</title></path>
+<clipPath id="ume-breaks"><path clip-rule="evenodd" d="M3060,130 H3400 V2000 H3060 Z M3080,353 l40,-20 v14 l-40,20 Z M3080,393 l40,-20 v14 l-40,20 Z M3080,433 l40,-20 v14 l-40,20 Z M3080,473 l40,-20 v14 l-40,20 Z M3080,513 l40,-20 v14 l-40,20 Z"/></clipPath>
+<g clip-path="url(#ume-breaks)">
+<path d="M3360.00,1970.00 L3360.00,1366.63 A16,16 0 0 0 3355.31,1355.31 L3104.69,1104.69 A16,16 0 0 1 3100.00,1093.37 L3100.00,160.00" stroke="#ffffff" stroke-width="32" fill="none" stroke-linejoin="round" stroke-linecap="round"></path>
 <path d="M3360.00,1970.00 L3360.00,1366.63 A16,16 0 0 0 3355.31,1355.31 L3104.69,1104.69 A16,16 0 0 1 3100.00,1093.37 L3100.00,160.00" stroke="#667739" stroke-width="24" fill="none" stroke-linejoin="round" stroke-linecap="round"><title>梅库线</title></path>
-<path d="M3074.000,363.000 L3126.000,337.000" stroke="#ffffff" stroke-width="12" fill="none" stroke-linejoin="round" stroke-linecap="round"></path>
-<path d="M3074.000,403.000 L3126.000,377.000" stroke="#ffffff" stroke-width="12" fill="none" stroke-linejoin="round" stroke-linecap="round"></path>
-<path d="M3074.000,443.000 L3126.000,417.000" stroke="#ffffff" stroke-width="12" fill="none" stroke-linejoin="round" stroke-linecap="round"></path>
-<path d="M3074.000,483.000 L3126.000,457.000" stroke="#ffffff" stroke-width="12" fill="none" stroke-linejoin="round" stroke-linecap="round"></path>
-<path d="M3074.000,523.000 L3126.000,497.000" stroke="#ffffff" stroke-width="12" fill="none" stroke-linejoin="round" stroke-linecap="round"></path>
+</g>
 <rect x="1100" y="880" width="40" height="40" rx="20" fill="#ffffff" stroke="#17191c" stroke-width="4"><title>甜菜南</title></rect>
 <rect x="1400" y="880" width="40" height="40" rx="20" fill="#ffffff" stroke="#17191c" stroke-width="4"><title>红松岭</title></rect>
 <rect x="1700" y="880" width="40" height="40" rx="20" fill="#ffffff" stroke="#17191c" stroke-width="4"><title>桦山半岛</title></rect>
@@ -190,7 +189,7 @@
 <path d="M3204.000,464.000 L3204.000,526.000" stroke="#667739" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round"></path>
 <path d="M3190.000,510.000 L3204.000,526.000 L3218.000,510.000" stroke="#667739" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round"></path>
 <svg x="80" y="75" width="1482" height="649.8" viewBox="0 0 3900 1710" font-family="Noto Sans SC,Noto Sans JP,sans-serif" text-rendering="geometricPrecision">
-<rect x="5" y="5" width="3890" height="1700" rx="24" stroke="#bdc9d0" stroke-width="4" fill="none"/>
+<rect x="5" y="5" width="3890" height="1700" rx="24" stroke="#bdc9d0" stroke-width="4" fill="#faf5e8"/>
 <text x="210.00" y="138.00" font-weight="700" font-size="60" fill="#17191c" text-anchor="middle">苔沼线</text>
 <text x="676.00" y="133.50" font-weight="600" font-size="48" fill="#17191c" text-anchor="middle">甜菜南</text>
 <path d="M676.00,162.00 L676.00,736.00" fill="none" stroke="#dce2e7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>

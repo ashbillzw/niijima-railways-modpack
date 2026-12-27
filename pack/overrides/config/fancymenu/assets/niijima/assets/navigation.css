@@ -22,6 +22,7 @@ html {
 .site-navigation { display: flex; align-items: center; gap: 12px; }
 .site-navigation a, .more-menu summary, .menu-toggle { padding: 8px 18px; border-radius: 8px; font-weight: 600; }
 .site-navigation a:hover, .more-menu summary:hover { background: #edf0e4; }
+.in-game .site-navigation > .download-link { display: none; }
 .site-navigation .download-link { color: #fff; background: var(--nav-orange); }
 .site-navigation .download-link:hover { background: #da8700; }
 .more-menu { position: relative; }

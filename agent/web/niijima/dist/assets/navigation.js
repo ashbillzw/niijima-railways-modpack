@@ -112,8 +112,8 @@ function arrangeNavigation() {
     + parseFloat(headerStyle.paddingLeft) + parseFloat(headerStyle.paddingRight) + 2;
   const available = header.offsetWidth;
   const folded = moreMenu.contains(compactLinks[0]);
-  // Both modes use the four-switch breakpoint, even when More is hidden in game.
-  const slotWidth = navigation.querySelector('.download-link').offsetWidth + parseFloat(getComputedStyle(navigation).columnGap);
+  // Measure a visible switch in either layout. In game the download link is hidden.
+  const slotWidth = (folded ? moreMenu : compactLinks[0]).offsetWidth + parseFloat(getComputedStyle(navigation).columnGap);
   const extraWidth = compactLinks.length * slotWidth;
   const expandedWidth = headerWidth + (folded ? extraWidth : inGame && !document.documentElement.classList.contains("game-home") ? slotWidth : 0);
   const compact = available < expandedWidth;
