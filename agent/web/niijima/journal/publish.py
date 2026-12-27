@@ -81,7 +81,7 @@ def feature(body, title, title_link, author, markdown, anchor, day):
         <img src="{escape(cover)}" alt="">
         <span>第 <b>{number}</b> 期</span>
         <strong>{title}</strong>
-        <div class="author"><img src="{escape(avatar)}" alt="">{escape(author)}</div>
+        <div class="author"><picture><img src="{escape(avatar)}" alt=""></picture>{escape(author)}</div>
       </div>
       <header class="cover">
         <img class="cover-photo" src="{escape(cover)}" alt="" fetchpriority="high">
@@ -100,7 +100,7 @@ def feature(body, title, title_link, author, markdown, anchor, day):
           <h1>{title_link}</h1>
           <p>{escape(fields["副标题"])}</p>
           <div class="author">
-            <img src="{escape(avatar)}" alt="">
+            <picture><img src="{escape(avatar)}" alt=""></picture>
             <span>{escape(author)}<time datetime="{day}">{day.replace("-", ".")}</time></span>
           </div>
         </div>

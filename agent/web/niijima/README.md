@@ -1,5 +1,11 @@
 # 新島鉃道 v3 网页
 
+## 2026-12-28 · 乘换案内与通讯头像已上线
+
+[乘换案内](dist/rail-network.html)默认显示 [2026.12.26 主页图](dist/assets/rail-network-1226.svg)，3900 × 3230，左上嵌停站图。原 11 个图版和 `mapdate` 直链保留。第二期文章继续使用分开的主图和停站图。下方 12 月 27 日的「独立图未改」仅指当时的发布。
+[发刊脚本](journal/publish.py)为封面和吸顶栏头像生成圆形取景框。[通讯样式](dist/assets/journal.css)将第二期 Astra 头像从左 28%、上 19% 起取边长 46% 的正方形，替代依赖 `object-view-box` 的裁切。原 PNG 不变。改模板后重新生成合刊和两期单篇。
+已核对整图、停站图和两期头像的本地排版校样。公网回读 6 个发布文件通过，未在游戏内验收。回退可从 `d646c7f` 恢复 `dist/rail-network.html`、`dist/assets/journal.css` 和 `dist/journal/` 下当时的三个 index.html。新 SVG 独立存放，先核对后续引用。
+
 **2026-12-28 · [下载页主表接入](入口与部署计划.md#自有下载与主表)**。浏览器从同源 `/launcher/packs/latest.json` 读取四项自有下载。维护时参照[发行流程](../../整合包更新流程.md#网页下载与切换)，不要为每个版本改 HTML。Modrinth 继续直达项目页。已在 beta06 上线。PCL 和两款安装器可用，FCL 暂未发布。
 
 首页可用 `?tab=bluemap`、`?tab=rail-network`、`?tab=create-cn-rail-map` 或 `?tab=train-cn-rail-map` 指定初始显示器。省略、留空、无效或指定 `?tab=journal` 时显示「新岛通讯」，通常从最新一期开始。手动切图保留地址栏原样，刷新会重新读取原参数。

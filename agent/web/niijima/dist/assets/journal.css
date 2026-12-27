@@ -62,7 +62,7 @@ body { margin: 0; background: #faf7ed; color: #233b31; }
 .edition h1 { margin: 14px 0 0; font-size: clamp(42px, 4.4 * var(--page-vw), 76px); font-weight: 900; line-height: 1.2; letter-spacing: -.025em; }
 .edition-heading p { margin: 13px 0 20px; font: 500 clamp(18px, 1.56 * var(--page-vw), 27px)/1.6 "Noto Sans SC", sans-serif; }
 .edition .author { gap: 18px; font: 700 27px/1.15 "Helvetica", "Noto Sans SC", sans-serif; }
-.edition .author img { box-sizing: border-box; width: 78px; border: 3px solid white; border-radius: 50%; background: #deecfa; }
+.edition .author > :is(img, picture) { box-sizing: border-box; width: 78px; border: 3px solid white; border-radius: 50%; background: #deecfa; }
 .edition-heading .author time {
   display: block;
   margin-top: .32em;
@@ -223,7 +223,7 @@ body { margin: 0; background: #faf7ed; color: #233b31; }
 .mini-cover b { font: 700 19px/1 "Helvetica",sans-serif; letter-spacing: .03em; }
 .mini-cover strong { font-size: 21px; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
 .journal .mini-cover .author { margin-left: auto; font-size: 17px; gap: 10px; }
-.journal .mini-cover .author img { width: 36px; border-width: 1.5px; }
+.journal .mini-cover .author > :is(img, picture) { width: 36px; border-width: 1.5px; }
 @media (max-width: 800px) {
   .edition { --mini: 76px; }
   .edition .mini-cover {
@@ -239,7 +239,7 @@ body { margin: 0; background: #faf7ed; color: #233b31; }
   .mini-cover span { font-size: 11px; }
   .mini-cover b, .mini-cover strong { font-size: 15px; }
   .journal .mini-cover .author { gap: 5px; font-size: 13px; }
-  .journal .mini-cover .author img { width: 27px; }
+  .journal .mini-cover .author > :is(img, picture) { width: 27px; }
 }
 
 /* 书签独立滚动，按阅读框高度提前推出上一期的吸顶栏。 */
@@ -354,7 +354,7 @@ body { margin: 0; background: #faf7ed; color: #233b31; }
   .edition h1 { margin-top: 8px; font-size: clamp(32px,9.5vw,48px); }
   .edition-heading p { margin: 10px 0 14px; font-size: clamp(14px,4.15vw,20px); }
   .edition .author { font-size: 21px; gap: 12px; }
-  .edition .author img { width: 56px; border-width: 2px; }
+  .edition .author > :is(img, picture) { width: 56px; border-width: 2px; }
   .edition .cover .contribute { padding: .55em 1em; gap: .35em; }
 
   .edition .story { font-size: clamp(16px, 4.3vw, 18px); line-height: 1.85; padding-block: 30px 50px; }
@@ -380,7 +380,7 @@ body { margin: 0; background: #faf7ed; color: #233b31; }
 .embedded .edition h1 { font-size: clamp(35px, 4vw, 54px); margin-top: 9px; }
 .embedded .edition-heading p { margin: 9px 0 16px; font-size: 17px; }
 .embedded .edition-heading .author { font-size: 22px; gap: 12px; }
-.embedded .edition-heading .author img { width: 62px; }
+.embedded .edition-heading .author > :is(img, picture) { width: 62px; }
 @media (max-width: 680px) {
   .embedded .edition .cover { min-height: 260px; gap: 30px; padding-bottom: 17px; }
   .embedded .edition-bar { padding-block: 12px; }
@@ -389,11 +389,11 @@ body { margin: 0; background: #faf7ed; color: #233b31; }
   .embedded .edition h1 { font-size: 30px; }
   .embedded .edition-heading p { font-size: 14px; margin: 6px 0 11px; }
   .embedded .edition-heading .author { font-size: 18px; }
-  .embedded .edition-heading .author img { width: 45px; }
+  .embedded .edition-heading .author > :is(img, picture) { width: 45px; }
   .embedded .edition .story { padding-block: 22px 40px; }
 }
 
-.edition .author img { aspect-ratio: 1; object-fit: cover; object-position: 50% 0; }
+.edition .author > :is(img, picture) { aspect-ratio: 1; object-fit: cover; object-position: 50% 0; }
 .map-pair { margin: 1.75em 0; }
 .map-pair figcaption { display: flex; gap: .4em; margin-bottom: .6em; }
 .map-pair button, .map-zoom button {
@@ -413,7 +413,13 @@ body { margin: 0; background: #faf7ed; color: #233b31; }
 .map-zoom > div { height: 100%; overflow: auto; overscroll-behavior: contain; }
 .map-zoom button { position: absolute; top: 10px; left: 10px; z-index: 1; display: block; width: 38px; height: 38px; border-radius: 50%; font-size: 25px; background: #102d4c; color: #fff; }
 
-.edition .author img[src$="/002/astra.png"] { object-view-box: inset(19% 26% 35% 28%); }
+/* Keep the original 46% square crop, including in embedded browsers without object-view-box. */
+.edition .author picture { overflow: hidden; flex: none; }
+.edition .author picture img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.edition .author picture img[src$="/002/astra.png"] {
+  transform-origin: top left;
+  transform: scale(calc(100 / 46)) translate(-28%, -19%);
+}
 .map-pair figcaption { position: sticky; top: calc(var(--mini) + .3em); width: fit-content; background: #faf7ed; border-radius: 2em; padding: 3px; }
 .map-zoom img { cursor: grab; user-select: none; }
 .map-zoom img:active { cursor: grabbing; }
