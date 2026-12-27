@@ -1,12 +1,15 @@
 """Offline tests. No registration, client downloads, credentials or running Minecraft required."""
+import hashlib
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 from zipfile import ZipFile
 
 from check_snapshot import compare, SERVERS
 from record_pack_defaults import record
+import stage_beta_index as beta
 
 
 class ReleaseChecks(unittest.TestCase):
@@ -32,6 +35,8 @@ class ReleaseChecks(unittest.TestCase):
                     z.writestr("modrinth.index.json", json.dumps({"versionId": label, "files": []}))
                     z.writestr("overrides/niijima-pack.json", json.dumps({"pack-id": key, "channel": channel}))
                     z.writestr("overrides/options.txt", "fov:0.1\n" if key == "12" else "fov:0.0\n")
+                if channel == "admin":
+                    channels[channel][key]["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
                 files.append(path)
         (root / "latest.json").write_text(json.dumps({"channels": channels}))
         record(root, files, root)
@@ -44,10 +49,54 @@ class ReleaseChecks(unittest.TestCase):
         before = template.read_bytes()
         record(root, files, root)
         self.assertEqual(template.read_bytes(), before)
+        bad = json.loads((root / "latest.json").read_bytes())
+        bad["channels"]["admin"]["12"]["sha256"] = "0" * 64
+        (root / "latest.json").write_text(json.dumps(bad))
+        with self.assertRaisesRegex(ValueError, "SHA-256"):
+            record(root, files, root)
+        self.assertEqual(template.read_bytes(), before)
+        (root / "latest.json").write_text(json.dumps({"channels": channels}))
         (root / rules[0]["file"]).write_text("mismatch")
         with self.assertRaisesRegex(ValueError, "Baseline conflict"):
             record(root, files, root)
         self.assertEqual(template.read_bytes(), before)
+
+    def test_beta_preserves_public_launcher(self):
+        root = self.home
+        version = "1.6.beta04"
+        mod = "mods/yukisaki-sample.jar"
+        files = {"shared/" + mod: {"sha256": hashlib.sha256(b"sample").hexdigest()}}
+        source = {"cdks": {"sample": "admin"}, "channels": {}, "launcher": {"version": "internal"}}
+        previous, registry = root / "public.json", root / "registry.json"
+        previous.write_text(json.dumps({"channels": {}, "launcher": {"version": "public"}, "extra": 1}))
+        for channel, key, suffix in (("master", "220", ""), ("admin", "4", ".a")):
+            archive = root / (channel + ".zip")
+            with ZipFile(archive, "w") as z:
+                z.writestr("modrinth.index.json", json.dumps({"versionId": version + suffix, "files": []}))
+                z.writestr("overrides/niijima-pack.json", json.dumps({"channel": channel, "pack-id": key}))
+                z.writestr("overrides/" + mod, b"sample")
+            entry = {"version": version + suffix, "file": archive.name,
+                     "sha256": hashlib.sha256(archive.read_bytes()).hexdigest()}
+            source["channels"][channel] = {key: entry}
+        registry.write_text(json.dumps(source))
+        meta = dict(version=version, files=files, client=beta.client_info(root / "master.zip", files),
+                    local=False, dirty=False)
+        # No real server bundle or private guide is involved.
+        with patch.object(beta, "verify", return_value=meta), patch.object(beta, "shared_contents", return_value={}):
+            result = beta.stage(registry, root, previous, None, None, False)
+            self.assertEqual(result["launcher"], {"version": "public"})
+            self.assertEqual(result["extra"], 1)
+            self.assertEqual(result["channels"], source["channels"])
+            self.assertEqual(result["cdks"], source["cdks"])
+            for digest in (None, "a" * 64):
+                entry["sha256"] = digest
+                registry.write_text(json.dumps(source))
+                with self.assertRaisesRegex(ValueError, "SHA-256"):
+                    beta.stage(registry, root, previous, None, None, False)
+            del entry["sha256"]
+            registry.write_text(json.dumps(source))
+            with self.assertRaisesRegex(ValueError, "SHA-256"):
+                beta.stage(registry, root, previous, None, None, False)
 
     def test_restore(self):
         first, second = self.home / "a", self.home / "b"

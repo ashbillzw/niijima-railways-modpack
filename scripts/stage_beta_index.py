@@ -6,6 +6,7 @@ import re
 from zipfile import ZipFile
 
 from build_server import client_info
+from pack_checksum import check_checksum
 from update import verify
 
 
@@ -39,7 +40,9 @@ def stage(registry, packs, previous, release, sha, preview):
     source = json.loads(registry.read_bytes())
     public = json.loads(previous.read_bytes()) if previous else {}
     if "channels" not in public:
-        public = {"cdks": {}, "channels": {"master": public}}
+        flat = {k: v for k, v in public.items() if k.isdecimal()}
+        public = {k: v for k, v in public.items() if k not in flat}
+        public["channels"] = {"master": flat}
     channels = public["channels"]
     ordinary = None
     for channel, suffix in (("master", ""), ("admin", ".a")):
@@ -48,12 +51,14 @@ def stage(registry, packs, previous, release, sha, preview):
         if len(matches) != 1:
             raise ValueError(f"Expected one registration for {channel} {version}")
         key, record = matches[0]
-        if not key or not str(key).isdecimal() or int(key) < 1 or Path(record["file"]).name != record["file"]:
+        if (not re.fullmatch("[1-9][0-9]*", key) or int(key) >= 2**64
+                or Path(record["file"]).name != record["file"]):
             raise ValueError(f"Missing registration for {channel} {version}")
         file = packs / record["file"]
         info = client_info(file, meta["files"])
         if (info["channel"], info["packId"], info["version"]) != (channel, key, record["version"]):
             raise ValueError(f"Mismatched ZIP: {channel}")
+        check_checksum(channel, key, record, digest=info["sha256"])
         if channel == "master" and info != meta["client"]:
             raise ValueError("The server was linked to a different ordinary ZIP")
         common = shared_contents(file, channel == "admin")
@@ -64,7 +69,7 @@ def stage(registry, packs, previous, release, sha, preview):
         old = channels.setdefault(channel, {})
         if int(key) <= max(map(int, old), default=0) or any(rec["file"] == file.name for rec in old.values()):
             raise ValueError(f"Would reuse a published file or regress {channel}")
-        old[key] = record
+        old[key] = {**record, "sha256": info["sha256"]}
         print(channel, key, file.name, info["sha256"])
     if any(".test" in item["version"] for group in channels.values() for item in group.values()):
         raise ValueError("Internal test entries found in public input")

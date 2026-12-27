@@ -5,6 +5,8 @@ from pathlib import Path
 import re
 from zipfile import ZipFile
 
+from pack_checksum import check_checksum
+
 OVERRIDES = Path(__file__).resolve().parents[1] / "pack/overrides"
 
 
@@ -33,8 +35,9 @@ def record(packs, archives, root=OVERRIDES):
         key = str(marker["pack-id"])
         if (channel not in ("master", "admin") or not re.fullmatch("[1-9][0-9]*", key)
                 or info["files"] or not data or file.resolve() != (packs / file.name).resolve()
-                or registry[channel][key] != {"version": info["versionId"], "file": file.name}):
+                or not {"version": info["versionId"], "file": file.name}.items() <= registry[channel][key].items()):
             raise ValueError(f"Not a registered full pack: {file.name}")
+        check_checksum(channel, key, registry[channel][key], path=file)
         selected = None
         for rule in rules:
             if rule.get("channel", "master") != channel or not rule.get("fromPackIds"):
