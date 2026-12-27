@@ -1,0 +1,48 @@
+/* The first pair of curtains fills the viewport. Later changes only cover the stage. */
+#entrance{
+  position:fixed;inset:0;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;
+  width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;background:transparent
+}
+#entrance::backdrop{background:transparent}
+#entrance #silk{inset:0}
+#entrance #silk span{width:clamp(84px,20dvh,38vw);height:auto;aspect-ratio:1}
+#entrance #silk :is(i,em):empty{display:none}
+#entrance #error{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:10;
+  width:max-content;min-width:0;max-width:90%;max-height:90%;overflow:auto;overflow-wrap:anywhere
+}
+#entrance:has(#error:not([hidden])) :is(#connecting,#silk span){display:none}
+
+#connecting{
+  position:absolute;z-index:9;right:calc(4.2vw + env(safe-area-inset-right));
+  bottom:calc(5.45dvh + env(safe-area-inset-bottom));display:flex;align-items:end;gap:.45em;
+  font:min(clamp(16px,1.6vw,38px),4.8vw,4dvh)/1.15 "Segoe UI",Arial,sans-serif;
+  white-space:nowrap;text-align:right;color:#fff;pointer-events:none;
+  text-shadow:0 .045em .1em #291311aa;animation:arrival-fade .16s linear 3s both
+}
+/* A feathered shadow keeps white and gold legible on the light silk. */
+#connecting:before{
+  content:"";position:absolute;z-index:-1;inset:auto auto -7em -8em;width:29em;height:17em;
+  background:radial-gradient(ellipse,#401c1bce 5%,#502324bc 22%,#59332b62 41%,#62322911 58%,transparent 70%)
+}
+#connecting span{display:flex;justify-content:end;align-items:center;gap:.82em;padding-right:.46em}
+#connecting strong{display:block;color:#fff495;margin-top:.72em}
+#connecting i{
+  display:block;width:.22em;height:.22em;border-radius:50%;margin-top:.12em;
+  box-shadow:0 -.44em #fff,.26em -.356em #fff2,.419em -.136em #fff3,.419em .136em #fff4,
+    .26em .356em #fff5,0 .44em #fff6,-.26em .356em #fff8,-.419em .136em #fffa,
+    -.419em -.136em #fffc,-.26em -.356em #fffe;
+  animation:arrival-dots 1s steps(10) 3s infinite
+}
+#connecting img{display:block;width:auto;height:8.36em;animation:arrival-jump 2s linear 3s infinite}
+@keyframes arrival-fade{from{visibility:hidden;opacity:0}to{visibility:visible;opacity:1}}
+@keyframes arrival-dots{to{transform:rotate(1turn)}}
+@keyframes arrival-jump{
+  0%,40%,70%,89%,100%{transform:translateY(0);animation-timing-function:cubic-bezier(.333,.667,.667,1)}
+  55%{transform:translateY(-49%);animation-timing-function:cubic-bezier(.333,0,.667,.333)}
+  79.5%{transform:translateY(-19%);animation-timing-function:cubic-bezier(.333,0,.667,.333)}
+  94.5%{transform:translateY(-6%);animation-timing-function:cubic-bezier(.333,0,.667,.333)}
+}
+@media(prefers-reduced-motion:reduce){
+  body.salon #connecting{animation:arrival-fade 1ms linear 3s both!important}
+}

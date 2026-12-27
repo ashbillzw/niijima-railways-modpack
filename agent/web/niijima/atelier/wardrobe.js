@@ -125,17 +125,21 @@ function people(){
   }
   if(!rows.length)empty(box,'没有匹配的角色');
 }
+const connectionError='加载失败，请检查连接后重试';
 function error(message,retry){
   $('status').hidden=true;
   $('error').hidden=false;
   text($('error').querySelector('span'),message);
-  $('error').querySelector('button').onclick=retry;
+  const button=$('error').querySelector('button');
+  button.onclick=retry;
+  if($('entrance'))button.focus({preventScroll:true});
 }
 async function load(idol,outfit,style,close=true){
   const n=++ticket;
+  const entering=!!$('entrance');
   const covered=salon?.cover(idol,outfit);
   request?.abort();
-  request=new AbortController();
+  request=entering?null:new AbortController();
   $('error').hidden=true;
   const local=cached.has(key(outfit,style));
   text($('status'),(local?'读取缓存':'下载并解析')+' · '+idol.name+' / '+outfit.code.toUpperCase());
@@ -143,7 +147,8 @@ async function load(idol,outfit,style,close=true){
   for(const b of list.querySelectorAll('button'))b.classList.toggle('pending',b.dataset.id===outfit.id);
   if(close&&narrow.matches)fold(true);
   try{
-    const data=await readModel(outfit.id,style,request.signal);
+    const signal=request?.signal??AbortSignal.timeout(90000);
+    const data=await readModel(outfit.id,style,signal);
     if(n!==ticket)return;
     await viewer.show(data,()=>n===ticket,active?.idol!==idol,covered);
     if(n!==ticket)return;
@@ -166,17 +171,29 @@ async function load(idol,outfit,style,close=true){
     if(n!==ticket)return;
     if(covered)await covered;
     if(n!==ticket)return;
-    salon?.reveal();
+    // No previous model to fall back to on entry. Retry only the failing GLB.
+    if(!entering)salon?.reveal();
     markCards();
-    error(e.message==='Failed to fetch'?'加载失败，请检查连接后重试':e.message,()=>load(idol,outfit,style));
+    const offline=e.message==='Failed to fetch'||e.name==='TimeoutError';
+    error(offline||!e.message?connectionError:e.message,()=>load(idol,outfit,style));
   }
 }
-async function boot(){
-  fold(narrow.matches);
-  viewer=createViewer();
-  document.dispatchEvent(new CustomEvent('viewer-ready',{detail:viewer}));
-  const data=await (await fetch(catalogURL)).json();
-  idols=data.idols;cached=new Set(data.cached);
+async function readCatalog(){
+  $('error').hidden=true;
+  try{
+    const response=await fetch(catalogURL,{signal:AbortSignal.timeout(90000)});
+    if(!response.ok)throw Error();
+    const data=await response.json();
+    if(!data.idols?.length||!data.idols.every(i=>i.id&&i.name&&i.outfits?.length&&
+      i.outfits.every(o=>o.id&&typeof o.code==='string')))throw Error();
+    idols=data.idols;
+    cached=new Set(data.cached);
+  }catch{
+    return error(connectionError,readCatalog);
+  }
+  return setup().catch(initializationError);
+}
+async function setup(){
   let last;
   try{last=localStorage.getItem('mltd.selection');}catch{}
   if(viewer.composition){
@@ -207,4 +224,12 @@ async function boot(){
   narrow.onchange=e=>fold(e.matches);
   await load(i,o,hair==='ca'&&o.shs?'ca':'ch');
 }
-boot().catch(e=>error('初始化失败：'+e.message,()=>location.reload()));
+function initializationError(e){
+  error('初始化失败：'+e.message,()=>location.reload());
+}
+try{
+  fold(narrow.matches);
+  viewer=createViewer();
+  document.dispatchEvent(new CustomEvent('viewer-ready',{detail:viewer}));
+  readCatalog();
+}catch(e){initializationError(e);}

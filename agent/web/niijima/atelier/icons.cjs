@@ -18,6 +18,7 @@ const icons={
 };
 const view={front:'M6 9h12v12H6z',back:'M6 3h12v6H6z',left:'M2 6h6v12H2z',right:'M16 6h6v12h-6z'};
 function icon(name){
+  if(name==='ribbon')return '<svg viewBox="0 0 32 32"><path d="M15 15C-2 -10-4 29 15 17 9 23 10 25 4 28 18 25 13 16 17 15 34-10 36 29 17 17c6 6 5 8 11 11-14-3-9-12-13-13Z"/></svg>';
   const side=view[name];
   const shape=side?'<rect x="2" y="3" width="20" height="18" rx="2"/><path fill="currentColor" fill-opacity=".45" d="'+side+'"/>':'<path d="'+icons[name]+'"/>';
   return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+shape+'</svg>';

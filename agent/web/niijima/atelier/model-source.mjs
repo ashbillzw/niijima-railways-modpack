@@ -1,10 +1,11 @@
 // The release serves our own prebuilt static GLBs. The local viewer still uses server.py.
 export function unpackGLB(raw){
   const header=new DataView(raw);
-  if(header.getUint32(0,true)!==0x46546c67||header.getUint32(4,true)!==2||header.getUint32(8,true)!==raw.byteLength)
+  if(raw.byteLength<28||header.getUint32(0,true)!==0x46546c67||header.getUint32(4,true)!==2||header.getUint32(8,true)!==raw.byteLength)
     throw Error('模型文件不完整');
   const n=header.getUint32(12,true);
   const doc=JSON.parse(new TextDecoder().decode(new Uint8Array(raw,20,n)));
+  if(!doc.meshes?.length||!doc.images?.length)throw Error('模型文件不完整');
   const view=(i,Type=Uint8Array)=>{
     const v=doc.bufferViews[i];
     return new Type(raw,28+n+v.byteOffset,v.byteLength/Type.BYTES_PER_ELEMENT);
@@ -30,6 +31,8 @@ export function unpackGLB(raw){
     return {name,groups,indices,position:attr(a.POSITION),normal:a.NORMAL==null?null:attr(a.NORMAL),
       uv:uv(a.TEXCOORD_0),uv1:uv(a.TEXCOORD_1)};
   });
+  if(!parts.some(p=>p.indices.length>=3&&p.position.length>=9&&p.groups.some(g=>textures[g.main])))
+    throw Error('模型文件不完整');
   return {textures,parts,notes:doc.extras.notes,glb:new Uint8Array(raw)};
 }
 
@@ -40,5 +43,8 @@ export async function readModel(id,style,signal){
   const url=folder?folder+'/model/'+id+'-'+style+'.glb':'/model/'+id+'/'+style;
   const r=await fetch(url,folder?{signal}:{signal,headers:{'X-MLTD':'viewer'}});
   if(!r.ok)throw Error(folder?'模型加载失败':(await r.json()).error||'无法加载模型');
-  return folder?unpackGLB(await r.arrayBuffer()):r.json();
+  if(!folder)return r.json();
+  const bytes=await r.arrayBuffer();
+  try{return unpackGLB(bytes);}
+  catch{throw Error('模型文件不完整');}
 }

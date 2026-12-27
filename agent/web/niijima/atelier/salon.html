@@ -23,7 +23,14 @@
  <div id="contactSheet"></div>
  <footer><small></small><output></output></footer>
 </section>
-<div id="silk" hidden aria-hidden="true">
- <div></div><div></div>
- <span><svg viewBox="0 0 32 32"></svg><i></i><em></em></span>
-</div>
+<dialog id="entrance" closedby="none">
+ <div id="silk" aria-hidden="true">
+  <div></div><div></div>
+  <span>@ribbon@<i></i><em></em></span>
+ </div>
+ <div id="connecting" role="status" translate="no" lang="en">
+  <div><span>Connecting<i aria-hidden="true"></i></span><strong>Now Loading</strong></div>
+  <img src="@connecting@" alt="" width="168" height="256" draggable="false">
+ </div>
+ <div id="error" hidden><span></span><button>重试</button></div>
+</dialog>

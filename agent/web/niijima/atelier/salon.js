@@ -195,9 +195,7 @@ export function initSalon({viewer,idols,load,aliases}){
   stage.addEventListener('pointerleave',hideHint);
   stage.addEventListener('pointerdown',hideHint);
   window.addEventListener('blur',hideHint);
-  silk.querySelector('svg').innerHTML=document.querySelector('#signature svg').innerHTML;
-  document.querySelector('main').append(silk);
-  sampler.hidden=album.hidden=silk.hidden=false;
+  sampler.hidden=album.hidden=false;
   album.inert=true;
   const miniCast=reel($('castStrip'),choose);
   const miniDress=reel($('dressStrip'),choose);
@@ -443,6 +441,17 @@ export function initSalon({viewer,idols,load,aliases}){
   function reveal(){
     requested=null;
     document.body.classList.remove('changing');
+    const entrance=$('entrance');
+    if(entrance){
+      $('connecting').hidden=true;
+      // Finish the original opening transition before reusing the curtain for outfit changes.
+      const edges=[...silk.querySelectorAll('div')];
+      Promise.allSettled(edges.flatMap(edge=>edge.getAnimations().map(a=>a.finished))).then(()=>{
+        entrance.close();
+        document.querySelector('main').append(silk,$('error'));
+        entrance.remove();
+      });
+    }
     sync();
     sampler.classList.remove('switching');
   }

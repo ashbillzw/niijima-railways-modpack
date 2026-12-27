@@ -17,16 +17,17 @@ const { outputFiles: [bundle] } = esbuild.buildSync({
 const hash = createHash('sha256').update(bundle.contents).digest('hex').slice(0, 12);
 const script = 'atelier-' + hash + '.js';
 const css = ['studio.css', 'atelier.css', 'gallery.css', 'salon.css', 'salon-details.css',
-  'responsive.css', 'album-responsive.css', 'tools-responsive.css']
+  'responsive.css', 'album-responsive.css', 'tools-responsive.css', 'entrance.css']
   .map(read).join('\n')
   .replace(/@rim-(\w+)@/g, (_, key) =>
     'url("data:image/svg+xml,' + encodeURIComponent(read('portrait-' + key + '.svg')) + '")');
 const page = read('studio.html')
   .replace('@script@', script)
+  .replace('<!--SALON-->', () => read('salon.html'))
+  .replace('@connecting@', () => 'data:image/png;base64,' + fs.readFileSync('connecting.png').toString('base64'))
   .replace(/@(\w+)@/g, (_, key) => icon(key))
   .replace('/*COMMON*/', () => read('common.css'))
-  .replace('/*STUDIO*/', () => css)
-  .replace('<!--SALON-->', () => read('salon.html'));
+  .replace('/*STUDIO*/', () => css);
 
 fs.mkdirSync('build/licenses', { recursive: true });
 for (const file of fs.readdirSync('fonts').filter(f => f.endsWith('OFL.txt'))) {

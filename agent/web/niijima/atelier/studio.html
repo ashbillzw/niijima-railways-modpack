@@ -5,7 +5,7 @@
 <style>/*COMMON*/
 
 /*STUDIO*/</style>
-<body class="studio">
+<body class="studio salon changing">
 <div class="bar">
 <button id="expand" title="展开衣橱" aria-label="展开衣橱">@panel@@hanger@<span>衣橱</span></button>
 <div class="wordmark">
@@ -14,7 +14,7 @@
 <span class="atelier">@flower@ Atelier <i>MLTD</i></span>
 <button id="signature" aria-label="选择字标" title="切换标志、名称和字体" aria-expanded="false" aria-controls="namesBox">@flower@<span>Atelier</span><i>MLTD</i></button>
 <section id="namesBox" hidden>
-<div class="marks"><button title="四瓣花" aria-label="四瓣花">@flower@</button><button title="衣架" aria-label="衣架">@hanger@</button><button title="丝带" aria-label="丝带"><svg viewBox="0 0 32 32"><path d="M15 15C-2 -10-4 29 15 17 9 23 10 25 4 28 18 25 13 16 17 15 34-10 36 29 17 17c6 6 5 8 11 11-14-3-9-12-13-13Z"/></svg></button><button aria-label="纯字标" title="纯字标">无</button></div>
+<div class="marks"><button title="四瓣花" aria-label="四瓣花">@flower@</button><button title="衣架" aria-label="衣架">@hanger@</button><button title="丝带" aria-label="丝带">@ribbon@</button><button aria-label="纯字标" title="纯字标">无</button></div>
 <div class="lettering"></div>
 <div class="typeChoice"><button aria-pressed="true">花体</button><button aria-pressed="false">衬线</button></div>
 <div class="titles"></div>
@@ -48,7 +48,7 @@
 <div class="axis" aria-hidden="true"><svg viewBox="0 0 78 78" fill="none"><path d="M38 40V13" stroke="#99e4ad"/><path d="M38 40H65" stroke="#ff9585"/><path d="M38 40 20 58" stroke="#8bbbff"/><circle cx="38" cy="40" r="4" fill="#d6dee7"/><g font-size="11" font-family="Consolas" text-anchor="middle"><text x="38" y="10" fill="#99e4ad">Y</text><text x="71" y="44" fill="#ff9585">X</text><text x="15" y="67" fill="#8bbbff">Z</text></g></svg></div>
 <div class="spec"><span id="meshes"></span><span id="tris"></span></div>
 <div id="status">读取模型…</div>
-<div id="note"></div><div id="error" hidden><span></span><button>重试</button></div>
+<div id="note"></div>
 <nav id="viewPairs" aria-label="全身及头部视角"></nav>
 </main>
 <div class="controller">
@@ -88,4 +88,51 @@
 <div class="pair"><button class="key" id="cancelExport">取消</button><button class="key" id="download">保存 ZIP</button></div>
 </dialog>
 
-<script src="@script@"></script></body></html>
+<!-- game-return -->
+<style>
+.game-back{
+  align-self:flex-start;flex:none;display:block;pointer-events:auto;margin-right:clamp(8px,1vw,18px);
+  width:clamp(32px,calc(var(--head,72px)*.55),46px);height:min(calc(var(--head,72px)*.84),64px);
+  color:#873d46;filter:drop-shadow(0 2px 2px #451b151e)
+}
+.game-back:is(:hover,:focus-visible){color:#612732}
+.game-back:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+body.studio .wordmark .game-back svg,#entrance .game-back svg{display:block;width:100%;height:100%;overflow:visible}
+body:not([data-edit]) .game-back,#entrance>.game-back{
+  position:fixed;z-index:11;top:env(safe-area-inset-top);left:calc(15px + env(safe-area-inset-left))
+}
+</style>
+<template id="game-return">
+  <a class="game-back" href="/v3/?in_game=1" aria-label="返回">
+    <svg viewBox="0 0 44 60" aria-hidden="true">
+      <path d="M4 -18h36V58l-18-9-18 9Z" fill="currentColor"/>
+      <path d="M7 -18V53l15-7.5L37 53V-18" stroke="#d6ad74" stroke-width=".9" fill="none"/>
+      <path d="M31 27H13m7-7-7 7 7 7" fill="none" stroke="#fff8e7" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/>
+    </svg>
+  </a>
+</template>
+<script>
+if(new URLSearchParams(location.search).get('in_game')==='1'){
+  const back=document.getElementById('game-return').content.firstElementChild;
+  back.setAttribute('aria-label',({en:'Back',ja:'戻る'})[navigator.language.split('-')[0]] || '返回');
+  document.querySelector('.wordmark').prepend(back);
+  // The modal entrance makes the header inert until the first model is ready.
+  document.getElementById('entrance')?.prepend(back.cloneNode(true));
+}
+</script>
+<!-- /game-return -->
+<script>
+// Keep the entrance usable even while the main bundle is still in flight.
+{
+  const entrance=document.getElementById('entrance');
+  entrance.oncancel=event=>event.preventDefault();
+  entrance.showModal();
+}
+function scriptFailed(){
+  const error=document.getElementById('error');
+  error.querySelector('span').textContent='加载失败，请检查连接后重试';
+  error.querySelector('button').onclick=()=>location.reload();
+  error.hidden=false;
+}
+</script>
+<script src="@script@" onerror="scriptFailed()"></script></body></html>
