@@ -57,6 +57,14 @@ html:not(.embedded) body { -webkit-user-select: none; user-select: none; }
 .embedded .v3-chrome { display: none; }
 .embedded .feedback-shell { margin-top: 0; }
 
+/* The keys page can exceed short landscape windows at its minimum zoom. */
+html:has(> body.key-page) { container-type: inline-size; height: auto; }
+
+/* Portrait pages scroll as documents. Block-size containment clips them in MCEF 116. */
+@media (aspect-ratio < 6/5) {
+  html:not(.embedded) { container-type: inline-size; height: auto; }
+}
+
 @media (min-aspect-ratio: 6/5) {
   html:not(.embedded) > body:has(> .page-scroll) {
     display: grid;

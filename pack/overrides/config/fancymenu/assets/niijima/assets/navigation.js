@@ -109,8 +109,7 @@ function arrangeNavigation() {
   const headerWidth = [...shell.children].reduce((sum, item) => sum + item.offsetWidth, 0)
     + 2 * parseFloat(getComputedStyle(shell).columnGap)
     + parseFloat(headerStyle.paddingLeft) + parseFloat(headerStyle.paddingRight) + 2;
-  const pageScale = Number(document.documentElement.style.getPropertyValue('--page-scale')) || 1;
-  const available = header.getBoundingClientRect().width / pageScale;
+  const available = header.offsetWidth;
   const folded = moreMenu.contains(compactLinks[0]);
   // Both modes use the four-switch breakpoint, even when More is hidden in game.
   const slotWidth = navigation.querySelector('.download-link').offsetWidth + parseFloat(getComputedStyle(navigation).columnGap);

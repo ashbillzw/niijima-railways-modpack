@@ -1,7 +1,7 @@
 (() => {
   const local = document.querySelector('#local'), live = document.querySelector('#live');
   let online=null, addresses={};
-  const state = {type:'niijima:state',openingActions:true,skipped:false,choices:{},more:false,readings:{}};
+  const state = {type:'niijima:state',openingActions:true,homeQuit:true,skipped:false,choices:{},more:false,readings:{}};
   try {state.skipped=sessionStorage.getItem('niijima-opening-skipped')==='1'} catch {}
   const frames = new Set();
   let foreground=local, ready=false, homeReady=false, playing=false;
@@ -56,7 +56,7 @@
     if(m.type==='niijima:action'){
       const api=window.fancymenu?.actions || window.fancymenu;
       if(m.name==='single'||m.name==='multi')api?.execute('opengui',m.name==='single'?'select_world_screen':'join_multiplayer_screen');
-      else if (!state.skipped && (m.name === 'settings' || m.name === 'quit')) {
+      else if (state.skipped ? m.name === 'home-quit' : (m.name === 'settings' || m.name === 'quit')) {
         const button = m.name === 'settings' ? 'mc_titlescreen_options_button' : 'mc_titlescreen_quit_button';
         api?.execute('mimicbutton', 'title_screen:' + button);
       }
