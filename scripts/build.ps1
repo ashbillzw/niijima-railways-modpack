@@ -1,4 +1,4 @@
-﻿param([ValidateSet('pack', 'test', 'all', 'server', 'launcher', 'admin', 'admin-launcher')][string]$Mode = 'pack',
+﻿param([ValidateSet('pack', 'test', 'all', 'server', 'launcher', 'admin-launcher')][string]$Mode = 'pack',
       [string]$Client, [string]$Release, [string]$Targets = 'pcl,launcher',
       [ValidatePattern('^[1-9][0-9]{0,3}$')][string]$Beta)
 
@@ -298,11 +298,12 @@ function Build-Pack($Commit, $Suffix, $Label, [string]$Kind) {
             $index.name = "新岛铁道 v$version$Label"
         }
         if ($Commit) {
-            $extension = if ($Kind -eq 'modrinth') { 'mrpack' } elseif ($Kind -eq 'launcher') { 'launcher.zip' } else { 'zip' }
-            $name = "$($index.name).$extension"
+            # The PCL suffix belongs only to the file. Full packages still need registration.
+            $extension = if ($Kind -eq 'modrinth') { 'mrpack' } elseif ($Kind -eq 'launcher') { 'launcher.zip' } elseif ($Suffix -eq '.f') { 'zip' } else { 'p.zip' }
+            $name = "新岛铁道 v$version.$extension"
             if ($name.IndexOfAny([IO.Path]::GetInvalidFileNameChars()) -ge 0) { throw "Invalid output name: $name" }
         } elseif ($Suffix -eq '.a') {
-            $name = if ($Kind -eq 'launcher') { 'pack-admin-launcher.zip' } else { 'pack-admin.zip' }
+            $name = 'pack-admin-launcher.zip'
         } else {
             $name = if ($Kind -eq 'test') { 'pack-test.zip' } elseif ($Kind -eq 'launcher') { 'pack-launcher.zip' } else { 'pack.zip' }
         }
@@ -344,7 +345,7 @@ function Get-BatchJobs {
     $head = git -C $Repo rev-parse --verify HEAD
     if ($LASTEXITCODE -ne 0) { throw 'A committed pack source is required.' }
     $inputs = @('pack', 'server', 'scripts', 'updater/update.py', 'build-all.bat')
-    if ($selected -contains 'admin' -or $selected -contains 'admin-launcher') { $inputs += 'pack-admin' }
+    if ($selected -contains 'admin-launcher') { $inputs += 'pack-admin' }
     $changed = git -C $Repo status --porcelain --untracked-files=all -- @inputs
     if ($LASTEXITCODE -ne 0 -or $changed) {
         throw 'Batch builds require clean pack, server and build sources. Use a single local build for uncommitted work.'
@@ -360,10 +361,9 @@ function Get-BatchJobs {
             'pcl' {}
             'launcher' { $kind = 'launcher' }
             'modrinth' { $kind = 'modrinth'; $suffix = '.m' }
-            'admin' { $suffix = '.a' }
             'admin-launcher' { $suffix = '.a'; $kind = 'launcher' }
             'fcl' { $suffix = '.f' }
-            default { throw "Unknown target '$target'. Expected pcl, launcher, modrinth, admin, admin-launcher or fcl." }
+            default { throw "Unknown target '$target'. Expected pcl, launcher, modrinth, admin-launcher or fcl." }
         }
         if ($suffix -eq '.a') { $label = ' 管理员版' }
         if ($suffix -eq '.f') {
@@ -411,9 +411,8 @@ try {
         foreach ($job in $jobs) { Build-Pack @job }
     } elseif ($Mode -eq 'server') {
         Build-Server
-    } elseif ($Mode -in @('admin', 'admin-launcher')) {
-        $kind = if ($Mode -eq 'admin-launcher') { 'launcher' } else { 'pack' }
-        Build-Pack '' '.a' ' 管理员版' $kind
+    } elseif ($Mode -eq 'admin-launcher') {
+        Build-Pack '' '.a' ' 管理员版' 'launcher'
     } else {
         Build-Pack '' '' '' $Mode
     }

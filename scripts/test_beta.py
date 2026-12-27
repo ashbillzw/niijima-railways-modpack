@@ -68,7 +68,9 @@ class ReleaseChecks(unittest.TestCase):
         files = {"shared/" + mod: {"sha256": hashlib.sha256(b"sample").hexdigest()}}
         source = {"cdks": {"sample": "admin"}, "channels": {}, "launcher": {"version": "internal"}}
         previous, registry = root / "public.json", root / "registry.json"
-        previous.write_text(json.dumps({"channels": {}, "launcher": {"version": "public"}, "extra": 1}))
+        downloads = {"pcl": {"219": {"version": "1.6.beta03", "file": "prior.p.zip"}}}
+        previous.write_text(json.dumps({"channels": {}, "launcher": {"version": "public"},
+                                        "downloads": downloads, "extra": 1}))
         for channel, key, suffix in (("master", "220", ""), ("admin", "4", ".a")):
             archive = root / (channel + ".zip")
             with ZipFile(archive, "w") as z:
@@ -86,6 +88,7 @@ class ReleaseChecks(unittest.TestCase):
             result = beta.stage(registry, root, previous, None, None, False)
             self.assertEqual(result["launcher"], {"version": "public"})
             self.assertEqual(result["extra"], 1)
+            self.assertEqual(result["downloads"], downloads)
             self.assertEqual(result["channels"], source["channels"])
             self.assertEqual(result["cdks"], source["cdks"])
             for digest in (None, "a" * 64):

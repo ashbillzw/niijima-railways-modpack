@@ -1,0 +1,77 @@
+"""Offline regression tests for v3. No actual registry or release files are used."""
+import hashlib
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from zipfile import ZipFile
+
+from stage_downloads import stage
+
+
+class Downloads(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.home = Path(tmp.name)
+        self.previous = self.home / "previous.json"
+        self.output = self.home / "staged"
+        self.data = {"channels": {"master": {"10": {"version": "1.6.beta05", "file": "full.zip"}}},
+                     "launcher": {"7": {"version": "1.0", "file": "launcher-7.zip"}},
+                     "downloads": {"pcl": {"9": {"file": "old.zip", "version": "2.0"}}},
+                     "cdks": {"example": "admin"}, "extra": True}
+        self.previous.write_text(json.dumps(self.data))
+        self.exe = self.home / "setup.exe"
+        self.exe.write_bytes(b"MZfixture")
+
+    def package(self, version, files=True):
+        path = self.home / (version + ".zip")
+        with ZipFile(path, "w") as z:
+            z.writestr("modrinth.index.json", json.dumps({"versionId": version, "files": [1] if files else []}))
+        return path
+
+    def test_independent_tables_and_names(self):
+        stage(self.previous, self.output, {"pcl": ("10", self.package("1.6.beta05")),
+              "fcl": ("4", self.package("1.6.f")), "launcherInstaller": ("7", self.exe),
+              "pcl2Installer": ("1", self.exe)})
+        result = json.loads((self.output / "candidate.json").read_bytes())
+        downloads = result.pop("downloads")
+        self.assertEqual(json.loads(self.previous.read_bytes()), self.data)
+        self.assertEqual(downloads["pcl"]["9"], self.data.pop("downloads")["pcl"]["9"])
+        self.assertEqual(result, self.data)
+        for kind, key, filename in [("pcl", "10", "新岛铁道 v1.6.beta05.p.zip"),
+                                    ("fcl", "4", "新岛铁道 v1.6.f.zip"),
+                                    ("launcherInstaller", "7", "新岛启动器 v1.0-r7.exe"),
+                                    ("pcl2Installer", "1", "新岛 PCL2 安装器 r1.exe")]:
+            entry = downloads[kind][key]
+            self.assertEqual(entry["file"], filename)
+            payload = (self.output / "download" / filename).read_bytes()
+            self.assertEqual((entry["size"], entry["sha256"]), (len(payload), hashlib.sha256(payload).hexdigest()))
+
+    def test_reject_mismatched_parent_or_format(self):
+        for kind, key, path in [("pcl", "10", self.package("1.6.beta04")),
+                                ("pcl", "10", self.package("1.6.beta05.a")),
+                                ("pcl", "10", self.package("1.6.beta05", False)),
+                                ("fcl", "4", self.package("1.6")),
+                                ("launcherInstaller", "8", self.exe),
+                                ("launcherInstaller", "7", self.package("1.0")),
+                                ("pcl2Installer", "01", self.exe), ("modrinth", "7", self.exe)]:
+            with self.subTest(kind=kind, key=key), self.assertRaises(ValueError):
+                stage(self.previous, self.output, {kind: (key, path)})
+            self.assertFalse(self.output.exists())
+
+    def test_protect_history(self):
+        self.data["downloads"]["pcl2Installer"] = {"10": {"file": "previous.exe"}}
+        for key in ("9", "10"):
+            self.previous.write_text(json.dumps(self.data))
+            with self.assertRaisesRegex(ValueError, "overwrite"):
+                stage(self.previous, self.output, {"pcl2Installer": (key, self.exe)})
+        self.data["channels"]["master"]["11"] = {"version": "1.6.test0221"}
+        self.previous.write_text(json.dumps(self.data))
+        with self.assertRaisesRegex(ValueError, "public"):
+            stage(self.previous, self.output, {"pcl2Installer": ("11", self.exe)})
+        self.assertFalse(self.output.exists())
+
+
+if __name__ == "__main__":
+    unittest.main()
