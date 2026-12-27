@@ -195,3 +195,20 @@ Ubuntu 22.04.5 LTS x86_64，系统报告 AMD Ryzen 9 9900X、12 个逻辑处理�
 | 乌冬日语 | graph | 9.562 s | 2.48 s |
 
 托盘恢复保温，当前用户 Run 项指向运行中的托盘，18791、18792 均在监听。未重启 Windows 或改动游戏宿主机。通过 18827 试听页后端对乌冬日语同文并发再重试，实时、共用、缓存分别为 554、562、18 ms，三份 WAV 相同。用脚本核对页面计时和语言选择，未在浏览器目测。
+
+## 2026-12-25 Qwen3-TTS Base 1.7B 本机加载验证
+
+范围为独立模型及[离线加载入口](lab/qwen_base.py)。现有 qwen 工作进程仍读 CustomVoice，音色目录、缓存、队列和 HTTP 路由未变。未使用参考音频、生成声音、开放接口或覆盖其他模型。
+
+- [官方固定版本](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base/tree/fd4b254389122332181a7c3db7f27e918eec64e3)。Base 主权重 SHA-256 为 `38fc7fc51c5e776e840414b6fd443962e9411b9654888fd7913e4da643cb857c`。本地 `tts-assets/qwen/base-1.7b/` 采用独立的权重和配置，其他相同的小文件按官方 Git blob 校验后复制。分词器权重与现有模型同 SHA-256，使用只读用途的硬链接，不要原地改写共享文件。目录逻辑大小 4,544,170,364 字节，新增约 3.86 GB。模型不放进仓库。
+- 从本机独立工作目录运行 `tts-assets\qwen\env\Scripts\python.exe -B ashbill-tts\lab\qwen_base.py tts-assets\qwen`。加 `--fast` 使用本机 fastpkg，并以虚拟张量预热 CUDA 图。两种验证均用 BF16、SDPA，仅读本机文件。移植时参数指向同级含 base-1.7b 和 fastpkg 的千问根目录。
+- 本机 RTX 4090，qwen-tts 0.1.1、PyTorch 2.10.0+cu128、Transformers 4.57.3、faster-qwen3-tts 0.3.2。两次均确认 Base 类型、说话人编码器、语音分词器和中英日文本分词。官方先跑，模型加载段 30.97 秒，PyTorch 峰值分配/预留 4008/4134 MiB。加速版随后加载段 9.33 秒，含 predictor 和 talker 图捕获 10.92 秒，峰值分配/预留 4285/4348 MiB。时间不含解释器与 torch 启动，文件缓存条件不同，不能据此估算生成速度。
+- 未安装 SoX 和 FlashAttention。加速库未自动识别采样率，默认的 24000 Hz 与本地分词器配置一致。未测音频输入输出。测试进程已退出。回退只需停用独立加载入口和移走 base-1.7b 目录，无需回退日常服务配置。
+
+## 2026-12-25 C85 本机运行依赖迁移
+
+Windows 本机现在从工作目录的 `tts-assets/udon` 加载 CPython 3.11.18、静香模型、GPT-SoVITS、Torch、onnxPack 和 cpuDeps。千问、Irodori 和中文 BERT 仍在同级各自目录。移除失效的 gpuDeps 配置，现有 auto 使用 graph 和 CPU，不选择历史 hybrid。切勿原地改写共享文件。迁入时 18,794 个文件为硬链接（9,098,054,585 字节），另复制约 190 MiB，包括代码和可变配置。教室、导航旧目录原样保留，今后可分别升级。
+
+仅改 pyvenv.cfg 不能消除 uv 生成的启动器内的旧路径。三个引擎实际入口明确使用各自的 `env/bin/python.exe`（同版本 CPython 自带的 Windows venv 启动程序），不要改回旧 Scripts 入口。逐一验证 sys.base_prefix 指向 udon/python，sys.path 无教室和临时目录。私有回退配置在本机 `ashbill-tts/var/pre-c85-20261225-220926`，按原相对路径还原 config.local.json 及两个 pyvenv.cfg 后重启。密钥及权重不入库。
+
+首轮 graph 冷启动超过 44 秒，日语回落 CPU，中文不可用，自动回退配置。隔离复查 CUDA 加载成功，未改超时。再次切换后本机 API 列出 26 个音色语言组合，四条 WAV 均未命中缓存。乌冬日语 11.55 秒、中文 2.59 秒，均走 graph。Irodori 奶龙 69.61 秒，千问苏瑶 35.41 秒，包含换引擎时间。验收后保温，队列为空。另用 Python 审计钩子拒绝打开教室、导航及旧临时依赖，关闭 CUDA 实测本机乌冬日语 CPU 生成 32 kHz、49,920 帧。未模拟重启电脑后的冷盘情况，未重跑三个消费端的界面。

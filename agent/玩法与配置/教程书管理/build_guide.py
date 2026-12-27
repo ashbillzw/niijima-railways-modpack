@@ -8,46 +8,47 @@ import re
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 SOURCE = HERE.parent / "服务器教程书全稿-20261218.md"
-OUTPUT = ROOT / "pack/overrides/kubejs/assets/trainresync/patchouli_books/server_guide/en_us"
+OUTPUT = ROOT / "pack/overrides/kubejs/assets/yukisaki/patchouli_books/server_guide/en_us"
 
 # 条目 ID 也用于首次入服和书签，调序时跟随标题移动。
 CHAPTERS = {
     "入服与求助": ("welcome", "book", {
         "加入服务器": "joining oak_door", "提供担保": "sponsor name_tag",
         "新手礼包与教程书": "starter chest", "如何求助": "help writable_book"}),
-    "新岛币、交易与邮件": ("economy", "gold_ingot", {
-        "硬币与余额": "coins gold_nugget", "如何获取新岛币": "earning diamond",
-        "银行、店铺和授权": "banking emerald", "收发邮件与支付邮费": "mail paper",
-        "在商店购买新岛礼盒": "shop ender_chest"}),
+    "新岛币、交易与邮件": ("economy", "numismatics:crown", {
+        "硬币与余额": "coins numismatics:spur", "如何获取新岛币": "earning diamond",
+        "银行、店铺和授权": "banking numismatics:bank_terminal", "收发邮件与支付邮费": "mail paper",
+        "在商店购买新岛礼盒": "shop yukisaki:gift_box_normal"}),
     "玩家模型与配方": ("player", "player_head", {
         "选择模型与播放动作": "model armor_stand", "用拼音和英文搜配方": "recipes crafting_table"}),
     "地图、领地与物品安全": ("land", "map", {
         "看地图、划领地与调整范围": "claims compass", "组队、授权与访客权限": "teams shield",
-        "找回墓碑": "grave recovery_compass"}),
+        "找回墓碑": "grave gravestone:gravestone"}),
     "查线路与乘车换乘": ("travel", "minecart", {
-        "查线路与找站台": "routes oak_sign", "乘车与换乘": "riding minecart"}),
-    "铺轨、组车与运行": ("railway", "rail", {
-        "铺轨和设置车站": "track rail", "组装列车与布置车厢": "assembly furnace_minecart",
-        "写一张往返时刻表": "schedule clock", "让两列车安全交会": "signals redstone_torch"}),
-    "电力、燃料与列车广播": ("systems", "lightning_rod", {
-        "架设接触网与排查断电": "catenary copper_ingot", "准备音乐与设置报站": "announcements jukebox",
-        "让车门跟随时刻表": "doors iron_door", "给列车和飞机选燃料": "fuel lava_bucket"}),
+        "查线路与找站台": "routes oak_sign", "乘车与换乘": "riding create:red_seat"}),
+    "铺轨、组车与运行": ("railway", "create:track", {
+        "铺轨和设置车站": "track create:track_station", "组装列车与布置车厢": "assembly create:controls",
+        "写一张往返时刻表": "schedule create:schedule", "让两列车安全交会": "signals create:track_signal"}),
+    "电力、燃料与列车广播": ("systems", "pantographsandwires:pantograph", {
+        "架设接触网与排查断电": "catenary pantographsandwires:catenary_wire_coil", "准备音乐与设置报站": "announcements netmusic:computer",
+        "让车门跟随时刻表": "doors create:train_door", "给列车和飞机选燃料": "fuel lava_bucket"}),
     "美团外卖": ("delivery", "bread", {
         "骑手接单、备餐与送达": "courier golden_carrot", "顾客点餐和撤单": "ordering bowl",
-        "报酬与特殊订单": "rewards emerald"}),
-    "作物、料理与饮品": ("cooking", "wheat", {
-        "种子、面包、米饭": "crops wheat_seeds", "巧克力条与热可可": "cocoa cocoa_beans",
-        "糖浆、奶茶与果汁装瓶": "drinks melon_slice"}),
+        "报酬与特殊订单": "rewards numismatics:cog"}),
+    "作物、料理与饮品": ("cooking", "farmersdelight:cooking_pot", {
+        "种子、面包、米饭": "crops wheat_seeds", "巧克力条与热可可": "cocoa farmersdelight:hot_cocoa",
+        "糖浆、奶茶与果汁装瓶": "drinks kaleidoscope_tavern:watermelon_juice"}),
     "炼药锅实验室": ("cauldrons", "cauldron", {
         "查看余量与加热": "heating campfire", "混药、稀释和药箭": "potions brewing_stand",
-        "果酱、果冻与乳制品": "jam apple", "自动进出料与收取奶酪": "automation comparator",
+        "果酱、果冻与乳制品": "jam fruitsdelight:apple_jello", "自动进出料与收取奶酪": "automation create:mechanical_pump",
         "染色与清洗": "dye red_dye"}),
     "建筑、装饰与小玩法": ("building", "bricks", {
-        "兑换蓝图与制作装饰": "blueprints stonecutter", "线路材料与建材替代": "materials iron_ingot",
+        "兑换蓝图与制作装饰": "blueprints yuushya:traffic_blueprint", "线路材料与建材替代": "materials pantographsandwires:copper_wire",
         "你知道吗？": "trivia lead"}),
 }
 KEYS = {"Alt＋Y": "key.yes_steve_model.player_model.desc",
         "Z": "key.yes_steve_model.animation_roulette.desc"}
+SHOP_KEYS = {"新岛礼盒": "normal", "新岛礼盒【SR以上确定】": "sr", "新岛礼盒【SSR以上确定】": "ssr"}
 
 
 def lines(text):
@@ -61,11 +62,12 @@ def lines(text):
     return total
 
 
-# 已校样的三节按全稿段落分页，从第 0 段计。表格算一段。
-PAGE_STARTS = {"joining": (1,), "shop": (2,), "doors": (2, 4, 5, 6)}
+# 指定条目按全稿段落分页，从第 0 段计。表格算一段。
+PAGE_STARTS = {"joining": (1,), "mail": (1,), "shop": (2,), "doors": (2, 4, 5, 6)}
 LINE_STARTS = {
     "joining": ("QQ ", "需要一位老玩家", "并输入 ", "调整生存模式", "提供一些",
                 "方便熟悉", "也避免出现", "「熊孩子」", "只要尊重", "不要故意破坏"),
+    "mail": ("点击邮箱按钮", "领取附件", "所有在线玩家"),
     "shop": ("获得随机稀有度", "待奖池制作完成后", "可以抽取奖品"),
     "doors": ("按行驶方向算", "停车时按进站方向算", "（折返站也一样）"),
 }
@@ -78,6 +80,8 @@ def pages(entry, body, inline):
     if entry == "joining":
         for phrase in ("初次游玩时", "或请联系管理员", "最重要的是"):
             body = body.replace(phrase, "$(br2)" + phrase)
+    elif entry == "mail":
+        body = re.sub(r"。(?=\S)", "。$(br2)", body).replace(" $(br)", "$(br)")
     blocks = []
     for raw in body.strip().split("\n\n"):
         if raw.startswith("|"):
@@ -85,9 +89,21 @@ def pages(entry, body, inline):
             def cells(line):
                 return [inline(c.strip()) for c in line.strip("|").split("|")]
             labels = cells(header)
-            if (entry, labels[0]) in {("shop", "礼盒"), ("doors", "触发条件")}:
+            if entry == "mail" and labels[0] == "收件人":
+                # 书页只有 116 px，每种收件范围分开列出，避免邮费与上限串行。
+                rows = []
+                for row in map(cells, data):
+                    row[0] = row[0].replace("（", "$(br)　　　（", 1)
+                    rows.append("$(br)".join(f"$(bold){label}$() {value}"
+                                             for label, value in zip(labels, row, strict=True)))
+                blocks.append("$(br2)".join(rows))
+            elif (entry, labels[0]) in {("shop", "礼盒"), ("doors", "触发条件")}:
                 title = "$(bold)$(#854122)" + "  ".join(labels) + "$()"
-                rows = [f"$(bold){name}$()$(br){value}" for name, value in map(cells, data)]
+                rows = []
+                for name, value in map(cells, data):
+                    if entry == "shop":
+                        value += f"  $(c:/商店 {SHOP_KEYS[name]})[购买]$(/c)"
+                    rows.append(f"$(bold){name}$()$(br){value}")
                 blocks.append("$(br2)".join([title, *rows]))
             else:
                 title = "$(bold)" + "　".join(labels) + "$()"
@@ -108,6 +124,10 @@ def pages(entry, body, inline):
         else:
             result.append(block)
     return [{"type": "patchouli:text", "text": text} for text in result]
+
+
+def item_id(item):
+    return item if ":" in item else "minecraft:" + item
 
 
 def generate():
@@ -138,13 +158,13 @@ def generate():
         category, icon, entries = CHAPTERS[title]
         # 第六章有独立导语。其他章在目录左侧摘录首段，条目仍可独立阅读。
         preview = intro.strip() or sections[0].split("\n\n")[1]
-        files[f"categories/{category}.json"] = dict(name=title, icon="minecraft:" + icon,
+        files[f"categories/{category}.json"] = dict(name=title, icon=item_id(icon),
             sortnum=i, description="$(br2)".join(map(inline, preview.split("\n\n"))))
         for j, section in enumerate(sections):
             name, body = section.split("\n", 1)
             entry, item = entries[name].split()
-            files[f"entries/{entry}.json"] = dict(name=name, category="trainresync:" + category,
-                icon="minecraft:" + item, sortnum=j, read_by_default=True, pages=pages(entry, body, inline))
+            files[f"entries/{entry}.json"] = dict(name=name, category="yukisaki:" + category,
+                icon=item_id(item), sortnum=j, read_by_default=True, pages=pages(entry, body, inline))
         if len(sections) != len(entries):
             raise ValueError(f"章节数量不匹配 {title}")
     if len(files) != len(anchors) or len(chapters) != len(CHAPTERS):

@@ -1,5 +1,6 @@
 import os, time, datetime, socket
 import argparse
+import json
 import email.utils
 import http.client
 import ssl
@@ -25,6 +26,15 @@ servers = {
         "restarts_today": 0,
     },
 }
+
+def read_monitors(path):
+    if not path.exists():
+        return set(servers)
+    flags = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(flags, dict) or flags.keys() != servers.keys() or not all(isinstance(v, bool) for v in flags.values()):
+        raise ValueError("expected a boolean for each Minecraft service")
+    return {name for name, enabled in flags.items() if enabled}
+
 
 def is_server_live(port, host="127.0.0.1"):
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -148,6 +158,8 @@ if __name__ == "__main__":
     log(f"NAS WOL: {'enabled' if nas else 'disabled'}")
     log("Watchdog R2 started.")
 
+    config = Path(__file__).with_suffix(".json")
+    active = set()
     today = datetime.date.today()
     while True:
         if today != datetime.date.today():
@@ -155,7 +167,19 @@ if __name__ == "__main__":
                 cfg["restarts_today"] = 0
             today = datetime.date.today()
 
+        try:
+            enabled = read_monitors(config)
+        except (ValueError, OSError) as error:
+            log(f"Invalid watchdog configuration, keeping previous monitors: {error}")
+        else:
+            if enabled != active:
+                active = enabled
+                log(f"Monitoring: {sorted(active)}")
+
         for server, cfg in servers.items():
+            if server not in active:
+                cfg["misses"] = 0
+                continue
             cfg["misses"] = 0 if is_server_live(cfg["port"]) else cfg["misses"] + 1
 
             if cfg["misses"] >= MAX_MISSES:

@@ -19,7 +19,11 @@ Windows 本机的共享语音合成服务。HTTP 层用 Node.js 24。游戏、�
 | 即冷 | 合成队列清空就退出模型进程。缓存命中时无需加载。 | instant |
 | 停用 | 停止 API，释放模型和内存缓存，可能中断在途任务。仅保留托盘，下次登录仍保持停用。 | off |
 
-如需重新编译，先退出托盘进程再运行 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build-tray.ps1`，需要 Windows .NET Framework 4.x。程序不需要管理员权限。自启项位于当前用户的 `Software\Microsoft\Windows\CurrentVersion\Run`，值为带双引号的托盘程序绝对路径。移动目录后需相应更新。托盘调用 service.ps1 select -Mode 模式值，手动从命令行切换策略后需重新打开托盘以刷新勾选。
+如需重新编译，先退出托盘进程再运行 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build-tray.ps1`，需要 Windows .NET Framework 4.x。程序不需要管理员权限。自启项位于当前用户的 `Software\Microsoft\Windows\CurrentVersion\Run`，值为带双引号的托盘程序绝对路径。移动目录后需相应更新。命令行通过 service.ps1 切换模式、停止或重启后，托盘会自动跟进。
+
+2026-12-25 · 旧托盘在外部重启后仍监视旧进程，误报「启动失败」。新托盘每 5 秒检查进程和控制脚本的 selected.pid。进程退出后再等一个检查周期，先查本机 /health，有运行中的服务就接管。意外退出最多连续尝试恢复 3 次，稳定运行 60 秒后重新计数。手动 stop 记为临时停止，登录时仍按上次模式启动。选「停用」则下次登录也不启动 API。更新时一起替换托盘和 service.ps1。
+
+同日用隔离端口验证了外部重启接管、异常退出恢复、连续崩溃限次、手动停止、停用和再次启动。日常机只重启托盘，确认仍跟踪原 API，保温模式和 97 条缓存保留。未重启 Windows 或调用模型。检查记录在独立工作目录 `tmp/tts-tray-1225-1621/check.log`。
 
 在本目录打开 PowerShell。本机接口监听 127.0.0.1，客户端对回环地址应绕过代理。
 

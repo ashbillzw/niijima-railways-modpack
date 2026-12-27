@@ -6,8 +6,8 @@
 
 | 中文 | 拼音 | 英文或缩写 | 用法 |
 | --- | --- | --- | --- |
-| `/教程` | `/jiaocheng` | `/tutorial` | 生存模式领取或补领[本服教程书](../玩法与配置/教程书管理/README.md#c18-已审阅-v1)。缺书时在脚边发放，已有书或其他模式时直接打开。 |
-| `/商店` | `/shangdian` | `/servershop` | 查看[三款礼盒](../玩法与配置/ServerShop彩蛋商店构想.md)，可点商品购买。三个入口共用商品代号 `normal`、`sr`、`ssr`。 |
+| `/教程` | `/jiaocheng` | `/tutorial` | 领取或补领[本服教程书](../玩法与配置/教程书管理/README.md#c18-已审阅-v1)。缺书时在脚边发放，已有书、等待担保、观察者或发放失败时直接打开。 |
+| `/商店` | `/shangdian` | `/servershop` | 打开教程书的[礼盒页](../玩法与配置/ServerShop彩蛋商店构想.md)，点击价格旁的「购买」每次买一盒。三个入口共用商品代号 `normal`、`sr`、`ssr`，带代号时直接购买。 |
 | `/美团` | `/meituan` | `/niijima-delivery` | 配送子命令也有三套写法。 |
 | `/担保` | `/danbao` | `/niijima-sponsor` | 另有中文别名 `/老带新`。 |
 | `/列车音色` | `/liecheyinse` | `/vvvf` | 调音量只支持 `音量` 和 `yinliang`，没有 `volume`。 |

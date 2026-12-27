@@ -1,16 +1,24 @@
 # 服务器教程书内容管理
 
+## 2026-12-26 · Yukisaki 1.6.0.fi（test0219）
+
+Patchouli 85 按模组 ID 查找书籍。test0218 仍用旧目录，礼包内的书无法打开。从 fi 起，模组在 `data/yukisaki/patchouli_books/server_guide/book.json` 注册 `yukisaki:server_guide`，客户端用下方生成器导出的同名资源。服务端和客户端应一起更新。旧测试物品不自动转换，已放行玩家可用 `/教程` 补领。见[实机对照与 fi 复验](../../客户端自动化测试/待自动测试.md#2026-12-26-新人教程书)。
+
 ## C18 已审阅 v1
 
 2026-12-23，AshBill 确认[已审阅 v1](已审阅v1-20261223.md)。第九章采用 B 版。C74 上线前对照此快照与最终包，只把新增的候选内容交给 AshBill 审阅。后续修订用[全稿](../服务器教程书全稿-20261218.md)，保留 v1 不变。管理页的「现状」和「完整方案」分别读初稿和提纲，不能覆盖正式正文。
 
-- TrainResync `main` 1.6.0.em 的 `data/trainresync/patchouli_books/server_guide/book.json` 注册 `trainresync:server_guide`。入口在 `sponsorship/ServerGuide.java`，可从 Patchouli 85 的 `getBookStack` 获取带书籍标记的物品供 C17 使用。未接入 C17 邮件与礼包。
-- 普通玩家可用 `/教程`、`/jiaocheng`、`/tutorial`。从 1.6.0.en 起，生存玩家缺书时在脚边生成一本，不检查背包空位。已有书、等候担保、非生存模式或生成失败时直接打开。客户端登录后等加载画面结束再通知服务端。服务端检查玩家仍在等待担保、处于观察者模式且没有首次阅读标记，向该玩家打开 `trainresync:joining` 第 0 页，并在玩家持久数据记录已发送。该标记不代表玩家已读完。
-- 只在教程书正文中列两本女仆书的合成方式。未加入直领和方块小镇指南。礼盒表只显示名称与价格，购买走聊天栏商店。第六章导语放在章目录左页，其他章摘录首段。表格按行排在书页中。QQ 邀请链接取自官网页脚，其他网址和书内跳转取自全稿。YSM 两处使用 Patchouli 动态按键。
-- 在本目录运行 `python -B build_guide.py` 生成[游戏内资源](../../../pack/overrides/kubejs/assets/trainresync/patchouli_books/server_guide/en_us)，用 `python -B build_guide.py --check` 比对。Patchouli 从 `en_us` 枚举条目并用它回退，当前内容为中文。保留条目 ID 以兼容书签和自动打开。正文从首个二级标题开始，跳过审稿状态和网页目录。
+- `sponsorship/ServerGuide.java` 定义书籍和跳转 ID。C17 新人礼包的 `mail/WelcomeMail.java` 直接用 `ServerGuide.BOOK` 取书。
+- 普通玩家可用 `/教程`、`/jiaocheng`、`/tutorial`。从 1.6.0.ev 起，生存、创造、冒险玩家缺书时均由 `ItemPayout.drop` 在脚边发放一本。已有书、等候担保、观察者或发放失败时直接打开。客户端登录后等加载画面结束再通知服务端。服务端检查玩家仍在等待担保、处于观察者模式且没有首次阅读标记，向该玩家打开 `yukisaki:joining` 第 0 页，并在玩家持久数据记录已发送。该标记不代表玩家已读完。
+- 只在教程书正文中列两本女仆书的合成方式。未加入直领和方块小镇指南。第六章导语放在章目录左页，其他章摘录首段。表格按行排在书页中。QQ 邀请链接取自官网页脚，其他网址和书内跳转取自全稿。YSM 两处使用 Patchouli 动态按键。
+- 2026-12-24 · 目录图标由 `build_guide.py` 的 `CHAPTERS` 维护。原版物品可省略 `minecraft:`，模组物品写完整 ID。本次更换 4 个分类、19 个条目，其余 26 处保留。已核对 test0209 所含的 23 个物品模型和生成结果，62 页正文未变。已重打普通包，test0209 本身不含这批图标改动，未实机验收。
+- 商店入口从 1.6.0.ev 开始可用。fi 的 `/商店`、`/shangdian`、`/servershop` 无参数时打开 `yukisaki:shop` 第 0 页，服务端无 Patchouli 或远端缺教程书通道时沿用聊天列表。生成器用 `SHOP_KEYS` 按礼盒名绑定购买命令，点一次买一盒，购买分支不关闭或重开书页。服务端和客户端书页需配套更新，旧书页不含按钮。本机构建通过，未实机验证连续购买，未部署。
+- 在本目录运行 `python -B build_guide.py` 生成[游戏内资源](../../../pack/overrides/kubejs/assets/yukisaki/patchouli_books/server_guide/en_us)，用 `python -B build_guide.py --check` 比对。Patchouli 从 `en_us` 枚举条目并用它回退，当前内容为中文。保留条目 ID 以兼容书签和自动打开。正文从首个二级标题开始，跳过审稿状态和网页目录。
 - Gradle build、普通包及 test0198（master/195）构建和本机登记成功。已对照快照，11 章 38 节、63 个正文页，忽略排版空白并还原按键后共 4675 个字符一致。已核对内部链接、生成资源和打包引用。未部署，实际分页、指令、首次打开及女仆书赠送设置由[其他主机验收](../../客户端自动化测试/待自动测试.md#下一轮)。
 
 2026-12-23 · 1.6.0.en 修订仅精简商店售价表下的说明，删除空格要求。全稿、提纲和生成书页同步，保留已审阅 v1 快照。新版本共 11 章 38 节、62 个正文页。
+
+2026-12-24 · test0209（master/206）。`build_guide.py` 将「收发邮件与支付邮费」固定为两页，左页按操作分段，右页从全稿邮费表逐行生成两组带字段名的说明，避免三列在 116 px 书页内折行错位。全稿和已审阅 v1 不变。生成检查、原表逐项比对及普通包、本机测试包回读通过，实际显示待下一轮验收。
 
 ## 启动提纲管理页
 

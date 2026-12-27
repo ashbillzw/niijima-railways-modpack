@@ -1,4 +1,4 @@
-param([ValidateSet('start','stop','status','restart','select')] [string]$Action = 'status',
+param([ValidateSet('start','stop','status','restart','select','recover')] [string]$Action = 'status',
       [ValidateSet('resident','hour','instant','off')] [string]$Mode)
 $ErrorActionPreference='Stop'
 $cfg = Get-Content (Join-Path $PSScriptRoot 'config.local.json') -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -21,11 +21,17 @@ function Get-AshBillSpeechStatus {
         $reader=[IO.StreamReader]::new($response.GetResponseStream())
         $info=$reader.ReadToEnd() | ConvertFrom-Json
     } finally { $response.Dispose() }
-    if ($info.service -ne 'ashbill-tts') {throw "Another program owns $base"}
+    if ($info.service -ne 'ashbill-tts' -or $info.ok -ne $true -or [int]$info.pid -le 0) {throw "Unexpected health response from $base"}
     return $info
 }
 $status = Get-AshBillSpeechStatus
 $modeFile=Join-Path $state 'mode'
+$pidFile=Join-Path $state 'selected.pid'
+if ($Action -eq 'recover') {
+    # An explicit CLI stop lasts until start, a mode selection, or the next login.
+    if (-not $status -and [IO.File]::Exists($pidFile) -and [IO.File]::ReadAllText($pidFile) -eq '0') { return }
+    $Action='start'
+}
 if ($Action -eq 'select') {
     if (-not $Mode) { throw 'Missing mode' }
     $tmp=$modeFile+'.'+$PID
@@ -66,7 +72,10 @@ if ($Mode) {
     if ($Mode -eq 'off' -and -not $status) { $selected=0 }
     elseif ($status.policy -eq $Mode) { $selected=$status.pid }
     else { throw 'Mode not applied' }
-    [IO.File]::WriteAllText((Join-Path $state 'selected.pid'),[string]$selected)
+    [IO.File]::WriteAllText($pidFile,[string]$selected)
     return $selected
+}
+if ($Action -ne 'status') {
+    [IO.File]::WriteAllText($pidFile,[string][int]$status.pid)
 }
 if ($status) { $status } else { 'stopped' }
