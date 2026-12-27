@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 350" font-family="Helvetica, Noto Sans SC, sans-serif" fill="#112d48">
+<rect width="960" height="350" fill="#fff"/>
+<text x="43" y="61" font-size="36" font-weight="700" fill="#112d48">三岛停站列车</text>
+<text x="701" y="59" font-size="28" font-weight="700" fill="#5b7285">每个圆点一列车</text>
+<text x="43" y="142" font-size="31" font-weight="700" fill="#112d48">11.11</text>
+<circle cx="187" cy="132" r="12" fill="#1a817a"/>
+<circle cx="218" cy="132" r="12" fill="#1a817a"/>
+<circle cx="249" cy="132" r="12" fill="#1a817a"/>
+<circle cx="280" cy="132" r="12" fill="#1a817a"/>
+<circle cx="311" cy="132" r="12" fill="#1a817a"/>
+<circle cx="342" cy="132" r="12" fill="#1a817a"/>
+<circle cx="373" cy="132" r="12" fill="#1a817a"/>
+<circle cx="404" cy="132" r="12" fill="#1a817a"/>
+<circle cx="435" cy="132" r="12" fill="#1a817a"/>
+<circle cx="466" cy="132" r="12" fill="#1a817a"/>
+<circle cx="497" cy="132" r="12" fill="#1a817a"/>
+<circle cx="528" cy="132" r="12" fill="#ce744e"/>
+<circle cx="559" cy="132" r="12" fill="#ce744e"/>
+<circle cx="590" cy="132" r="12" fill="#ce744e"/>
+<text x="863" y="144" font-size="39" font-weight="700" fill="#112d48">14</text>
+<text x="43" y="220" font-size="31" font-weight="700" fill="#112d48">12.26</text>
+<circle cx="187" cy="210" r="12" fill="#1a817a"/>
+<circle cx="218" cy="210" r="12" fill="#1a817a"/>
+<circle cx="249" cy="210" r="12" fill="#1a817a"/>
+<circle cx="280" cy="210" r="12" fill="#1a817a"/>
+<circle cx="311" cy="210" r="12" fill="#1a817a"/>
+<circle cx="342" cy="210" r="12" fill="#1a817a"/>
+<circle cx="373" cy="210" r="12" fill="#1a817a"/>
+<circle cx="404" cy="210" r="12" fill="#1a817a"/>
+<circle cx="435" cy="210" r="12" fill="#1a817a"/>
+<circle cx="466" cy="210" r="12" fill="#1a817a"/>
+<circle cx="497" cy="210" r="12" fill="#1a817a"/>
+<circle cx="528" cy="210" r="12" fill="#376db5"/>
+<circle cx="559" cy="210" r="12" fill="#376db5"/>
+<circle cx="590" cy="210" r="12" fill="#376db5"/>
+<circle cx="621" cy="210" r="12" fill="#376db5"/>
+<circle cx="652" cy="210" r="12" fill="#376db5"/>
+<circle cx="683" cy="210" r="12" fill="#376db5"/>
+<circle cx="714" cy="210" r="12" fill="#376db5"/>
+<circle cx="745" cy="210" r="12" fill="#376db5"/>
+<circle cx="776" cy="210" r="12" fill="#376db5"/>
+<circle cx="807" cy="210" r="12" fill="#376db5"/>
+<text x="863" y="222" font-size="39" font-weight="700" fill="#112d48">21</text>
+<circle cx="55" cy="299" r="12" fill="#1a817a"/>
+<text x="83" y="309" font-size="29" font-weight="700" fill="#112d48">两次都有 11</text>
+<circle cx="346" cy="299" r="12" fill="#ce744e"/>
+<text x="374" y="309" font-size="29" font-weight="700" fill="#112d48">仅上次 3</text>
+<circle cx="630" cy="299" r="12" fill="#376db5"/>
+<text x="658" y="309" font-size="29" font-weight="700" fill="#112d48">仅本次 10</text>
+</svg>

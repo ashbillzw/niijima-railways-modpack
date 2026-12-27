@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>轨道实况</title>
+<link rel="stylesheet" href="../../dist/assets/home.css">
+<link rel="stylesheet" href="../../dist/assets/console.css">
+<style>
+  :root { --page-vw: 1vw; --page-vh: 1vh; }
+  body.console { display: grid; place-content: center; gap: 16px; padding: 12px; }
+  .console .map-section { width: min(880px, 92vw); min-height: 0; height: clamp(220px, 38vh, 480px); }
+  .console #map { min-width: 0; min-height: 0; object-fit: cover; }
+</style>
+<body class="console">
+  <section class="map-section">
+    <div class="screen">
+      <div class="map-outage loading"><div>加载中</div></div>
+    </div>
+    <div class="monitor-vent"></div>
+  </section>
+  <section class="map-section">
+    <div class="screen">
+      <img id="map" class="ready" src="../20261119-mishima/track-map.png" alt="轨道实况">
+      <div class="map-outage loading"><div>加载中</div></div>
+    </div>
+    <div class="monitor-vent"></div>
+  </section>
+</body>
+</html>

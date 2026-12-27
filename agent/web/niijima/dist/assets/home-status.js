@@ -10,6 +10,7 @@ const segmentPoints = [
 const digitSegments = ['abcdef', 'bc', 'abdeg', 'abcdg', 'bcfg', 'acdfg', 'acdefg', 'abc', 'abcdefg', 'abcdfg'];
 const freshness = 15_000;
 const stopThreshold = 15 * 60_000;
+const mapGrace = 11_000;
 const servers = new Map((document.getElementById('map') ? ['create-cn', 'train-cn'] : ['create-cn']).map(id => [id, { data: null, missingSince: null }]));
 const mapButtons = [...document.querySelectorAll('[data-map]')];
 const railKey = document.getElementById('live-rail-key');
@@ -33,13 +34,43 @@ let needleFrame = 0;
 const pilot = document.getElementById('mspt-pilot');
 const mapErrors = new Map();
 const frameErrors = new Map();
+const mapFailures = new Map();
+const pendingChecks = new Map();
 let navigatedAt = 0;
 let selected = mapButtons.find(button => button.matches('.console-key[aria-pressed="true"]'));
+
+// A retry can coincide with the regular poll. Share the request and its result.
+function checkOnce(key, check) {
+  if (!pendingChecks.has(key))
+    pendingChecks.set(key, check().finally(() => pendingChecks.delete(key)));
+  return pendingChecks.get(key);
+}
+
+async function retryMap(button, since) {
+  if (document.hidden || mapFailures.get(button) !== since) return;
+  const id = button.dataset.server;
+  const server = servers.get(id);
+  if (interrupted(server, performance.now()) !== null)
+    await checkOnce(server, () => readSnapshot(id, server));
+  if (document.hidden || interrupted(server, performance.now()) !== null) return;
+  if (button === selected && frameErrors.has(button) && frame.getAttribute('src') === button.dataset.map) {
+    navigatedAt = performance.now();
+    frame.src = button.dataset.map;
+  }
+  await checkOnce(button, () => probeMap(button));
+  renderStatus();
+}
+
+function confirmed(button, now) {
+  return mapFailures.has(button) && now - mapFailures.get(button) >= mapGrace;
+}
 
 function updateFrame(now) {
   const live = !!selected.dataset.server;
   const url = selected.dataset.map;
   const canLoad = !live || (mapErrors.get(selected) === null && interrupted(servers.get(selected.dataset.server), now) === null);
+  // Keep only this map's last good view. Never retain a previous tab or server.
+  if (!canLoad && !confirmed(selected, now) && frame.getAttribute('src') === url && frame.classList.contains('ready')) return;
   let src = canLoad ? url : 'about:blank';
   if (canLoad && url.startsWith('/v3/')) src += '?embed=1';
   if (mapDate && selected.dataset.mapKey === 'rail-network') src += (src.includes('?') ? '&' : '?') + 'mapdate=' + encodeURIComponent(mapDate);
@@ -130,16 +161,33 @@ function renderStatus() {
 
   if (selected) updateFrame(now);
   let selectedSince = null;
+  const retry = [];
   for (const button of mapButtons) {
     const serverSince = interrupted(servers.get(button.dataset.server), now);
     const times = [serverSince, mapErrors.get(button), frameErrors.get(button)].filter(t => t != null);
     const start = times.length ? Math.min(...times) : null;
-    button.classList.toggle('unavailable', start != null);
+    // A stale sample may be much older than the moment we first noticed it.
+    if (start === null) {
+      mapFailures.delete(button);
+    } else if (!mapFailures.has(button)) {
+      mapFailures.set(button, now);
+      retry.push(button);
+    }
+    button.classList.toggle('unavailable', confirmed(button, now));
     if (button === selected) selectedSince = start;
   }
+  if (retry.length) {
+    setTimeout(() => retry.forEach(button => retryMap(button, now)), 1000);
+    setTimeout(renderStatus, mapGrace);
+  }
   if (railKey) railKey.classList.toggle('unavailable', railSource.classList.contains('unavailable'));
-  message.hidden = selectedSince == null;
-  if (!message.hidden) {
+  const outage = confirmed(selected, now);
+  const loading = !!selected?.dataset.server && !outage && (selectedSince !== null || !frame.classList.contains('ready'));
+  message.hidden = !loading && !outage;
+  message.classList.toggle('loading', loading);
+  if (loading) {
+    message.children[0].textContent = '加载中';
+  } else if (outage) {
     const elapsed = Math.max(0, now - selectedSince);
     const long = elapsed > stopThreshold;
     message.children[0].textContent = long ? '服务器已停服' : '服务器重启中';
@@ -149,6 +197,11 @@ function renderStatus() {
 
 function selectMap(button) {
   if (selected?.dataset.mapKey === 'rail-network' && selected !== button) mapDate = null;
+  if (selected !== button) {
+    frameErrors.delete(selected);
+    // Recheck a background failure before showing it on a newly opened map.
+    mapFailures.delete(button);
+  }
   selected = button;
   const liveRail = railPicker?.contains(button) ?? false;
   if (railKey) {
@@ -308,10 +361,13 @@ async function poll() {
   polling = true;
   const start = performance.now();
   if (menuPage) readMaintenance();
-  await Promise.all([...servers].map(([id, server]) => readSnapshot(id, server)));
+  await Promise.all([...servers].map(([id, server]) => checkOnce(server, () => readSnapshot(id, server))));
   resuming = false;
   renderStatus();
-  await Promise.all(mapButtons.filter(button => button.dataset.server).map(probeMap));
+  await Promise.all(mapButtons.filter(button => button.dataset.server).map(async button => {
+    await checkOnce(button, () => probeMap(button));
+    if (button === selected) renderStatus();
+  }));
   renderStatus();
   polling = false;
   if (!document.hidden) pollTimer = setTimeout(poll, Math.max(0, 5000 - (performance.now() - start)));
@@ -322,7 +378,8 @@ if (frame || (sign && sign.getClientRects().length)) {
   else renderStatus();
   document.addEventListener('visibilitychange', () => {
     clearTimeout(pollTimer);
-    if (!document.hidden) { resuming = true; poll(); }
+    if (document.hidden) mapFailures.clear();
+    else { resuming = true; poll(); }
   });
   poll();
   setInterval(renderStatus, 1000);
