@@ -47,11 +47,25 @@ class Downloads(unittest.TestCase):
         for kind, key, filename in [("pcl", "10", "新岛铁道 v1.6.beta05.p.zip"),
                                     ("fcl", "4", "新岛铁道 v1.6.f.zip"),
                                     ("launcherInstaller", "7", "新岛启动器 v1.0-r7.exe"),
-                                    ("pcl2Installer", "1", "新岛 PCL2 安装器 r1.exe")]:
+                                    ("pcl2Installer", "1", "新岛 PCL2 安装器 v1.0-r1.exe")]:
             entry = downloads[kind][key]
             self.assertEqual(entry["file"], filename)
             payload = (self.output / "download" / filename).read_bytes()
             self.assertEqual((entry["size"], entry["sha256"]), (len(payload), hashlib.sha256(payload).hexdigest()))
+
+        self.assertEqual(downloads["pcl2Installer"]["1"]["version"], "1.0")
+
+    def test_installer_only_revision(self):
+        self.data["launcher"]["installer"] = {"7": {"file": "old.exe"}}
+        self.previous.write_text(json.dumps(self.data))
+        sources = {"launcherInstaller": ("8", self.exe)}
+        with self.assertRaisesRegex(ValueError, "matching launcher"):
+            stage(self.previous, self.output, sources, launcher_update_id="9")
+        stage(self.previous, self.output, sources, launcher_update_id="7")
+        result = json.loads((self.output / "candidate.json").read_bytes())
+        entry = result["launcher"]["installer"].pop("8")
+        self.assertEqual(entry["file"], "新岛启动器 v1.0-r8.exe")
+        self.assertEqual(result, self.data)
 
     def test_reject_mismatched_parent_or_format(self):
         for kind, key, path in [("pcl", "10", self.package("1.6.beta04")),
