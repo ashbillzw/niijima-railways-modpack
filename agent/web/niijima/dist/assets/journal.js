@@ -231,9 +231,9 @@
   resize();
   if (!rail) return;
 
-  // 创刊期只定位 v3 首页显示器，合刊、书签顺序和直链照旧。
+  // 创刊期只定位网页版根首页和 /v3/ 的显示器，合刊、书签顺序和直链照旧。
   const monitor = window.frameElement;
-  if (monitor?.id === 'map' && monitor.ownerDocument.location.pathname === '/v3/' &&
+  if (monitor?.id === 'map' && ['/', '/index.html', '/v3/'].includes(monitor.ownerDocument.location.pathname) &&
       !document.documentElement.classList.contains('in-game') && !location.hash &&
       !monitor.dataset.journalOpened && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward' &&
       Date.now() < Date.parse('2027-01-10T00:00:00+08:00') && articles.length === 2 &&

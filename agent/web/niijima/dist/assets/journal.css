@@ -175,6 +175,7 @@ body { margin: 0; background: #faf7ed; color: #233b31; }
 }
 .edition { --mini: 58px; }
 .edition .mini-cover {
+  box-sizing: border-box;
   position: sticky;
   isolation: isolate;
   top: 0;
@@ -366,12 +367,6 @@ body { margin: 0; background: #faf7ed; color: #233b31; }
 }
 
 /* 首页内嵌显示器 */
-@media (min-width: 801px) {
-  .edition + .edition .edition-bar { box-sizing: border-box; height: var(--mini); padding-block: 0; }
-  .edition + .edition .edition-name { font-size: 19px; }
-  .edition + .edition .cover .contribute { font-size: 14px; padding: .48em 1em; }
-  .edition + .edition .contribute svg { width: 1.1em; height: 1.1em; }
-}
 .embedded .edition .story { font-size: 16px; line-height: 1.85; padding-block: 32px 52px; }
 .embedded .edition .cover { min-height: clamp(318px, 52svh, 560px); padding-bottom: 24px; gap: 42px; }
 .embedded .edition-bar { padding-block: 17px; }
