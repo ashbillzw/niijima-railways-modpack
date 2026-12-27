@@ -85,14 +85,16 @@
           {
             "fromPackIds": [
               "217",
-              "218"
+              "218",
+              "221"
             ],
             "file": "ashbill/migration/options.txt.defaults.217"
           },
           {
             "fromPackIds": [
               "1",
-              "2"
+              "2",
+              "4"
             ],
             "file": "ashbill/migration/options.txt.defaults.admin.1",
             "channel": "admin"

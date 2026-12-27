@@ -338,7 +338,6 @@ function opening() {
     const change = tools.querySelector('#change-disc');
     change.disabled = false;
     change.setAttribute('aria-disabled', 'true');
-    tools.querySelector('#close').setAttribute('aria-label', '退出游戏');
     for (const [id, action] of [['settings', 'settings'], ['close', 'quit']]) {
       const button = tools.querySelector('#' + id);
       button.disabled = !nativeOpeningActions;

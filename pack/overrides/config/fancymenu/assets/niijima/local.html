@@ -69,20 +69,59 @@
   <script src="assets/game-status.js" defer></script>
   <script src="assets/game-entry.js" defer></script>
   <style>
-    .opening-tools { position: fixed; top: max(16px, env(safe-area-inset-top)); right: max(20px, env(safe-area-inset-right)); display: flex; align-items: center; gap: 12px; }
-    .opening-tools { zoom: var(--page-scale, 1); }
-    .opening-tools[hidden], .opening-tools [hidden] { display: none; }
-    .opening-tools button {
-      box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
-      width: 80px; height: 80px; padding: 0; border: 2px solid transparent; border-radius: 99px;
-      background: rgba(22, 24, 21, .76); color: #fff9e9; cursor: pointer;
-      font: 650 34px/1 "Noto Sans SC"; backdrop-filter: blur(3px);
+    .opening-tools {
+      position:fixed; right:max(40px, env(safe-area-inset-right)); bottom:max(53px, env(safe-area-inset-bottom));
+      display:flex; align-items:center; gap:23px; zoom:var(--page-scale, 1);
     }
-    .opening-tools #change-disc { width: auto; min-width: 196px; padding-inline: 28px; gap: 14px; border-color: currentColor; }
-    .opening-tools button:hover:enabled, .opening-tools button:focus-visible { background: #292c26; color: white; }
-    .opening-tools button:focus-visible { outline: 2px solid #ffbe50; outline-offset: 2px; }
-    .opening-tools button:disabled { opacity: .55; cursor: default; }
-    .opening-tools svg { width: 42px; height: 42px; }
+    .opening-tools[hidden], .opening-tools [hidden] { display:none; }
+    .opening-tools button {
+      display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box;
+      height:82px; gap:13px; padding:0 25px 0 22px; border:0; border-radius:23px;
+      font:650 29px/1 "Noto Sans SC", sans-serif; letter-spacing:.03em; white-space:nowrap;
+      color:#fffefa; background:linear-gradient(130deg,#19171be0,#100f14c2);
+      box-shadow:inset 0 0 0 1.4px #ffffff28,inset 0 1.2px 1px #ffffff36,0 5px 22px #0005;
+      backdrop-filter:blur(18px) saturate(.6); cursor:pointer; touch-action:manipulation;
+    }
+    .opening-tools svg { width:36px; height:36px; pointer-events:none; }
+    .opening-tools #change-disc { padding-left:0; gap:14px; border-radius:48px 23px 23px 48px; }
+    .opening-tools .record {
+      display:grid; place-items:center; box-sizing:border-box; width:99px; height:99px; margin-left:-7px;
+      border:2px solid #0d0e12; border-radius:50%; pointer-events:none;
+      background:repeating-radial-gradient(closest-side,#fff1 0 1px,transparent 1px 3px),
+        conic-gradient(from 11deg,#14171a,#26282b 10%,#6c6963 16%,#17191c 23%,#101013 28%,#26252c 44%,#16161a 51%,#23252b 60%,#767474 66%,#17181b 72%,#14171a 88%,#14171a);
+      box-shadow:inset 0 0 0 2px #090b10,0 0 0 1.3px #ffffff8a,0 5px 12px #0008;
+    }
+    .opening-tools .record::before {
+      content:""; width:44px; height:44px; border-radius:50%; box-shadow:0 0 0 2px #171616,0 0 0 3px #e0b88060;
+      background:radial-gradient(circle closest-side,#111 0 14%,#fffbe3 15% 21%,transparent 22%),
+        linear-gradient(150deg,#ffefc9 0 32%,#ffa524 32% 66%,#f17b21 66%);
+    }
+    .opening-tools #close {
+      gap:12px; color:#ffe6df; background:linear-gradient(140deg,#3f181ef5,#260f15e6);
+      box-shadow:inset 0 0 0 1.6px #ff9a8d99,inset 0 2px 0 #ffc1b022,0 5px 24px #14030849;
+    }
+    .opening-tools #close svg { color:#ff897b; }
+    .opening-tools button:enabled:not([aria-disabled=true]):is(:hover,:focus-visible) {
+      color:#ffc569; background:#211f21eb; box-shadow:inset 0 0 0 1.6px #ffd495a6,0 5px 24px #0005;
+    }
+    .opening-tools #close:enabled:is(:hover,:focus-visible) { color:white; background:#aa342c; }
+    .opening-tools #close:is(:hover,:focus-visible) svg { color:inherit; }
+    .opening-tools button:focus-visible { outline:3px solid #ffbe50; outline-offset:3px; }
+    .opening-tools button:is(:disabled,[aria-disabled=true]) { opacity:.55; cursor:default; }
+    @media (prefers-reduced-motion:no-preference) {
+      .opening-tools button:enabled:not([aria-disabled=true]):active { transform:translateY(2px) scale(.96); }
+      .opening-tools button:enabled:not([aria-disabled=true]):is(:hover,:focus-visible) .record { animation:opening-spin 2.2s linear infinite; }
+      @keyframes opening-spin { to { transform:rotate(1turn); } }
+    }
+    @media (max-aspect-ratio:7/5) {
+      .opening-tools { right:max(26px, env(safe-area-inset-right)); bottom:max(48px, env(safe-area-inset-bottom)); gap:19px; }
+    }
+    @media (max-aspect-ratio:3/4) {
+      .opening-tools { right:50%; transform:translateX(50%) scale(.78); transform-origin:center bottom; gap:18px; }
+    }
+    @media (max-aspect-ratio:1/2) {
+      .opening-tools { transform:translateX(50%) scale(.65); }
+    }
     #game-opening .opening-tools { zoom: 1; }
   </style>
 </head>
@@ -283,9 +322,29 @@
 </footer>
 
   <div class="opening-tools" hidden>
-    <button type="button" id="change-disc" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22Zm0 2a9 9 0 0 1 8.1 5.1l-5.7 2.4a2.85 2.85 0 0 0-5 2.7l-5.5 3A9 9 0 0 1 12 3Zm0 7.8a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4Z"/></svg>换碟</button>
-    <button type="button" id="settings" aria-label="设置"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="m9.8 2-.5 2.3-1.5.9-2.3-.7-2.2 3.8L5 10v1.9l-1.7 1.7 2.2 3.8 2.3-.7 1.5.9.5 2.4h4.4l.5-2.4 1.5-.9 2.3.7 2.2-3.8-1.7-1.7V10l1.7-1.7-2.2-3.8-2.3.7-1.5-.9-.5-2.3ZM12 7.7a3.4 3.4 0 1 1 0 6.8 3.4 3.4 0 0 1 0-6.8Z"/></svg></button>
-    <button type="button" id="close" aria-label="关闭"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+    <button type="button" id="change-disc" disabled><span aria-hidden="true" class="record"></span>换碟</button>
+    <button type="button" id="settings"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="round"><path d="M3.5 10h4m6 0h15M3.5 22h15m6 0h4"/><circle cx="10.5" cy="10" r="3.4"/><circle cx="21.5" cy="22" r="3.4"/></svg>设置</button>
+    <button type="button" id="close" aria-label="退出游戏" title="退出游戏"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M16 3.8v11.4m-6.7-7.4a11.1 11.1 0 1 0 13.4 0"/></svg>退出</button>
+    <script data-opening-labels>
+      // This toolbar is also embedded in the offline game menu.
+      (() => {
+        const root = document.documentElement;
+        const game = root.classList.contains('local-home') || window.frameElement?.dataset.openingControls === 'native';
+        const lang = (window.frameElement?.ownerDocument.documentElement.lang || root.lang).split('-')[0];
+        const labels = {
+          zh: ['换碟', '设置', '退出', '退出游戏', '关闭'],
+          en: ['Next', 'Settings', 'Exit', 'Quit game', 'Close'],
+          ja: ['次へ', '設定', '終了', 'ゲームを終了', '閉じる']
+        };
+        const [disc, settings, exit, quit, close] = labels[lang] || labels.zh;
+        const button = document.querySelector('#close');
+        document.querySelector('#change-disc').lastChild.textContent = disc;
+        document.querySelector('#settings').lastChild.textContent = settings;
+        button.lastChild.textContent = game ? exit : close;
+        button.title = game ? quit : close;
+        button.setAttribute('aria-label', button.title);
+      })();
+    </script>
   </div>
 </body>
 </html>
