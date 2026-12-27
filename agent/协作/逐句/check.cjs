@@ -3,7 +3,7 @@ let chromium;
 try { ({chromium}=require('playwright')) }
 catch { ({chromium}=require(process.env.USERPROFILE+'/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright')) }
 const {spawn,execFileSync}=require("node:child_process");
-const env={...process.env,ZHUJU_HOME:fs.mkdtempSync(path.join(os.tmpdir(),'zhuju-')),ZHUJU_PORT:'18772'};
+const env={...process.env,ZHUJU_HOME:fs.mkdtempSync(path.join(os.tmpdir(),'zhuju-')),ZHUJU_PORT:process.env.ZHUJU_TEST_PORT||'18772'};
 env.ZHUJU_SNAPSHOT=path.join(env.ZHUJU_HOME,'review.json');
 const py=(...args)=> JSON.parse(execFileSync("python",["-B","agent.py",...args],{encoding:"utf8",env,windowsHide:true}));
 const read=()=>py("read","c17");
@@ -15,7 +15,7 @@ try{
  b=await chromium.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
  const p=await b.newPage({viewport:{width:1100,height:850}});p.setDefaultTimeout(3800);
  let errors=[];p.on("pageerror",e=>errors.push(String(e)));
- await p.goto("http://127.0.0.1:18772/?doc=c17");
+ await p.goto(`http://127.0.0.1:${env.ZHUJU_PORT}/?doc=c17`);
  await p.waitForFunction(()=>document.querySelector('#title').value);
  await p.screenshot({path:path.join(env.ZHUJU_HOME,'desktop.png')});
  await p.setViewportSize({width:390,height:794});await p.screenshot({path:path.join(env.ZHUJU_HOME,'phone.png')});
@@ -103,6 +103,40 @@ try{
  await p.click('#reroll');
  await p.waitForSelector('.dots');
  assert.equal(await v(),last.body);
- assert.deepEqual(errors,[]);console.log("PASS input + IME, reroll, undo, bridge, stale rejection, redo, break, refresh, export, multi-document, inline options, reword, animated wait, pause/resume");
+ py('offer','c17',read().request,...choices);
+ await p.waitForFunction(x=>options[0].value===x,choices[0]);
+ const part='保存🌏\n世界',prefix='🚃'+part+'。\n',draft=prefix+part+'！';
+ const select=(start,end)=>p.locator('#body').evaluate((el,[a,b])=>{
+   el.focus();el.setSelectionRange(a,b);
+ },[start,end]);
+ const button=p.locator('#reword-selection');
+ await p.fill('#body',draft);
+ assert(await button.isDisabled());
+ await select(prefix.length-1,prefix.length);
+ assert(await button.isDisabled());
+ await select(prefix.length,prefix.length+part.length);
+ await button.click();
+ await p.waitForFunction(x=>s.waiting&&s.reword===x&&s.slot===x,part);
+ assert.equal(await v(),draft);
+ assert.deepEqual(read().selection,[[...prefix].length,[...prefix+part].length]);
+ await p.reload();
+ await p.waitForFunction(x=>document.querySelector('#count').textContent===x,part);
+ py('offer','c17',read().request,'甲','乙','丙','丁');
+ await p.waitForFunction(()=>options[1].value==='乙');
+ await t(1).fill('另存一份');await t(1).press('Enter');
+ const result=prefix+'另存一份！';
+ await p.waitForFunction(x=>!s.slot&&body.value===x,result);
+ assert.deepEqual(read().options,choices);
+ await p.click('#undo');await p.waitForFunction(x=>body.value===x&&!!s.selection,draft);
+ assert.equal(await t(1).inputValue(),'另存一份');
+ await p.click('#redo');await p.waitForFunction(x=>body.value===x&&!s.selection,result);
+ await select(0,2);await button.click();await p.waitForFunction(()=>s.slot==='🚃');
+ const pendingId=read().request;
+ await p.fill('#body','手改'+result);
+ await p.waitForFunction(()=>!s.slot&&s.body.startsWith('手改'));
+ assert.throws(()=>py('offer','c17',pendingId,...choices));
+ assert.equal(await v(),'手改'+result);
+ assert.deepEqual(read().options,choices);
+ assert.deepEqual(errors,[]);console.log("PASS input + IME, reroll, undo, bridge, stale rejection, redo, break, refresh, export, multi-document, inline options, reword, animated wait, pause/resume, selected range + Unicode + stale draft");
 }finally{if(b)await b.close();srv.kill()}
 })().catch(e=>{console.error(e);process.exit(1)});

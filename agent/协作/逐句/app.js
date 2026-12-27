@@ -16,13 +16,20 @@ const options=[1,2,3,4].map((n,i)=>{
  el.innerHTML='<button class="key" aria-keyshortcuts="'+n+'">'+n+'</button><textarea spellcheck="false" rows="1" maxlength="4000" aria-label="'+n+'"></textarea><button class="reword">reword</button><button class="choose" aria-label="'+n+'">'+icon('choose')+'</button>';
  $('rows').append(el);
  for(const b of el.querySelectorAll('.key,.choose'))b.onclick=()=>pick(i);
- el.querySelector('.reword').onclick=()=>act('reword',i);
+ el.querySelector('.reword').onclick=()=>act('reword',{index:i});
  return el.querySelector('textarea');
 });
 const id=new URLSearchParams(location.search).get('doc')||'c17';
 let s=null,pending={},writing=false,busy=false,timer,notice='',connected=true,composing=false,epoch=0;
 const backup='zhuju.pending.'+id;
-function size(t){t.style.height='0';t.style.height=t.scrollHeight+'px'}
+function size(t){
+ t.style.height='0';t.style.height=t.scrollHeight+'px';
+ if(t===body){
+   let count=0;
+   for(const ch of t.value)if(!/\s/u.test(ch))count++;
+   $('chars').textContent=count+' 字';
+ }
+}
 function resize(){[body,...options].forEach(size)}
 function note(){
  const error=connected?'':(Object.keys(pending).length?'保存失败，正在重试':'连接中断，正在重试');
@@ -32,24 +39,40 @@ function note(){
    statusLine.innerHTML='等下一组<span class="dots">…<i></i><i></i><i></i></span>';
  }else statusLine.textContent=message;
 }
+const rewordSelection=$('reword-selection');
+function selectionChanged(){
+ rewordSelection.disabled=busy||!s||composing||!!(s.slot&&!s.selection)
+   ||!body.value.slice(body.selectionStart,body.selectionEnd).trim();
+}
+body.addEventListener('select',selectionChanged);
+document.addEventListener('selectionchange',selectionChanged);
+rewordSelection.onmousedown=e=>e.preventDefault();
+rewordSelection.onclick=()=>{
+ const {value,selectionStart:a,selectionEnd:b}=body;
+ // Textarea offsets count UTF-16 units. The document store slices Unicode code points.
+ const start=[...value.slice(0,a)].length;
+ act('select',{start,end:start+[...value.slice(a,b)].length});
+};
 function controls(){
  const off=busy||!s;
+ selectionChanged();
  $('undo').disabled=off||!s?.undo;$('redo').disabled=off||!s?.redo;
  for(const b of ['copy','export','break'])$(b).disabled=off||!body.value;
  $('reroll').disabled=off;$('new').disabled=off;
  for(let t of options){
-   t.parentElement.querySelectorAll('button').forEach(b=>b.disabled=off||!t.value.trim());
+   t.parentElement.querySelectorAll('button').forEach(b=>b.disabled=off||(s.selection&&body.value!==s.body)||!t.value.trim());
  }
  note();
 }
 function showChoices(){
  options.forEach((t,i)=>{if(t.value!==s.options[i])t.value=s.options[i]});
- $('count').textContent=(s.slot?'$ · ':'')+'第 '+s.n+' 句';
+ $('count').textContent=s.selection?s.slot:(s.slot?'$ · ':'')+'第 '+s.n+' 句';
+ $('count').title=s.selection?s.slot:'';
 }
 function render(next){
  s=next;epoch++;
  title.value=s.title;document.title=(s.title?s.title+' · ':'')+'逐句';
- body.value=s.body;
+ if(body.value!==s.body)body.value=s.body;
  showChoices();resize();controls();
 }
 function queueEdit(t){
@@ -106,20 +129,22 @@ function flush(){
  })();
  return activeSave
 }
-async function act(op,index){
+async function act(op,params={}){
  if(!s||busy||composing)return;
+ const selection=s.selection;
  busy=true;epoch++;[body,title,...options].forEach(t=>t.readOnly=true);
  controls();
  try{
    if(!await flush())return;
-   const {next,conflict}=await post({id,rev:s.rev,op,index});
+   if(selection&&!s.selection&&['pick','reword'].includes(op))return;
+   const {next,conflict}=await post({id,rev:s.rev,op,...params});
    if(op==='new'){location.assign('/?doc='+next.id+'#new');return}
    connected=true;render(next);document.activeElement.blur();
-   if(!conflict&&['pick','break','redo'].includes(op))body.scrollTop=body.scrollHeight;
+   if(!conflict&&!selection&&['pick','break','redo'].includes(op))body.scrollTop=body.scrollHeight;
  }catch(e){connected=false}
  finally{busy=false;[body,title,...options].forEach(t=>t.readOnly=false);controls()}
 }
-function pick(i){if(options[i].value.trim())act('pick',i)}
+function pick(i){if(options[i].value.trim())act('pick',{index:i})}
 for(let name of ['new','undo','redo','break'])$(name).onclick=()=>act(name);
 $('reroll').onclick=()=>{const r=$('reroll');r.classList.remove('roll');void r.offsetWidth;r.classList.add('roll');act('reroll')};
 $('copy').onclick=async()=>{

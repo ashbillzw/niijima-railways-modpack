@@ -144,7 +144,7 @@ class Conflict(Exception):
     pass
 
 def snapshot(s):
-    return {k:s.get(k) for k in ("body","options","original","n","waiting","reserve","resume","slot","reword")}
+    return {k:s.get(k) for k in ("body","options","original","n","waiting","reserve","resume","slot","reword","selection")}
 
 def markers(s):
     return [m for m in re.finditer(r"(?<!\$)\$\[([^\]\n]+)\]",s["body"]) if m.group(1).strip()]
@@ -152,18 +152,28 @@ def markers(s):
 def notes(s):
     return [m.group(1).strip() for m in markers(s)]
 
+def finish_slot(s):
+    s.pop("selection",None)
+    s["slot"]=None
+    s.update(s.pop("resume"))
+
 def sync_slot(s):
-    found=markers(s)
-    target=found[0][0] if found else None
+    selection=s.get("selection")
+    if selection:
+        target=s["body"][slice(*selection)]
+    else:
+        found=markers(s)
+        target=found[0][0] if found else None
     if s.get("slot")==target:
         return
     if target:
         s.setdefault("reword",None)
         if not s.get("resume"):
             s["resume"]={k:s[k] for k in ("options","original","n","waiting","reserve","reword")}
-            s["n"]=max(1,s["n"]-1)
+            if not selection:
+                s["n"]=max(1,s["n"]-1)
         s["reserve"]=[]
-        s["reword"]=None
+        s["reword"]=target if selection else None
         fill(s,[""]*4)
     elif s.get("resume"):
         s.update(s.pop("resume"))
@@ -193,6 +203,8 @@ def update(doc,q):
                 if "title" in q:
                     s["title"]=string(q["title"],180)
                 if "body" in q and q["body"]!=s["body"]:
+                    if s.get("selection"):
+                        finish_slot(s)
                     s["body"]=string(q["body"])
                     s["request"]=uid()
                     if not s.get("slot") and not markers(s):
@@ -211,10 +223,18 @@ def update(doc,q):
                 s.update(s[a].pop())
                 s["request"]=uid()
                 s["log"].append(dict(op=op,n=s["n"]))
-            elif op in ("pick","reword","reroll","break"):
+            elif op in ("pick","reword","reroll","break","select"):
                 before=snapshot(s)
                 event=dict(op=op,n=s["n"],options=s["options"],original=s["original"])
-                if op in ("pick","reword"):
+                if op=="select":
+                    start,end=q["start"],q["end"]
+                    if (type(start)!=int or type(end)!=int or not 0<=start<end<=len(s["body"])
+                            or not s["body"][start:end].strip() or (s.get("slot") and not s.get("selection"))):
+                        raise ValueError("invalid selection")
+                    if s.get("selection"):
+                        finish_slot(s)
+                    s["selection"]=[start,end]
+                elif op in ("pick","reword"):
                     i=q["index"]
                     if type(i)!=int or not 0<=i<4 or not s["options"][i].strip():
                         raise ValueError("empty choice")
@@ -226,11 +246,10 @@ def update(doc,q):
                         s["reserve"]=[]
                         fill(s,[""]*4)
                     elif s.get("slot"):
-                        target=markers(s)[0]
-                        event["slot"]=target[0]
-                        s["body"]=string(s["body"][:target.start()]+text+s["body"][target.end():])
-                        s["slot"]=None
-                        s.update(s.pop("resume"))
+                        start,end=s.get("selection") or markers(s)[0].span()
+                        event["slot"]=s["slot"]
+                        s["body"]=string(s["body"][:start]+text+s["body"][end:])
+                        finish_slot(s)
                     else:
                         s["body"]=string(s["body"]+text)
                         s["n"]+=1
