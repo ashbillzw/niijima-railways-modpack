@@ -3,7 +3,13 @@
   if (document.documentElement.classList.contains('in-game')) return;
   const response = await fetch('/launcher/packs/latest.json', { cache: 'no-cache' });
   if (!response.ok) return;
-  const { downloads } = await response.json();
+  const { channels, launcher, pcl2 } = await response.json();
+  const downloads = {
+    pcl: channels?.pcl,
+    fcl: channels?.fcl,
+    launcherInstaller: launcher?.installer,
+    pcl2Installer: pcl2?.installer,
+  };
   for (const link of document.querySelectorAll('a[data-release]')) {
     const kind = link.dataset.release;
     const records = downloads?.[kind];
@@ -16,7 +22,7 @@
     }
     if (!latest) continue;
     const name = records[latest]?.file;
-    const extension = kind.endsWith('Installer') ? '.exe' : '.zip';
+    const extension = kind === 'pcl' ? '.p.zip' : kind === 'fcl' ? '.f.zip' : '.exe';
     if (typeof name !== 'string' || !name.endsWith(extension) || /[\\/:?#%\x00-\x1f]/.test(name)) continue;
     link.href = '/v3/download/' + encodeURIComponent(name);
     if (!link.hasAttribute('download')) link.download = name;

@@ -32,7 +32,7 @@ def describe(index, kind, key, source):
         if stream.read(2) != b"MZ":
             raise ValueError("Missing Windows executable header")
     if kind == "launcherInstaller":
-        parent = index.get("launcher", {}).get(key)
+        parent = index.get("launcher", {}).get("update", {}).get(key)
         if not parent or not re.fullmatch(r"\d+(?:\.\d+)+", parent["version"]):
             raise ValueError("Missing matching launcher release")
         version = parent["version"]
@@ -48,12 +48,15 @@ def stage(previous, output, sources):
     if any(".test" in r["version"] or ".alpha" in r["version"]
            for group in channels.values() for r in group.values()):
         raise ValueError("Use a public snapshot, not the internal registry")
-    downloads = index.setdefault("downloads", {})
     files = []
     for kind, (key, path) in sources.items():
         source = Path(path)
         version, filename = describe(index, kind, key, source)
-        records = downloads.setdefault(kind, {})
+        if kind in ("pcl", "fcl"):
+            records = channels.setdefault(kind, {})
+        else:
+            product = "launcher" if kind == "launcherInstaller" else "pcl2"
+            records = index.setdefault(product, {}).setdefault("installer", {})
         if int(key) <= max(map(int, records), default=0) or any(r["file"] == filename for r in records.values()):
             raise ValueError(f"Would overwrite a download or reuse an ID: {kind}/{key}")
         files.append((source, filename, version, records, key))

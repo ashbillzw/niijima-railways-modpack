@@ -68,9 +68,10 @@ class ReleaseChecks(unittest.TestCase):
         files = {"shared/" + mod: {"sha256": hashlib.sha256(b"sample").hexdigest()}}
         source = {"cdks": {"sample": "admin"}, "channels": {}, "launcher": {"version": "internal"}}
         previous, registry = root / "public.json", root / "registry.json"
-        downloads = {"pcl": {"219": {"version": "1.6.beta03", "file": "prior.p.zip"}}}
-        previous.write_text(json.dumps({"channels": {}, "launcher": {"version": "public"},
-                                        "downloads": downloads, "extra": 1}))
+        prior = {"pcl": {"219": {"version": "1.6.beta03", "file": "prior.p.zip"}}}
+        launcher = {"update": {"2": {"version": "1.0"}}, "installer": {"2": {"file": "setup.exe"}}}
+        wizard = {"installer": {"3": {"file": "wizard.exe"}}}
+        previous.write_text(json.dumps({"channels": prior, "launcher": launcher, "pcl2": wizard, "extra": 1}))
         for channel, key, suffix in (("master", "220", ""), ("admin", "4", ".a")):
             archive = root / (channel + ".zip")
             with ZipFile(archive, "w") as z:
@@ -86,10 +87,10 @@ class ReleaseChecks(unittest.TestCase):
         # No real server bundle or private guide is involved.
         with patch.object(beta, "verify", return_value=meta), patch.object(beta, "shared_contents", return_value={}):
             result = beta.stage(registry, root, previous, None, None, False)
-            self.assertEqual(result["launcher"], {"version": "public"})
+            self.assertEqual(result["launcher"], launcher)
             self.assertEqual(result["extra"], 1)
-            self.assertEqual(result["downloads"], downloads)
-            self.assertEqual(result["channels"], source["channels"])
+            self.assertEqual(result["pcl2"], wizard)
+            self.assertEqual(result["channels"], {**prior, **source["channels"]})
             self.assertEqual(result["cdks"], source["cdks"])
             for digest in (None, "a" * 64):
                 entry["sha256"] = digest
