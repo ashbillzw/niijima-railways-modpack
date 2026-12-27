@@ -40,7 +40,11 @@ function Sync-PackVersion($Pack, $Index) {
         })
         @{ Path = $path; Text = $updated }
     }
-    # Only touch the staging copy; never replace version-like text throughout the pack.
+    # Stamp the staged marker before registration adds the pack-id and channel.
+    $markerPath = Join-Path $Pack 'overrides/niijima-pack.json'
+    $marker = [IO.File]::ReadAllText($markerPath) | ConvertFrom-Json
+    $marker | Add-Member -NotePropertyName displayVersion -NotePropertyValue ("v" + $Index.versionId) -Force
+    [IO.File]::WriteAllText($markerPath, ($marker | ConvertTo-Json -Depth 100), $Utf8)
     Write-Index $Pack $Index
     foreach ($update in $updates) { [IO.File]::WriteAllText($update.Path, $update.Text, $Utf8) }
 }

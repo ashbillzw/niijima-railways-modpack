@@ -32,7 +32,8 @@
               "@162-183",
               "@190-198",
               "@199-200",
-              "@201-216"
+              "@201-216",
+              "220"
             ],
             "file": "ashbill/migration/options.txt.defaults.159"
           },
@@ -83,13 +84,15 @@
           },
           {
             "fromPackIds": [
-              "217"
+              "217",
+              "218"
             ],
             "file": "ashbill/migration/options.txt.defaults.217"
           },
           {
             "fromPackIds": [
-              "1"
+              "1",
+              "2"
             ],
             "file": "ashbill/migration/options.txt.defaults.admin.1",
             "channel": "admin"

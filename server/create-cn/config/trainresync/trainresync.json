@@ -7,6 +7,6 @@
     "ranksFile": "/var/lib/niijima/players/create-cn-ranks.json"
   },
   "meituan": true,
-  "maintenanceReason": "1.6服务端测试。",
+  "maintenanceReason": "【维护中】1.6部署中",
   "tabPerformance": true
 }
