@@ -8,5 +8,45 @@
   },
   "meituan": true,
   "maintenanceReason": "【维护中】1.6部署中",
-  "tabPerformance": true
+  "tabPerformance": true,
+  "welcomeMail": {
+    "newcomer": {
+      "title": "欢迎加入新島鉃道！",
+      "sender": "AshBill",
+      "body": [
+        "欢迎加入新島鉃道！请按回车键或者点击邮件下方的按钮，领取新手礼包！包含一点基础物资，还有 500 元启动资金。有问题可以在交流群（549428882）中咨询群友或腐竹。那么，玩得开心！",
+        "",
+        "—— AshBill"
+      ],
+      "attachments": [
+        {"book": "yukisaki:server_guide", "count": 1},
+        {"item": "minecraft:iron_ingot", "count": 32},
+        {"item": "minecraft:oak_log", "count": 32},
+        {"item": "minecraft:bread", "count": 32},
+        {"item": "numismatics:sprocket", "count": 28},
+        {"item": "numismatics:spur", "count": 52}
+      ]
+    },
+    "returning": {
+      "title": "新島鉃道 v1.6，绝赞更新！！",
+      "sender": "AshBill",
+      "body": [
+        "新島鉃道 v1.6，绝赞更新！！各位久等了喵，，，写这封信主要是想试试新加的邮箱好不好用（",
+        "",
+        "v1.6 加了列车自定义报站、开关门、VVVF，还有、、、美团外卖（？",
+        "还有 TTS、上传音频刻唱片，超级炼药锅，等等各种功能，以及你正在看的这个邮箱。",
+        "具体玩法可以用 /教程 指令领取教程书参考喵。顺便做了个专门的反馈页面，在游戏菜单和网站上方，遇到 bug 或者有什么建议都可以提！",
+        "",
+        "顺带一提，系统邮件是支持附件的喵。按回车领取！",
+        "玩得开心！",
+        "",
+        "—— AshBill"
+      ],
+      "attachments": [
+        {"item": "netmusic:computer", "count": 1},
+        {"item": "netmusic:music_cd", "count": 1},
+        {"item": "minecraft:cauldron", "count": 1}
+      ]
+    }
+  }
 }
