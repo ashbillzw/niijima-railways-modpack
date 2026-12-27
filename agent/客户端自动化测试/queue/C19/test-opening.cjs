@@ -6,7 +6,7 @@ async function checkOpening(html) {
     const source = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
     if (source.length !== 1) throw Error('Expected one inline opening script');
     const debut = 'bg-video-56-zenzenzense.mp4';
-    const files = ['a.mp4', 'b.mp4', 'c.mp4', debut];
+    const files = ['bg-video-01-a.mp4', 'bg-video-02-b.mp4', 'bg-video-03-c.mp4', debut];
     const historyKey = 'ashbill_bg_video_history_v1';
     const playlistKey = 'niijima_bg_video_playlist_v1';
     const checks = [];
@@ -15,9 +15,9 @@ async function checkOpening(html) {
         checks.push(label);
     }
     function instance() {
-        return {storage: new Map(), requests: [], marks: 0};
+        return {storage: new Map(), requests: [], marks: 0, tracks: ''};
     }
-    async function open(game, {offline = false, owner = 'native', listing = files, bridge = true} = {}) {
+    async function open(game, {offline = false, owner = 'native', listing = files, bridge = true, nativeHistory = true} = {}) {
         const events = new Map(), messages = [];
         const frameElement = {dataset: {openingControls: owner, silent: 'true'}};
         const video = {
@@ -39,7 +39,16 @@ async function checkOpening(html) {
         if (bridge) window.niijimaServerStatus = query => {
             game.requests.push(query.request);
             if (query.request === 'firstOpening') query.onSuccess(String(game.marks === 0));
-            else if (query.request === 'openingPlayed') game.marks++;
+            else if (query.request === 'openingPlayed') {
+                game.marks++;
+                query.onSuccess('ok');
+            } else if (query.request === 'openingHistory') {
+                if (nativeHistory) query.onSuccess(game.tracks);
+                else query.onFailure();
+            } else if (nativeHistory && query.request.startsWith('openingHistory:')) {
+                game.tracks = query.request.slice('openingHistory:'.length);
+                query.onSuccess('ok');
+            }
             else throw Error('Unexpected native request: ' + query.request);
         };
         const document = {
@@ -85,18 +94,30 @@ async function checkOpening(html) {
     const first = await open(a);
     check(first.file() === debut, 'new instance A chooses 56');
     first.start();
-    check(a.marks === 0 && !a.storage.has(historyKey), 'hidden preload does not consume first play');
+    check(a.marks === 0 && !a.storage.has(historyKey) && !a.tracks, 'hidden preload does not consume first play');
     first.show();
     first.start();
     check(a.marks === 1 && JSON.parse(a.storage.get(historyKey))[0] === debut, 'visible playback commits once');
     await first.change();
     check(first.file() === files[0], 'change skips recently played 56');
+    check(a.tracks === debut, 'selecting the next clip alone does not count as playback');
+    first.start();
     first.end();
     check(first.file() === files[1], 'ended advances to a different track');
+    check((await open(a)).file() === files[1], 'not yet playing clip stays eligible on restart');
+    first.start();
+    check(a.tracks === files.slice(0, 2).join('\n'), 'native history keeps the two played clips');
     const restart = await open(a);
     check(restart.file() === files[2] && a.marks === 1, 'restart respects recent history');
     a.storage.clear();
-    check((await open(a)).file() === files[0] && a.marks === 1, 'clearing web storage does not reset native marker');
+    check((await open(a)).file() === files[2] && a.marks === 1, 'native history survives cleared web storage');
+    check(JSON.parse(a.storage.get(historyKey)).join('\n') === a.tracks, 'restored web history matches game');
+    const old = instance();
+    const legacy = await open(old, {nativeHistory:false});
+    legacy.show();
+    legacy.start();
+    old.storage.clear();
+    check((await open(old, {nativeHistory:false})).file() === files[0] && old.marks === 1, 'marker-only game keeps debut consumed');
     const second = await open(b);
     check(second.file() === debut && b.marks === 0, 'new instance B is independent');
     second.show();
@@ -115,6 +136,14 @@ async function checkOpening(html) {
     check(cached.file() === debut && network.marks === 0, 'offline cache alone does not commit');
     cached.error();
     check(cached.file() === files[0] && network.marks === 0, 'failed debut falls back without false playback');
+    const partial = instance();
+    const playing = await open(partial);
+    playing.show();
+    playing.start();
+    await playing.change();
+    playing.start();
+    partial.storage.set(historyKey, JSON.stringify([debut]));
+    check((await open(partial)).file() === files[1], 'stale web copy after quick exit uses newer native history');
     const existing = instance();
     existing.storage.set(historyKey, JSON.stringify([files[0]]));
     check((await open(existing)).file() === files[1] && existing.marks === 1, 'prior web history migrates to native marker');

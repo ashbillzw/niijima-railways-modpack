@@ -27,7 +27,7 @@ def main():
         [java / "javac", *["-J" + flag for flag in limits], "-proc:none", "-encoding", "UTF-8",
          "-classpath", classpath, "-d", out, source],
         [java / "java", *limits, "-classpath", str(out) + os.pathsep + classpath,
-         "com.ashbill.trainresync.disc.VoiceServiceTest", out],
+         "com.ashbill.yukisaki.disc.VoiceServiceTest", out],
     ]
     if args.ffmpeg:
         commands[1].append(args.ffmpeg.resolve(strict=True))

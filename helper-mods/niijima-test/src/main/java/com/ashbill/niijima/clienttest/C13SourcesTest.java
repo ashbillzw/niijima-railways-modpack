@@ -15,7 +15,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 /**
- * Source selection in TrainResync 1.6.0.eg + Net Music 1.5.2, isolated fixed single-player test only.
+ * Source selection in Yukisaki + Net Music 1.5.2, isolated fixed single-player test only.
  * The screen must stay detached. No real player inventory, file dialog, URL validation or burn.
  * DiscClient.cancel() clears idle client state and increments the request counter.
  */
@@ -23,7 +23,7 @@ final class C13SourcesTest {
     private static final String NET = "com.github.tartaricacid.netmusic.";
 
     static void check(Minecraft mc, AbstractContainerScreen<?> screen) throws ReflectiveOperationException {
-        Class<?> client = Class.forName("com.ashbill.trainresync.disc.client.DiscClient");
+        Class<?> client = Class.forName("com.ashbill.yukisaki.disc.client.DiscClient");
         Class<?> type = Class.forName(NET + "client.gui.ComputerMenuScreen");
         Class<?> cd = Class.forName(NET + "item.ItemMusicCD");
         Class<?> song = Class.forName(cd.getName() + "$SongInfo");
@@ -38,13 +38,13 @@ final class C13SourcesTest {
         var title = (EditBox) field(type, "nameTextField").get(screen);
         var time = (EditBox) field(type, "timeTextField").get(screen);
         var lock = (Checkbox) field(type, "readOnlyButton").get(screen);
-        var draft = field(type, "trainresync$draft");
-        var file = field(type, "trainresync$file");
-        var source = field(type, "trainresync$source");
-        var speech = method(type, "trainresync$speech");
-        var select = method(type, "trainresync$select", Path.class, song);
-        var carried = method(type, "trainresync$carried");
-        var cancel = method(type, "trainresync$cancel");
+        var draft = field(type, "yukisaki$draft");
+        var file = field(type, "yukisaki$file");
+        var source = field(type, "yukisaki$source");
+        var speech = method(type, "yukisaki$speech");
+        var select = method(type, "yukisaki$select", Path.class, song);
+        var carried = method(type, "yukisaki$carried");
+        var cancel = method(type, "yukisaki$cancel");
         require(draft.get(screen) == null && file.get(screen) == null
                 && ((ItemStack) source.get(screen)).isEmpty(), "screen already has a selection");
         boolean originalLock = lock.selected();
@@ -66,7 +66,7 @@ final class C13SourcesTest {
         cancel.invoke(screen);
         restored.run();
 
-        // In eg the drop handler only records a path. It never opens, reads or uploads a file.
+        // The drop handler only records a path. It never opens, reads or uploads a file.
         boolean ready = (boolean) client.getMethod("available").invoke(null);
         Path sample = Path.of("C13.local.wav");
         if (ready) screen.onFilesDrop(List.of(sample));

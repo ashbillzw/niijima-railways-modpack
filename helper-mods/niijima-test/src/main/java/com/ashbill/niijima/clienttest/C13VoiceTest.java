@@ -10,13 +10,14 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraftforge.fml.loading.FMLPaths;
 import org.lwjgl.glfw.GLFW;
 
 import java.nio.file.Files;
 
-/** Runs the installed TrainResync picker. No Net Music account, audio device or file chooser. */
+/** Runs the installed Yukisaki picker. No Net Music account, audio device or file chooser. */
 final class C13VoiceTest {
-    private static final String DISC = "com.ashbill.trainresync.disc.";
+    private static final String DISC = "com.ashbill.yukisaki.disc.";
 
     private C13VoiceTest() {}
 
@@ -24,7 +25,7 @@ final class C13VoiceTest {
         try {
             if ("open".equals(action) && mc.screen == null) {
                 if (mc.getOverlay() != null) return false;
-                check(Files.notExists(mc.gameDirectory.toPath().resolve("config/trainresync/disc-voice.properties")),
+                check(Files.notExists(FMLPaths.CONFIGDIR.get().resolve("yukisaki/disc-voice.properties")),
                         "Expected a fresh test instance without voice preferences");
                 mc.setScreen(new Preview());
                 return false;
@@ -54,7 +55,7 @@ final class C13VoiceTest {
                 default -> throw new IllegalArgumentException("Unknown C13 action: " + action);
             };
         } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("Cannot exercise TrainResync VoicePicker", e);
+            throw new IllegalStateException("Cannot exercise Yukisaki VoicePicker", e);
         }
     }
 
@@ -77,8 +78,8 @@ final class C13VoiceTest {
             screen.setFocused(null);
             Class<?> api = Class.forName(DISC + "VoiceCatalog");
             Object choices = api.getMethod("parse", String.class).invoke(null, catalog());
-            screenType.getMethod("trainresync$voices", api).invoke(screen, choices);
-            var field = screenType.getDeclaredField("trainresync$picker");
+            screenType.getMethod("yukisaki$voices", api).invoke(screen, choices);
+            var field = screenType.getDeclaredField("yukisaki$picker");
             field.setAccessible(true);
             Object picker = field.get(screen);
             var click = picker.getClass().getMethod("click", double.class, double.class, int.class);

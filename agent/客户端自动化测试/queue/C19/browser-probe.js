@@ -58,6 +58,7 @@
         record.requests.push(query.request);
         if (query.request === 'firstOpening') query.onSuccess(String(!report.marks));
         else if (query.request === 'openingPlayed') report.marks++;
+        else if (query.request === 'openingHistory') query.onFailure(); // Web storage fallback
         else throw Error('Unexpected game request');
     };
     window.presented = (source, event) => {
@@ -140,6 +141,8 @@
         check(same(saved(playlistKey), playlist), 'playlist survived browser exit');
         await open('disconnected');
         await playing('c.mp4');
+        frame.dataset.silent = 'false';
+        await waitFor(() => saved(historyKey)?.at(-1) === 'c.mp4', 'visible cached play');
         check(same(saved(historyKey), ['b.mp4', 'c.mp4']), 'cached playlist excluded recent clips');
         discard();
         localStorage.clear();
@@ -147,6 +150,8 @@
         check(!video().hasAttribute('src') && saved(playlistKey) === null, 'no stale playlist after clear');
         await open('online');
         await playing('a.mp4');
+        frame.dataset.silent = 'false';
+        await waitFor(() => saved(historyKey)?.at(-1) === 'a.mp4', 'visible play after clear');
         check(same(saved(historyKey), ['a.mp4']), 'clearing storage did not restore the debut');
     }
 

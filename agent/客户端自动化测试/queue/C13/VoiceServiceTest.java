@@ -1,4 +1,4 @@
-package com.ashbill.trainresync.disc;
+package com.ashbill.yukisaki.disc;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
@@ -26,7 +26,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
-/** Uses the installed TrainResync classes and an ephemeral, loopback-only TTS test double. */
+/** Uses the installed Yukisaki classes and an ephemeral, loopback-only TTS test double. */
 public final class VoiceServiceTest {
     private static final String TEXT = "Niijima C13";
     private static final List<String> EXPECTED = List.of("test0-ja", "test0-zh", "test1-zh", "shizuka");
@@ -103,8 +103,9 @@ public final class VoiceServiceTest {
 
     private static List<String> selections(VoiceCatalog catalog, Path file) throws Exception {
         check(catalog.voices().size() == 25, "expected 25 variants");
+        check(!catalog.contains(""), "empty voice ID must not select a default");
         check(catalog.voices().stream().map(VoiceCatalog.Voice::group).distinct().count() == 9, "expected 9 groups");
-        var type = Class.forName("com.ashbill.trainresync.disc.client.VoiceSelection");
+        var type = Class.forName("com.ashbill.yukisaki.disc.client.VoiceSelection");
         var create = type.getDeclaredConstructor(VoiceCatalog.class, Path.class);
         var choose = type.getDeclaredMethod("choose", int.class, int.class);
         var selected = type.getDeclaredMethod("id");
@@ -221,7 +222,10 @@ public final class VoiceServiceTest {
                             .followRedirects(HttpClient.Redirect.NEVER).build();
                     for (var product : products) readBack(player, product, root.resolve("library/tracks"), base);
                     check(upload(library, port).equals(products.get(EXPECTED.size())), "file changed across reopen");
-                    check(burn(library, "").equals(products.get(3)), "legacy default missed persistent cache");
+                    for (int i = 0; i < EXPECTED.size(); i++) {
+                        String id = EXPECTED.get(i);
+                        check(burn(library, id).equals(products.get(i)), "persistent cache missed " + id);
+                    }
                 }
             }
             check(requests.equals(EXPECTED), "unexpected TTS requests " + requests);
