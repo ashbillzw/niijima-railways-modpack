@@ -1,16 +1,47 @@
 # 新島鉃道 · 开发交接
 
+**2026-12-28 · [自有发行主表与命名](整合包更新流程.md#统一主表与命名)**。beta06 与 v3 下载页已切换，普通版 223、管理员版 6、PCL 223、新岛启动器 v1.0 r2、PCL2 向导 r2。整合包只走 master 和 admin 两条全量更新渠道。网页和新版 PCL2 向导共用 channels.pcl。兼容版预留 channels.fcl。两款安装器用 launcher.installer 和 pcl2.installer。新岛启动器自更新用 launcher.update，Modrinth 独立发行。同一张子表只看数字 ID。下一轮从最新公开表追加，务必保留所有产品的记录。详见[切换顺序](整合包更新流程.md#网页下载与切换)。
+
 当前主线为整合包 1.6（Minecraft 1.20.1 / Forge）。先读[项目规则](AGENTS.md)，再从[待办总表](todo-list.md)按编号找任务。进度看卡片和[验收记录](客户端自动化测试/待自动测试.md)，具体版本以目标分支的配置为准。
 
 ## 三仓分工
 
-建议将三仓平级克隆，日志、实例和临时文件另放。下表分支也是 PR 的合入目标。
+整合包是主仓，模组和启动器分仓维护。建议将可用的仓库平级克隆，日志、实例和临时文件另放。下表列出当前 PR 的合入目标。
 
 | 仓库 | 目标分支 | 改什么 |
 | --- | --- | --- |
 | [niijima-railways-modpack](https://github.com/ashbillzw/niijima-railways-modpack/tree/agent-dev-1.6) | `agent-dev-1.6` | 玩家包 `pack/`、两服更新器 `server/`、官网 `agent/web/niijima/` 和项目文档 |
-| [Create-Train-Resync](https://github.com/ashbillzw/Create-Train-Resync/tree/main) | `main` | 自研模组与兼容修复。Gradle 工程在 `TrainResync/`，用 JDK 17，缺少的本地依赖查 `build.gradle` 和 `NIIJIMA_MODS_DIR` |
+| [Yukisaki（行先）](https://github.com/ashbillzw/Yukisaki/tree/master) | `master` | 自研模组开发、兼容修复、构建和 PR，见[迁移说明](#模组仓迁移) |
 | [PrismLauncher](https://github.com/ashbillzw/PrismLauncher/tree/develop) | `develop` | 新岛启动器、安装与迁移。递归初始化子模块，读该仓的 `agent/AGENTS.md` 和 `agent/handoff.md` |
+
+**2026-12-25 · C49 本机离线更新器**。两服引用随整合包同源构建。Yukisaki 的 shared 同名 `.ablink` 只写 `@pack`。新脚本和引用须一起使用，详见[离线发行与部署](服务端/服务端更新器.md)。已通过模拟目录，未部署。
+
+## 模组仓迁移
+
+- **2026-12-26 · 本地 test0219（master/216）**。Yukisaki 1.6.0.fi 修复[教程书注册和页面路径](玩法与配置/教程书管理/README.md)，覆盖下方旧版保留教程书 ID 的结论。含同仓已完成的制盘复制预览修复。客户端与两服共享引用一致，未部署。[新号领书和等候担保首次开页通过](客户端自动化测试/待自动测试.md#2026-12-26-新人教程书)。
+
+- **2026-12-25 21:56 · 本地 test0218（master/215）**。Yukisaki 1.6.0.fh 的[本地时长](玩法与配置/网络音乐机刻录接口-20261219.md#2026-12-25--本地文件时长预填)改用现有 Net Music 与 WATERMeDIA，已同步玩家包和两服 @pack 引用。未部署，待 C13 实机验收。
+- **2026-12-25 21:45 · 本地 test0217（master/214）**。Yukisaki 1.6.0.fg 已同步玩家包和两服 shared 引用，未部署。[网络音乐机本地时长预填](玩法与配置/网络音乐机刻录接口-20261219.md#2026-12-25--本地文件时长预填)离线通过，待 C13 界面验收。
+- **2026-12-25 21:07 · 本地 test0216（master/213）**。Yukisaki 1.6.0.ff 已同步普通包、测试包和两服 shared 引用，未部署。开启铁路保护时，新世界首次保存也会写出空铁路网络。已初始化世界缺文件继续阻止启动，不自动修复旧空档。见[隔离服验证](客户端自动化测试/Yukisaki隔离专服验收-20261225.md#ff-空铁路存档)与[服务端预览](服务端/服务端更新器.md#2026-12-25--c49-预览与镜像复用)。
+
+- **2026-12-25 19:09 · 本地首包 Yukisaki 1.6.0.fe**。已生成普通包 1.6，测试版 `test0215` 登记为 `master/212`。保留 `test0214`（211，TrainResync fa）及旧实例。以下 fa 至 fd 的未切包描述仅适用于当时。未发布、未部署、未启动游戏。
+- **构建与验收**。JDK 17，`NIIJIMA_MODS_DIR` 指向符合 `gradle/mods.lock` 的本机依赖，`gradlew.bat --offline build` 通过。基于含未提交改动的工作树，fe 比已测 fd 多了 MCEF 退出修复，旧客户端退出仍可能影响其他实例。两包中 `yukisaki-1.6.0.fe-all.jar` 的 SHA-256 均为 `f226f7cf39f1303643ff8af27e9fd59400bb002d93199eb8fed190fdf22b545f`，内嵌 `META-INF/sources/yukisaki.zip` 与构建时主源码及资源一致。构建和登记日志在独立工作区 `tmp/fe1903/`。已核对开屏地址、菜单桥接、教程书图标、外卖翻译与助手分包，[C13 静音回环](客户端自动化测试/queue/C13/README.md)通过。实机见[下一轮](客户端自动化测试/待自动测试.md#下一轮)，不能将 fd 隔离服结论当作 fe 实测。
+
+- **2026-12-25 · [白名单修复与旧档回归](客户端自动化测试/Yukisaki隔离专服验收-20261225.md#2026-12-25-下午复验)**。Modrinth fa 下载件与失败样本一致，新增 fc 下载件已通过专服冷启、维护与普通拒绝、铺轨存盘及重启。含地址配置化的本地 fd 原件通过带整合包标记的 dn 读档与重启。test0214 仍用 TrainResync fa，切包前按[迁移边界](客户端自动化测试/Yukisaki隔离专服验收-20261225.md#迁移边界)处理资源及 C13 助手。整合包、拍摄实例和两服未切换。
+- **2026-12-25 · Yukisaki fb 本地开发**。游戏菜单、开屏和制盘统一取[整合包配置](玩法与配置/网络音乐机刻录接口-20261219.md)。两服共享担保配置须同步 ranksSource。独立副本构建和模拟通过，实机已排队。切包时移除构建脚本内的 TrainResync 临时分支。此为 fb 阶段记录，后续 fc、fd 进展见上。
+- **2026-12-25 · Modrinth 首次送审**。[Yukisaki](https://modrinth.com/mod/yukisaki) 的 `1.6.0.fa` Alpha 已提交审核，待审，Unlisted。仅此项目关闭收益，随包 BVE Workshop 录音为 CC BY-NC 2.1 JP。Forge 1.20.1，双端必装，Create 0.5.1.j。本地送审源 `yukisaki-1.6.0.fa-all.jar` 为 2,650,191 字节，SHA-256 `ba273c15fa417d2f0cfc080bd660f642ae640315d4cb9c9e0af6afaa60d577b6`。采用下述邮费与主配置回归通过的工作树，含未提交改动，精确源码在 JAR 内 `META-INF/sources/yukisaki.zip`。不能仅凭同名版本或 5619336 复原。后续改动另升版。整合包、两服与拍摄实例未切换。
+
+2026-12-25，TrainResync 已迁至 [Yukisaki（行先）](https://github.com/ashbillzw/Yukisaki)。旧仓 [Create-Train-Resync 的 main 已封版](https://github.com/ashbillzw/Create-Train-Resync/commit/b489f8055da3f9e9c825bd22dd6c11bfde6a3bf1)，基线为 `b489f80`、`1.6.0.fa`、`test0214`（`master/211`）。仅用于查历史和核对旧版，不再向旧仓提交、推送、开 PR 或发布新包。
+
+- **2026-12-25 · 首发前兼容精简**。Yukisaki 的 `EnRoute` 六种触发统一写读 `Trigger` 和 `Threshold`，缺类型不再默认为发车计时。中间开发档中的 `Distance` 和 `Value` 组合不迁移。制盘协议和欢迎信边界见[制盘接口](玩法与配置/网络音乐机刻录接口-20261219.md)和[担保资格](玩法与配置/双服担保与准入-20261222.md)。独立副本离线 build、六种触发往返、普通 Create 旧表、六类制盘请求读写与截断检查、欢迎信重启回执均通过。实机随首个新包合批。未切换拍摄实例、包或两服。
+- **2026-12-25 · 邮费回执与主配置**。首发前 `yukisaki:postage` 升到协议 2，客户端和服务端一起切换。回执末尾固定传实付金额，报价及未送达为 0。扣款、实付来源和 `TrainResyncPostage` 存档键不变。六个主配置调用点共用 `YukisakiConfig.mainFile`，按新目录、旧目录、根部旧单文件回退。损坏的当前文件仍交调用者处理。独立副本通过离线 build、四种回执、缺金额拒绝和配置优先级回归，实机随首个新包验收。
+
+- **本地迁移进度（2026-12-25）**。以 C51 方案清理历史，60 条人类提交与 12 条 Agent 阶段提交保留。8 个旧依赖改用链接到旧仓固定提交的说明。基于演练版 `074d2e9`，进一步从全部快照排除 `agent/`、`tools/`，清理 README 的本机路径和内部链接，得到本地 `master` 基线 `b13e5f9`。维护资料、复审记录和运维工具留在[封版旧仓](https://github.com/ashbillzw/Create-Train-Resync/tree/b489f8055da3f9e9c825bd22dd6c11bfde6a3bf1)供回查。
+- **首个可用版本（2026-12-25）**。`f577c83` 将 Gradle 工程移到根目录，[`5619336`](https://github.com/ashbillzw/Yukisaki/commit/561933626ed2d609c0770f2695bb03698341a19e) 完成改名和兼容调整。使用 JDK 17，在仓库根目录运行 `.\gradlew.bat build`。已在独立副本用缓存依赖运行 `.\gradlew.bat --offline build`，通过时刻表读写、配置回退及内嵌源码核对，文件树 `4502647` 与推送一致。仅复审本轮改名与兼容逻辑。实机仍待验证，开发产物 `yukisaki-1.6.0.fa-all.jar` 不可直接覆盖现有包。
+- **存档兼容范围**。按[主服部署记录](服务端/服务端更新器.md)及哈希一致的 `1.6.0.dn` 原包划定范围，白名单补丁不涉及存档。保留外卖、担保、邮费存档键，货币 TOML、配置回退、教程书 ID（仅至 fh）、两项 KubeJS 标签、调试指令和铁路临时文件名。后续测试版的礼盒、信封、车门、途中动作及唱片指令不迁移，地图和音色偏好使用新文件。先按[自动化队列](客户端自动化测试/待自动测试.md#下一轮)在副本验证。上述兼容范围不含 test0214 的实验物品。旧实例仍用原版模组。
+- **接手新工作**。后续三仓同步与 PR 检查使用 Yukisaki 的 `master`。按[工作区初始化说明](协作/工作区初始化提示词.md)单独克隆，保留旧仓原远端、分支、未提交改动和在途 PR。移植时记录原基线，新旧提交号不同。
+- **核对当前版本**。开发包和[两服更新源](服务端/服务端更新器.md)已同步 fe。线上未切换。新版 Mod ID 为 `yukisaki`，客户端与服务端须同步切换，不能混装。历史记录中的旧仓路径仍指向原材料。
+
 
 ## 从接手到合入
 
