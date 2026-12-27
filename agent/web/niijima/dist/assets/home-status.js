@@ -230,7 +230,11 @@ railPicker?.addEventListener('keydown', event => {
     railPicker.querySelector('summary').focus();
   }
 });
-for (const button of mapButtons) button.addEventListener('click', () => selectMap(button));
+for (const button of mapButtons) button.addEventListener('click', () => {
+  if (button === selected && button.dataset.mapKey === 'journal')
+    frame.contentDocument?.dispatchEvent(new Event('journal:open'));
+  selectMap(button);
+});
 const mapBodyObserver = new MutationObserver(() => renderStatus());
 frame?.addEventListener('load', () => {
   // Browsing back can restore the iframe's previous map independently of its src attribute.
@@ -240,9 +244,11 @@ frame?.addEventListener('load', () => {
   const button = mapButtons.find(item => item.dataset.map === path);
   if (button?.dataset.mapKey === 'journal' && pageQuery.get('in_game') === '1') {
     frame.contentDocument.addEventListener('click', event => {
+      if (event.defaultPrevented) return; // Issue tabs already scrolled inside the monitor.
       const link = event.target.closest('a[href]');
       if (!link || link.origin !== location.origin || !link.pathname.startsWith('/v3/')) return;
       event.preventDefault();
+      if (link.hash && link.pathname === path && link.search === frame.contentWindow.location.search) return;
       const destination = new URL(link.href);
       destination.searchParams.set('in_game', '1');
       location.assign(destination);

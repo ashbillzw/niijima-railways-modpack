@@ -5,7 +5,8 @@
   function sizePage() {
     root.style.setProperty('--page-scale', Math.min(innerHeight / 1080, innerWidth / 420));
   }
-  sizePage();
+  if (innerHeight && innerWidth) sizePage();
+  else requestAnimationFrame(sizePage);
   window.addEventListener('resize', sizePage);
 })();
 </script>

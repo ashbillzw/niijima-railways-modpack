@@ -13,19 +13,19 @@ const endpoints = [
 const panel = container.querySelector('#screen-slot');
 const mapImage = new URL('game-entry-map.jpg', document.currentScript.src).href;
 const messages = {
-  zh: ['连接中', '未能连接', '仅限白名单', '停服维护'],
-  en: ['Connecting', 'Cannot connect', 'Whitelist only', 'Maintenance'],
-  ja: ['接続中', '接続できません', 'ホワイトリスト限定', 'メンテナンス中']
+  zh: ['连接中', '未能连接', '停服维护', '退出', '退出游戏'],
+  en: ['Connecting', 'Cannot connect', 'Maintenance', 'Exit', 'Quit game'],
+  ja: ['接続中', '接続できません', 'メンテナンス中', '終了', 'ゲームを終了']
 };
-const [connecting, failed, restricted, maintenance] = messages[document.documentElement.lang.split('-')[0]] || messages.zh;
+const [connecting, failed, maintenance, exitLabel, quitLabel] = messages[document.documentElement.lang.split('-')[0]] || messages.zh;
 const icons = {
   normal: 'M12 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0M2 20v-2a7 7 0 0 1 14 0v2M15 5a3 3 0 0 1 0 6m3 3a6 6 0 0 1 4 6',
-  limited: 'M6 10h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2M7 10V7a5 5 0 0 1 10 0v3M12 15v2',
   stop: 'M14 2a6 6 0 0 0-6 8L2 16a3.5 3.5 0 0 0 5 5l6-6a6.8 6.8 0 0 0 8-8l-4 4-4-1-1-4 4-4z'
 };
 const rooms = { 主服:{id:'create-cn'}, 测试服:{id:'train-cn'} };
 const readings = {};
 let choices = {}, portrait, renderTimer, scrollFrame;
+const playerLifetime = 15_000;
 let probeTimeout = 5000, sampleLifetime = 6000;
 
 function cardArtwork(server, position) {
@@ -204,8 +204,9 @@ function render() {
     const hold = waiting && elapsed < 1000;
     if (hold) next = Math.min(next, 1000 - elapsed);
     card.dataset.access = mode;
-    card.querySelector('.access-icon').setAttribute('d', icons[mode]);
-    let players, pending = false;
+    card.querySelector('.access-icon').setAttribute('d', icons[mode === 'stop' ? 'stop' : 'normal']);
+    if (mode === 'stop') room.population = null;
+    let pending = false;
     for (const row of card.querySelectorAll('.route')) {
       const id = row.dataset.node;
       const sample = currentSample(room, id);
@@ -214,7 +215,9 @@ function render() {
       if (sample) next = Math.min(next, sample.sampledAt + sampleLifetime - Date.now());
       if (!sample && elapsed < probeTimeout) next = Math.min(next, probeTimeout - elapsed);
       if (!valid && waiting && elapsed < 4000) next = Math.min(next, 4000 - elapsed);
-      if (valid && !hold) players ??= sample.players;
+      // Keep the last count across failed probes, never the latency used for routing.
+      if (valid && !hold && mode !== 'stop' && sample.players != null &&
+          sample.sampledAt > (room.population?.sampledAt ?? 0)) room.population = sample;
       pending ||= probing;
       const value = mode === 'stop' ? '' : probing ? null : valid ? sample.ms + ' ms' : failed;
       const field = row.querySelector('.reading');
@@ -226,7 +229,12 @@ function render() {
       row.setAttribute('aria-label', [id, carrier, reason, field.textContent].filter(Boolean).join(' '));
     }
     setReason(room, card, mode, reason);
-    const caption = mode === 'stop' ? maintenance : mode === 'limited' ? restricted : players;
+    if (room.population) {
+      const remaining = room.population.sampledAt + playerLifetime - Date.now();
+      if (remaining > 0) next = Math.min(next, remaining);
+      else room.population = null;
+    }
+    const caption = mode === 'stop' ? maintenance : room.population?.players;
     showReading(card.querySelector('.players'), caption, pending);
     card.querySelector('.automatic text').textContent = choices[server] ? '进入 ' + choices[server] : '自动选择节点';
   }
@@ -293,6 +301,31 @@ function execute(name) {
   post({type:'niijima:action',name});
 }
 multi.onclick = () => execute('multi');
+const quit = document.createElement('button');
+quit.className = 'native-multi native-quit';
+quit.textContent = exitLabel;
+let quitReady = 0, quitTimeout;
+function cancelQuit() {
+  if (!quitReady) return;
+  clearTimeout(quitTimeout);
+  quitReady = 0;
+  quit.textContent = exitLabel;
+}
+quit.onclick = () => {
+  if (!active || !skipped || !more.open) return;
+  if (!quitReady) {
+    quit.textContent = quitLabel;
+    quitReady = performance.now() + 450;
+    quitTimeout = setTimeout(cancelQuit, 4200);
+  } else if (performance.now() >= quitReady) {
+    cancelQuit();
+    execute('home-quit');
+  }
+};
+quit.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') cancelQuit(); });
+quit.addEventListener('blur', cancelQuit);
+window.addEventListener('blur', cancelQuit);
+more.addEventListener('toggle', cancelQuit);
 document.addEventListener('enter-node',e=>execute(e.detail));
 function changed() {
   if(inGameFrame && !applying)post({type:'niijima:selection',choices,more:more.open});
@@ -391,6 +424,8 @@ window.addEventListener('message',e=>{
   more.open=syncedMore;
   nativeOpeningActions = m.openingActions === true;
   active=m.active;
+  if (m.homeQuit === true && !quit.isConnected) multi.after(quit);
+  if (!active || !syncedMore) cancelQuit();
   if(m.skipped)skip();else {opening();syncOpeningSound()}
   acceptReadings(m.readings, m.gameMenu);
   render();

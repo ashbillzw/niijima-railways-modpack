@@ -102,7 +102,9 @@
       if (visible && el.style.getPropertyValue('--reveal') !== reveal)
         el.style.setProperty('--reveal', reveal);
     });
-    const reading = Math.max(0, bounds.findLastIndex(rect => rect.top <= top + 1));
+    // Chromium 116 rounds scroll offsets down to a physical pixel even below 100% zoom.
+    const tolerance = Math.max(1, reader.clientWidth / innerWidth);
+    const reading = Math.max(0, bounds.findLastIndex(rect => rect.top <= top + tolerance));
     if (reading !== highlighted) {
       highlighted = reading;
       reader.dispatchEvent(new CustomEvent('journal:reading', {detail: reading}));
@@ -217,7 +219,21 @@
     const scale = nested ? box.width / reader.offsetWidth : 1;
     scroller.scrollTop += (target.getBoundingClientRect().top - (nested ? box.top : 0)) / scale;
   }
+  const monitor = window.frameElement;
+  if (monitor?.id === 'map' && document.documentElement.classList.contains('in-game')) {
+    // MCEF 116 still sends wheel events after re-entering the monitor, but can lose native scrolling.
+    reader.addEventListener('wheel', e => {
+      if (e.defaultPrevented || !e.cancelable || e.ctrlKey || e.metaKey || e.shiftKey || !e.deltaY ||
+          strip?.contains(e.target)) return;
+      e.preventDefault();
+      const unit = e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? reader.clientHeight : reader.clientHeight / innerHeight;
+      reader.scrollTop += e.deltaY * unit;
+    }, {passive: false});
+  }
   function resize() {
+    // Older Chromium sizes the child viewport in zoomed pixels without scaling its text.
+    if (monitor?.id === 'map' && monitor.clientWidth && innerWidth)
+      document.documentElement.style.setProperty('--page-scale', innerWidth / monitor.clientWidth);
     measure();
     if (!rail) return;
     step = cards[1].offsetTop - cards[0].offsetTop;
@@ -231,14 +247,16 @@
   resize();
   if (!rail) return;
 
-  // 创刊期只定位网页版根首页和 /v3/ 的显示器，合刊、书签顺序和直链照旧。
-  const monitor = window.frameElement;
-  if (monitor?.id === 'map' && ['/', '/index.html', '/v3/'].includes(monitor.ownerDocument.location.pathname) &&
-      !document.documentElement.classList.contains('in-game') && !location.hash &&
-      !monitor.dataset.journalOpened && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward' &&
-      Date.now() < Date.parse('2027-01-10T00:00:00+08:00') && articles.length === 2 &&
-      articles[0].id === 'issue-2026-12-26-railway' && articles[1].id === 'issue-2026-12-25-nanwan') {
-    monitor.dataset.journalOpened = '1';
+  // 创刊期先展示 001，保留直达链接、历史位置和手动切期。
+  const first = articles.findIndex(article => article.id === 'issue-2026-12-25-nanwan');
+  const featureFirst = () => first > 0 && Date.now() < Date.parse('2027-01-10T00:00:00+08:00');
+  // 再点首页通讯键时，显示器可能仍在展示同一份合刊，不会重新加载。
+  document.addEventListener('journal:open', () => {
+    if (!featureFirst()) return;
+    alignCover(covers[first]);
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  });
+  if (featureFirst() && !location.hash && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') {
     // 图片、字体加载会改变第 002 期高度。读者一旦操作，立即交还滚动控制。
     const opening = new AbortController();
     const stopOpening = () => opening.abort();
@@ -247,15 +265,14 @@
     }
     const position = () => {
       if (opening.signal.aborted) return;
-      alignCover(covers[1]);
+      alignCover(covers[first]);
       sync();
     };
+    const layout = new ResizeObserver(position);
+    articles.slice(0, first).forEach(article => layout.observe(article));
+    opening.signal.addEventListener('abort', () => layout.disconnect(), {once: true});
+    strip.addEventListener('click', stopOpening, {signal: opening.signal});
     position();
-    window.addEventListener('load', async () => {
-      await document.fonts.ready;
-      position();
-      stopOpening();
-    }, {once: true, signal: opening.signal});
   }
 
   strip.addEventListener('pointerenter', point);

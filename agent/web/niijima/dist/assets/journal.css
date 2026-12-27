@@ -268,6 +268,8 @@ body { margin: 0; background: #faf7ed; color: #233b31; }
   max-width: none;
   pointer-events: none;
 }
+/* Give the embedded reader a scrollport even when the root uses size containment. */
+.embedded .journal { height: calc(100 * var(--page-vh)); overflow: auto; }
 .journal-scroll, .journal-scroll .journal { scrollbar-width: none; }
 .journal-scroll::-webkit-scrollbar, .journal-scroll .journal::-webkit-scrollbar, .issue-rail > div::-webkit-scrollbar { display: none; }
 .issue-rail > div {
@@ -368,11 +370,11 @@ body { margin: 0; background: #faf7ed; color: #233b31; }
 
 /* 首页内嵌显示器 */
 .embedded .edition .story { font-size: 16px; line-height: 1.85; padding-block: 32px 52px; }
-.embedded .edition .cover { min-height: clamp(318px, 52svh, 560px); padding-bottom: 24px; gap: 42px; }
+.embedded .edition .cover { min-height: clamp(318px, 52 * var(--page-vh), 560px); padding-bottom: 24px; gap: 42px; }
 .embedded .edition-bar { padding-block: 17px; }
 .embedded .edition-name { font-size: 26px; }
 .embedded .edition .issue b { font-size: 28px; }
-.embedded .edition h1 { font-size: clamp(35px, 4vw, 54px); margin-top: 9px; }
+.embedded .edition h1 { font-size: clamp(35px, 4 * var(--page-vw), 54px); margin-top: 9px; }
 .embedded .edition-heading p { margin: 9px 0 16px; font-size: 17px; }
 .embedded .edition-heading .author { font-size: 22px; gap: 12px; }
 .embedded .edition-heading .author > :is(img, picture) { width: 62px; }
@@ -435,12 +437,13 @@ body { margin: 0; background: #faf7ed; color: #233b31; }
 }
 #issue-2026-12-26-railway .story h2::before { content: none; }
 #issue-2026-12-26-railway .story > .picture-center {
-  width: max(100%, min(1190px, 92vw - 2 * var(--tab, 0px)));
+  width: max(100%, min(1190px, 92 * var(--page-vw) - 2 * var(--tab, 0px)));
   position: relative;
   left: 50%;
   transform: translateX(-50%);
   margin: 1.45em 0;
 }
+#issue-2026-12-26-railway .network figcaption { display: none; }
 .story .network figcaption {
   font-size: .85em;
   letter-spacing: .02em;
