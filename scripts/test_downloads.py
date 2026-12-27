@@ -55,6 +55,20 @@ class Downloads(unittest.TestCase):
 
         self.assertEqual(downloads["pcl2Installer"]["1"]["version"], "1.0")
 
+    def test_launcher_installer_beta_display_version(self):
+        update = self.data["launcher"]["update"]["7"]
+        sources = {"launcherInstaller": ("8", self.exe)}
+        update["version"] = "1.0.beta"
+        self.previous.write_text(json.dumps(self.data))
+        with self.assertRaises(ValueError):
+            stage(self.previous, self.output, sources, launcher_update_id="7")
+        update["version"] = "1.0.beta01"
+        self.previous.write_text(json.dumps(self.data))
+        stage(self.previous, self.output, sources, launcher_update_id="7")
+        entry = json.loads((self.output / "candidate.json").read_bytes())["launcher"]["installer"]["8"]
+        self.assertEqual(entry["file"], "新岛启动器 v1.0.beta01-r8.exe")
+        self.assertEqual(entry["version"], update["version"])
+
     def test_installer_only_revision(self):
         self.data["launcher"]["installer"] = {"7": {"file": "old.exe"}}
         self.previous.write_text(json.dumps(self.data))

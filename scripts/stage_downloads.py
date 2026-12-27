@@ -34,7 +34,7 @@ def describe(index, kind, key, source, launcher_update_id=None):
     if kind == "launcherInstaller":
         update_id = key if launcher_update_id is None else launcher_update_id
         parent = index.get("launcher", {}).get("update", {}).get(update_id)
-        if not parent or not re.fullmatch(r"\d+(?:\.\d+)+", parent["version"]):
+        if not parent or not re.fullmatch(r"\d+(?:\.\d+)+(?:\.beta[0-9]{2,4})?", parent["version"]):
             raise ValueError("Missing matching launcher release")
         version = parent["version"]
         return version, f"新岛启动器 v{version}-r{key}.exe"

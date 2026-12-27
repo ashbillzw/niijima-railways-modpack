@@ -8,7 +8,7 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 from check_snapshot import compare, SERVERS
-from record_pack_defaults import record
+from record_pack_defaults import record, export_table, migration_table
 import stage_beta_index as beta
 
 
@@ -39,7 +39,14 @@ class ReleaseChecks(unittest.TestCase):
                     channels[channel][key]["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
                 files.append(path)
         (root / "latest.json").write_text(json.dumps({"channels": channels}))
-        record(root, files, root)
+        table = record(root, files, root)
+        export_table(table, root / "migration")
+        public = json.loads((root / "migration/options-v1.json").read_bytes())
+        self.assertEqual(set(public), {"schema", "versions", "options"})
+        self.assertEqual(len(public["versions"]), 6)
+        self.assertEqual(len(public["options"]), 2)
+        self.assertEqual(public["versions"]["admin/12"], hashlib.sha256(b"fov:0.1\n").hexdigest())
+        self.assertNotIn("master/13", public["versions"])
         rules = json.loads(template.read_bytes())["migration"]["files"][0]["defaults"]
         self.assertEqual(len(rules), 4)
         for channel in channels:
@@ -60,6 +67,24 @@ class ReleaseChecks(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Baseline conflict"):
             record(root, files, root)
         self.assertEqual(template.read_bytes(), before)
+
+    def test_migration_version_keys(self):
+        folder = self.home / "ashbill/migration"
+        folder.mkdir(parents=True)
+        a = "ashbill/migration/options.txt.defaults.1"
+        b = "ashbill/migration/options.txt.defaults.admin.1"
+        (self.home / a).write_bytes(b"test:A\r\n")
+        (self.home / b).write_bytes(b"test:B\n")
+        rules = [{"file": a, "fromPackIds": ["@1-2", "4"], "fromLegacyVersions": ["1.5.0.ab"]},
+                 {"file": b, "channel": "admin", "fromPackIds": ["1"]}]
+        table = json.loads(migration_table(rules, self.home, {}))
+        versions = table["versions"]
+        self.assertEqual(versions["master/2"], versions["legacy/1.5.0.ab"])
+        self.assertNotIn("master/3", versions)
+        self.assertNotEqual(versions["master/1"], versions["admin/1"])
+        self.assertEqual(table["options"][versions["master/1"]], "test:A\n")
+        with self.assertRaisesRegex(ValueError, "Ambiguous"):
+            migration_table(rules + [{"file": b, "fromPackIds": ["2"]}], self.home, {})
 
     def test_beta_preserves_public_launcher(self):
         root = self.home

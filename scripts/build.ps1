@@ -110,12 +110,18 @@ function Get-CachedFile($Entry) {
 
 function Expand-Index($Pack, $Index, [bool]$AllFiles) {
     $remaining = @()
+    $allowedHosts = 'cdn.modrinth.com', 'github.com', 'raw.githubusercontent.com', 'gitlab.com'
     foreach ($entry in $Index.files) {
-        $modrinth = @($entry.downloads | Where-Object { ([uri]$_).Host -eq 'cdn.modrinth.com' })
-        if (-not $AllFiles -and $modrinth.Count -gt 0) {
-            $entry.downloads = $modrinth
-            $remaining += $entry
-            continue
+        if (-not $AllFiles) {
+            $links = @($entry.downloads | Where-Object {
+                $uri = [uri]$_
+                $uri.Scheme -eq 'https' -and $uri.Host -in $allowedHosts
+            })
+            if ($links.Count) {
+                $entry.downloads = $links
+                $remaining += $entry
+                continue
+            }
         }
         $path = [string]$entry.path
         if (-not $path -or $path -match '[:\\]' -or $path.StartsWith('/') -or @($path.Split('/') | Where-Object { $_ -in @('', '.', '..') }).Count) {
@@ -298,9 +304,10 @@ function Build-Pack($Commit, $Suffix, $Label, [string]$Kind) {
             $index.name = "新岛铁道 v$version$Label"
         }
         if ($Commit) {
-            # The PCL suffix belongs only to the file. Full packages still need registration.
+            # .p is file-only. Modrinth keeps .m inside the pack and uses .mrpack alone on disk.
             $extension = if ($Kind -eq 'modrinth') { 'mrpack' } elseif ($Kind -eq 'launcher') { 'launcher.zip' } elseif ($Suffix -eq '.f') { 'zip' } else { 'p.zip' }
-            $name = "新岛铁道 v$version.$extension"
+            $fileVersion = if ($Kind -eq 'modrinth') { $version -replace '\.m$', '' } else { $version }
+            $name = "新岛铁道 v$fileVersion.$extension"
             if ($name.IndexOfAny([IO.Path]::GetInvalidFileNameChars()) -ge 0) { throw "Invalid output name: $name" }
         } elseif ($Suffix -eq '.a') {
             $name = 'pack-admin-launcher.zip'
@@ -367,6 +374,7 @@ function Get-BatchJobs {
         }
         if ($suffix -eq '.a') { $label = ' 管理员版' }
         if ($suffix -eq '.f') {
+            if ($Beta) { throw 'FCL does not support -Beta.' }
             $series = $version -replace '^(\d+\.\d+).*$', '$1'
             $branch = "fcl-$series"
             $label = ' 高兼容性版（手机可用）'
@@ -401,9 +409,6 @@ try {
     if ($Mode -eq 'all') {
         if ($Beta -and !$PSBoundParameters.ContainsKey('Targets')) { $Targets = 'launcher,admin-launcher' }
         $jobs = @(Get-BatchJobs)
-        if ($Beta -and ($jobs | Where-Object { $_.Kind -ne 'launcher' -and !($_.Kind -eq 'pack' -and !$_.Suffix) })) {
-            throw 'Beta builds support pcl, launcher and admin-launcher only.'
-        }
     }
     New-Item -ItemType Directory -Path $Build, $Cache, $Staging -Force | Out-Null
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
