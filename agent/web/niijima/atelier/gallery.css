@@ -4,7 +4,7 @@ html:has(body[data-edit]){overflow:clip}
 #viewPairs{display:none}
 body.studio[data-edit=a]{
   #note,.controller .angles,.lens #head,.lens #fit{display:none}
-  main:has(#stage.grid){background:#eff0ed}
+  & main:has(#stage.grid){background:#eff0ed}
   #stage.grid .backdrop,#stage.grid~.identity{visibility:hidden}
   #stage canvas:not(.reference-grid){cursor:move}
   #grid[aria-pressed=true]{background:var(--sel);color:white}
@@ -59,7 +59,7 @@ body.studio[data-edit=a]{
 /* A salon of four portrait miniatures. Keep their positions independent
    of the currently selected camera and use the available view width. */
 body.studio[data-edit=a].gallery{
-  main{container-type:size}
+  & main{container-type:size}
   #stage{bottom:0;top:0}
   .backdrop{left:50%;width:min(43cqw,62vh)}
   .identity{inset:0;max-width:none}

@@ -197,12 +197,17 @@ async function setup(){
   let last;
   try{last=localStorage.getItem('mltd.selection');}catch{}
   if(viewer.composition){
-    last='014mir-ss201-ch';
+    const params=new URLSearchParams(location.search);
+    const target=params.get('look')?.toLowerCase(), name=params.get('idol')?.toLowerCase();
+    const initial=idols.find(i=>i.id===name||Number(i.id.slice(0,3))===Number(name))||idols.find(i=>i.id==='014mir');
+    const pick=initial.outfits.find(r=>r.code===target||r.sourceId===target)||initial.outfits.find(r=>r.code==='ss201')||initial.outfits[0];
+    last=pick.id+'-'+(params.get('hair')==='ca'?'ca':'ch');
     salon=initSalon({viewer,idols,load,aliases});
   }
   const [id,code,hair]=(last||'015siz-ss001-ch').split('-');
   const i=idols.find(v=>v.id===id)||idols[0];
   const o=i.outfits.find(v=>v.code===code)||i.outfits[0];
+  salon?.choice.select(o);
   browse(i);
   list.querySelector('[data-id="'+o.id+'"]')?.scrollIntoView({block:'nearest',inline:'nearest',container:'nearest'});
   $('choose').onclick=()=>{

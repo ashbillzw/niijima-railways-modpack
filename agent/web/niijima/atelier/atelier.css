@@ -46,8 +46,8 @@ body[data-edit]{
  .search{height:34px;gap:8px}
  .search svg{width:16px;stroke-width:1.65}
  .search:focus-within{border-color:var(--sel)}
- input{font-size:13px}
- input::placeholder{color:#927e75}
+ & input{font-size:13px}
+ & input::placeholder{color:#927e75}
  #categories{gap:4px;padding:10px 0 14px}
  #categories button{height:28px;letter-spacing:.01em;font-size:12px}
  #categories button[aria-pressed=true]{color:var(--sel);background:var(--faint);font-weight:650}
@@ -165,8 +165,8 @@ body.studio[data-edit].fold #library{display:flex;pointer-events:none}
 body[data-theme=atelier].work #library #hairbar{margin:0;display:flex;align-items:center;justify-content:end;width:100%;padding:10px 0;border-bottom:1px solid var(--edge)}
 body[data-theme=atelier].work #library #hairbar label{display:block;margin-right:auto}
 body[data-theme=atelier].work{
- main{background:#eff0ee}
- main .identity,.backdrop,#note{display:none}
+ & main{background:#eff0ee}
+ & main .identity,.backdrop,#note{display:none}
  #stage{inset:0 0 58px}
  #grid[aria-pressed=true]{color:white;background:var(--sel);box-shadow:none}
 }
@@ -265,7 +265,7 @@ body[data-edit]:is([data-edit=b],.work){
  #note{bottom:76px}
 }
 body[data-edit].work{
- main{background:linear-gradient(to top,var(--paper) 65px,#d4c7ba 65px 66px,#edeeed 66px)}
+ & main{background:linear-gradient(to top,var(--paper) 65px,#d4c7ba 65px 66px,#edeeed 66px)}
  .controller,.tools{border-color:transparent;background:none;margin-bottom:9px;box-shadow:none}
  #stage{bottom:66px}
 }

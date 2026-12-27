@@ -120,8 +120,8 @@ body.studio.salon[data-edit=a]{
    &:is(:hover,:focus-visible){
      transform:translateY(-3px) scale(1.055);border-color:var(--sel);
      box-shadow:0 0 0 2px #fffaf2,0 0 0 3px #ca9c70,0 7px 16px #66332140;
-     img{filter:brightness(1.055)}
-     small{transform:translateY(2px);box-shadow:0 2px 5px #6f361a26}
+     & img{filter:brightness(1.055)}
+     & small{transform:translateY(2px);box-shadow:0 2px 5px #6f361a26}
    }
  }
  #styleRow img{pointer-events:none;width:100%;height:100%;border:2px solid #fffaf1;border-radius:50%;object-fit:cover;transition:filter .2s}
@@ -143,7 +143,7 @@ body.studio.salon[data-edit=a]{
    &::backdrop{background:#49312e4d;backdrop-filter:blur(7px);animation:veil-in .32s ease both}
    &.leaving{animation:sheet-close .23s ease both;pointer-events:none}
    &.leaving::backdrop{animation:veil-out .22s ease both}
-   svg{width:2.1vh;height:2.1vh;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+   & svg{width:2.1vh;height:2.1vh;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
    #cancelExport{position:absolute;right:2.1vh;top:2.1vh;z-index:1;width:3.8vh;height:3.8vh;border-radius:50%;
      background:none;border:1px solid #cea88088;padding:0;box-shadow:none;color:#845742}
    #cancelExport:hover{background:#f4e5d6}
@@ -151,10 +151,10 @@ body.studio.salon[data-edit=a]{
       letter-spacing:.23em;color:var(--sel);text-transform:uppercase}
    .folioName:before,.folioName:after{content:'';width:7vh;height:1px;background:linear-gradient(90deg,transparent,var(--line))}
    .folioName:after{transform:scaleX(-1)}
-   h2{font:500 3.52vh/1.4 var(--book);letter-spacing:.16em;text-indent:.16em;margin:.65vh 0 1vh}
+   & h2{font:500 3.52vh/1.4 var(--book);letter-spacing:.16em;text-indent:.16em;margin:.65vh 0 1vh}
    .exportLook{display:flex;align-items:baseline;justify-content:center;gap:1.55vh;color:#6f4e42;
      font:clamp(12px,1.57vh,23px) var(--book);letter-spacing:.08em}
-   em{font:italic 1.76vh "Atelier Roman";letter-spacing:.08em;color:var(--sel)}
+   & em{font:italic 1.76vh "Atelier Roman";letter-spacing:.08em;color:var(--sel)}
    .proofs{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:3.2vh auto;
      height:min(29vh,16vw);align-items:center}
    #proofs button{position:relative;isolation:isolate;display:grid;place-items:center;min-width:0;width:100%;height:100%;
@@ -186,7 +186,7 @@ body.studio.salon[data-edit=a]{
      .exportTitle{text-align:left;padding:0 3vh}
      .folioName,.exportLook{justify-content:flex-start}
      .folioName:before{display:none}
-     h2{text-indent:0;font-size:3.1vh}
+     & h2{text-indent:0;font-size:3.1vh}
      .proofs{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;height:55vh;margin:2.7vh auto;gap:1vh}
      .proofs:before,.proofs:after{content:'';position:absolute;inset:50% 0 auto;height:1px;background:linear-gradient(90deg,transparent,#c2997080,transparent)}
      .proofs:after{inset:0 auto 0 50%;height:auto;width:1px;background:linear-gradient(transparent,#c2997080,transparent)}

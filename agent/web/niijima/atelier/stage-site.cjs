@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {createHash}=require('node:crypto');
 
-const version='1080200';
+const version='1080365';
 const script=/^atelier-([a-f0-9]{12})\.js$/;
 function file(root,name){
   const src=path.join(root,name);

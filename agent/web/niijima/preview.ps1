@@ -19,7 +19,7 @@ if ($Atelier) {
             index index.html;
             add_header Cache-Control "no-store";
         }
-        location /v3/atelier/1080200/ {
+        location /v3/atelier/1080365/ {
             limit_except GET { deny all; }
             proxy_pass https://${MapHost}:25572;
             proxy_set_header Host mc1.ashbill.com;

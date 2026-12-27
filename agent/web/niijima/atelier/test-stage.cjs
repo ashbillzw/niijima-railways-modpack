@@ -16,13 +16,13 @@ try{
   function bundle(root,text){
     const name='atelier-'+createHash('sha256').update(text).digest('hex').slice(0,12)+'.js';
     put(root,name,text);
-    put(root,'index.html','<html data-assets="1080200"><script src="'+name+'"></script></html>');
+    put(root,'index.html','<html data-assets="1080365"><script src="'+name+'"></script></html>');
     return name;
   }
   const old=bundle(site,'old'),prev=bundle(site,'previous'),next=bundle(build,'new');
   const catalog=JSON.stringify({idols:[{id:'014mir',outfits:[{id:'014mir-ss201'}]}]});
-  put(site,'1080200/catalog.json',catalog);
-  for(const name of ['1080200/model/a.glb','1080200/thumb/a.png','archive/private.zip','index.before','extra.js'])
+  put(site,'1080365/catalog.json',catalog);
+  for(const name of ['1080365/model/a.glb','1080365/thumb/a.png','archive/private.zip','index.before','extra.js'])
     put(site,name,'excluded');
   put(temp.path,'archive/secret','private');
   put(build,'licenses/unrelated.txt','excluded');
@@ -32,10 +32,10 @@ try{
   const result=stage(site,out,build);
   assert.equal(result.previous,prev);
   assert.equal(result.next,next);
-  assert.deepEqual(fs.readdirSync(out).sort(),[old,prev,next,'index.html','licenses','1080200'].sort());
+  assert.deepEqual(fs.readdirSync(out).sort(),[old,prev,next,'index.html','licenses','1080365'].sort());
   assert.deepEqual(fs.readdirSync(path.join(out,'licenses')).sort(),licenses.sort());
-  assert.deepEqual(fs.readdirSync(path.join(out,'1080200')),['catalog.json']);
-  assert.equal(fs.readFileSync(path.join(out,'1080200/catalog.json'),'utf8'),catalog);
+  assert.deepEqual(fs.readdirSync(path.join(out,'1080365')),['catalog.json']);
+  assert.equal(fs.readFileSync(path.join(out,'1080365/catalog.json'),'utf8'),catalog);
   assert.throws(()=>stage(site,out,build),{code:'EEXIST'});
   assert.throws(()=>stage(site,path.join(site,'new'),build),/separate/);
   assert.throws(()=>stage(path.join(temp.path,'archive'),out,build),/public/);

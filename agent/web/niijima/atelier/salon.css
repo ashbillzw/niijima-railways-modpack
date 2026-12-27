@@ -26,7 +26,7 @@ body.studio.salon[data-edit=a]{
    border-top-color:#fff;transform:rotate(-34deg)}
  .soapBubble:after{content:'';position:absolute;inset:5%;border-radius:50%;border:1px solid transparent;
    border-bottom-color:#fff;transform:rotate(-30deg)}
- main{overflow:visible}
+ & main{overflow:visible}
  #sampler:before{content:'';position:absolute;bottom:100%;height:var(--head);inset-inline:0;background:inherit}
  #signature:has(.swash) i{font-size:clamp(7px,.87vh,13px)}
  #signature svg{margin-right:.35vw}
@@ -142,7 +142,7 @@ body.studio.salon[data-edit=a]{
  #sampler.switching #dressStrip :is(.film,.reelFoot output){opacity:0;pointer-events:none;transition-duration:.2s}
  #stage canvas:not(.reference-grid){cursor:default;transition:opacity .37s ease}
  &.changing #stage canvas:not(.reference-grid){opacity:0;transition-duration:.26s}
- main{background-color:var(--bg);transition:background-color .4s}
+ & main{background-color:var(--bg);transition:background-color .4s}
  /* A portrait only recedes when the subject is sliding into its space. */
  #viewPairs .viewPair{transition:transform .38s var(--turn),opacity .34s;transform-origin:left center}
  #viewPairs .viewPair:nth-child(n+3){transform-origin:right center}
@@ -150,7 +150,7 @@ body.studio.salon[data-edit=a]{
  &:not([data-format=pocket]) #stage[data-clear=right]~#viewPairs .viewPair:nth-child(n+3){
    transform:translate(-50%,-50%) scale(.52);opacity:.28;
    &:is(:hover,:focus-within){opacity:1}
-   button[data-frame=head]{width:10vh;height:10vh}
+   & button[data-frame=head]{width:10vh;height:10vh}
  }
  #stage .reference-grid,#stage .backdrop{transition:opacity .4s ease}
  #stage .reference-grid{opacity:0}
@@ -170,7 +170,7 @@ body.studio.salon[data-edit=a]{
  #sampler,#viewPairs,.lens,.tools,.backdrop{transition:opacity .31s ease .39s}
  &.browsing :is(#sampler,#viewPairs,.lens,.tools,.backdrop){opacity:0;pointer-events:none;transition-delay:0s}
  &.browsing #stage canvas{cursor:default}
- main:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .52s;
+ & main:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .52s;
   background:radial-gradient(ellipse 42% 80% at 68% 45%,#fffdf8,#f6e9db 90%,#f0e1ce)}
  &.browsing main:before{opacity:1}
  &.changing :is(#viewPairs,.lens,.tools){opacity:0;pointer-events:none;transition-duration:.16s;transition-delay:0s}
@@ -203,7 +203,7 @@ body.studio.salon[data-edit=a]{
  #album[data-mode=dress] #contactSheet button[data-item]{
    max-width:12.58vh;padding:.4vh .36vh 1.55vh;background:#fffefa;
    border:1px solid #d9c3ac;box-shadow:0 .28vh .45vh #6034151f;
-   img{object-fit:cover;object-position:center 22%;background:#f7ede0}
+   & img{object-fit:cover;object-position:center 22%;background:#f7ede0}
    &:after{content:attr(data-code);position:absolute;bottom:.18vh;right:.35vh;letter-spacing:.05em;
      font:italic clamp(7px,1.08vh,15px)/1.1 "Atelier Roman";color:#845846}
    &:before{content:'';position:absolute;bottom:.55vh;left:.54vh;width:.4vh;height:.4vh;transform:rotate(45deg);background:#d4b088}

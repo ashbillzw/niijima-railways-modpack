@@ -6,10 +6,12 @@ import {wardrobeChoice} from './salon-choice.mjs';
 import {installDirections,installReelTabs} from './layout.mjs';
 const $=id=>document.getElementById(id);
 const icon=d=>'<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
+import {createFolio} from './fold.mjs';
 const thumb=item=>thumbURL(item.icon);
-const caption=item=>item.name||item.code.toUpperCase()+' · '+item.title;
+const caption=item=>item.name||item.code.toUpperCase()+' · '+item.title+(item.label?.includes('翼')?' · '+item.label:'');
 
 function thumbnail(b,item){
+  if(!item.icon&&item.sourceId)return;
   const img=new Image();
   img.alt='';img.draggable=false;
   const eye=item.outfits&&eyePosition(item.id);
@@ -206,6 +208,7 @@ export function initSalon({viewer,idols,load,aliases}){
   const rimPreview=params.has('frames');
   const requestedRim=params.get('frames')||params.get('rim');
   document.body.dataset.rim=rims.includes(requestedRim)?requestedRim:({mirror:'laurel',pin:'opal',pearl:'line'})[requestedRim]||'line';
+  const folio=createFolio({album,sheet,search,choose,finish:()=>{if(document.body.dataset.sheet==="full")open("");},thumbnail,caption,info,restoreCaption,active:()=>active,aliases});
   let hairPreference;
   const hairMode=new URLSearchParams(location.search).get('hair');
   const pairMode=['pair','compare'].includes(hairMode);
@@ -225,9 +228,9 @@ export function initSalon({viewer,idols,load,aliases}){
   const preview=params.get('album')?.toLowerCase();
   const variants=['a','b','c'];
   let edition=variants.includes(preview)?preview:'a';
-  let initial=rimPreview||variants.includes(preview);
+  let initial=['cast','dress'].includes(params.get('page'));
   const versions=$('albumVersions');
-  versions.hidden=!initial;
+  versions.hidden=true;
   function switchEdition(next){
     edition=next;
     album.dataset.edition=edition;
@@ -264,7 +267,7 @@ export function initSalon({viewer,idols,load,aliases}){
   }
   function clearHover(){
     sheet.querySelector('.pointed')?.classList.remove('pointed');
-    if(mode)info(display());
+    if(mode)restoreCaption();
   }
   sheet.onpointermove=hoverCard;
   sheet.onpointerleave=clearHover;
@@ -284,6 +287,7 @@ export function initSalon({viewer,idols,load,aliases}){
     }
     stopSpin();
     hideHint();
+    folio.close();
     mode=next;
     const on=!!mode;
     album.inert=!on;
@@ -314,14 +318,21 @@ export function initSalon({viewer,idols,load,aliases}){
   $('closeAlbum').onclick=()=>open('');
   document.addEventListener('keydown',e=>{
     if(mode&&!e.isComposing&&e.key==='Escape'&&!document.querySelector('dialog[open]')){
+      if(folio.dismiss()){e.preventDefault();return;}
       if(search.value){search.value='';search.lang='zh-CN';populate();}
       else open('');
       e.preventDefault();
     }
   });
   const display=()=>mode==='cast'?active.idol:active.outfit;
+  let captionTimer;
+  function restoreCaption(){
+    clearTimeout(captionTimer);
+    captionTimer=setTimeout(()=>{if(mode)info(display());},85);
+  }
   function info(item){
-    album.querySelector('output').textContent=caption(item);
+    clearTimeout(captionTimer);
+    const out=album.querySelector('output'), value=caption(item); if(out.textContent!==value)out.textContent=value;
     album.querySelector('footer small').textContent=item.name?item.en:active.idol.name;
   }
   // Keep the search field and the close button above the software keyboard.
@@ -342,7 +353,7 @@ export function initSalon({viewer,idols,load,aliases}){
     viewport.addEventListener('scroll',fitSearch);
   }
   function layout(){
-    if(!mode||!sheet.childElementCount)return;
+    if(mode!=='cast'||!sheet.childElementCount)return;
     if(getComputedStyle(sheet).overflowY==='auto'){
       // Compact sheets use their own auto-fill columns and variable-height groups.
       sheet.style.removeProperty('grid-template-rows');
@@ -375,6 +386,8 @@ export function initSalon({viewer,idols,load,aliases}){
   }
   new ResizeObserver(layout).observe(sheet);
   function populate(){
+    if(mode==='dress'){folio.populate();mark();return;}
+    sheet.style.gridTemplateRows='';
     const cast=mode==='cast';
     const items=(cast?idols:active.idol.outfits).filter(albumSearch(search.value,aliases));
     sheet.replaceChildren();
@@ -426,6 +439,7 @@ export function initSalon({viewer,idols,load,aliases}){
   function mark(){
     if(!mode)return;
     const selected=display();
+    if(mode==='dress'){folio.mark(selected,requested?.outfit);return;}
     for(const b of sheet.querySelectorAll('button[data-item]')){
       b.setAttribute('aria-pressed',b.dataset.item===selected.id);
       b.classList.toggle('pending',!!requested&&b.dataset.item===(mode==='cast'?requested.idol:requested.outfit).id);
@@ -435,7 +449,7 @@ export function initSalon({viewer,idols,load,aliases}){
   function sync(){
     if(!active)return;
     miniCast.reset(idols,active.idol);
-    miniDress.reset(active.idol.outfits,active.outfit);
+    miniDress.reset(folio.reel(active.idol.outfits,active.outfit),active.outfit);
     mark();
   }
   function reveal(){

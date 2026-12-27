@@ -21,7 +21,7 @@ body.studio.salon[data-edit=a]{
    #sampler{background:linear-gradient(90deg,var(--bg),#fffaf4 24%,#fcf9f3)}
    #album{padding-left:calc(var(--wing) + var(--rim));padding-right:var(--rim)}
    #albumLight{right:calc(var(--wing) + var(--rim))}
-   main:before{right:calc(-1 * var(--wing));background:radial-gradient(ellipse 70dvh 80% at 118dvh 45%,#fffdf8,#f6e9db 90%,#f0e1ce)}
+   & main:before{right:calc(-1 * var(--wing));background:radial-gradient(ellipse 70dvh 80% at 118dvh 45%,#fffdf8,#f6e9db 90%,#f0e1ce)}
    &:has(#stage.grid):not(.browsing){background:#eff0ed}
    #sampler #current h1{font-size:4.35dvh}
    #sampler #current h1.long{font-size:2.95dvh}
@@ -81,7 +81,7 @@ body.studio.salon[data-edit=a]:is([data-format=compact],[data-format=book],[data
    transform:translate(-50%,-50%) translate3d(calc(var(--pos)*81%),0,calc(var(--dist)*-32px)) rotateY(calc(-19deg*var(--pos)))
  }
  #sampler .film button[aria-pressed=true]{transform:translate(-50%,-50%);filter:none}
- main{min-width:0;min-height:0;margin-right:var(--edge-room)}
+ & main{min-width:0;min-height:0;margin-right:var(--edge-room)}
  #stage{inset:0;overflow:clip}
  #stage .backdrop{left:50%;width:min(49cqw,66cqh);inset-block:4.6% 4.2%}
  #viewPairs{--plate:min(17cqw,26cqh);--orb:clamp(32px,7.6cqh,60px)}
@@ -140,7 +140,7 @@ body.studio.salon[data-edit=a][data-format=compact]{
  }
  #sampler:before{display:none}
  #sampler .identity{align-self:center;container-type:inline-size}
- main{margin-block:var(--safe-t) var(--safe-b);--fit-width:.515;--fit-height:.845}
+ & main{margin-block:var(--safe-t) var(--safe-b);--fit-width:.515;--fit-height:.845}
  #stage .backdrop{width:min(50cqw,66cqh)}
  @media(max-height:519px),(max-width:759px){
    #sampler,#sampler:has(#hairPair:not([hidden])){grid-template-rows:minmax(0,26fr) minmax(0,35fr) minmax(0,39fr)}
@@ -179,7 +179,7 @@ body.studio.salon[data-edit=a][data-format=book]{
  grid-template-columns:minmax(0,1fr);
  grid-template-rows:var(--head) minmax(0,1fr) var(--dock);
  grid-template-areas:"brand" "view" "left";
- main{--fit-width:.515;--fit-height:.86;margin-left:var(--safe-l)}
+ & main{--fit-width:.515;--fit-height:.86;margin-left:var(--safe-l)}
  #sampler,#sampler:has(#hairPair:not([hidden])){
    grid-template-columns:28fr 36fr 36fr;grid-template-rows:minmax(0,1fr);
    padding:8px var(--safe-r) calc(6px + var(--safe-b)) var(--safe-l);
@@ -195,7 +195,7 @@ body.studio.salon[data-edit=a][data-format=book]{
  #stage .backdrop{width:min(50cqw,66cqh)}
  /* A tall folio has room above the sleeves for the upper two portraits. */
  @media(max-aspect-ratio:7/10){
-   main{--fit-width:.785;--fit-height:.745}
+   & main{--fit-width:.785;--fit-height:.745}
    #stage .backdrop{width:min(55cqw,60cqh);inset-block:6%}
    #viewPairs{--plate:min(15cqw,16cqh)}
    #viewPairs .viewPair{left:10.5%;top:16%}
@@ -222,7 +222,7 @@ body.studio.salon[data-edit=a][data-format=pocket]{
  .wordmark{--logo:min(calc(var(--head) - var(--safe-t)),max(26px,calc((100vw - 5 * clamp(38px,11vw,44px) - 42px - var(--safe-l) - var(--safe-r)) / 2.54)))}
  .wordmark #signature{gap:5px}
  .wordmark #signature:has(.swash) i{font-size:clamp(5px,calc(.129 * var(--logo)),8px);gap:4px}
- main{margin-inline:var(--safe-l) var(--safe-r);--fit-width:.935;--fit-height:.865}
+ & main{margin-inline:var(--safe-l) var(--safe-r);--fit-width:.935;--fit-height:.865}
  #stage .backdrop{width:min(86cqw,72cqh);inset-block:3.2% 3.3%}
  #stage .backdrop:after{inset:max(-6px,-2.7cqh)}
  #status,#error{left:50%;width:max-content;max-width:90%;font-size:13px}

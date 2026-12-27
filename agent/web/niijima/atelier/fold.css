@@ -1,0 +1,62 @@
+body.studio.salon[data-edit=a] #album:not([data-mode=dress]) .openPrints{display:none}
+body.studio.salon[data-edit=a] #album[data-mode=dress]{
+ grid-template-rows:8.35vh minmax(0,1fr) 6.6vh;
+ grid-template-columns:minmax(0,1fr);
+ padding-inline:1.72vw;
+ #contactSheet:not(:empty){display:block;overflow:auto;overscroll-behavior:contain;scrollbar-color:#d6b898 transparent;scrollbar-width:thin;position:relative;padding:0 .54vw 1.5vh 0;margin-right:-.83vw;border-top:1px solid #ebdaca;mask-image:linear-gradient(#000 98%,transparent)}
+ .band{padding:2.1vh .2vw 2.25vh 0}
+ .band+.band:before{top:0}
+ .band h3{width:4.75vw;align-self:flex-start;position:sticky;top:1.6vh;font-size:2.01vh;gap:.27vh;letter-spacing:.05em}
+ .collection{grid-template-columns:repeat(9,minmax(0,1fr));gap:1.78vh .69vw;grid-auto-rows:auto;padding-right:.28vw}
+ /* All transforms belong to the paper. Even its rotated corners are hit-transparent. */
+ #contactSheet button[data-item],.openPrints .printPick{
+    padding:0;background:transparent;overflow:visible;border:0;border-radius:0;box-shadow:none;
+    transform:none;animation:none;transition:none;
+ }
+ #contactSheet button[data-item]{width:100%;height:auto;aspect-ratio:.747;max-width:none;max-height:none}
+ #contactSheet button[data-item]:before,#contactSheet button[data-item]:after{content:none}
+ #contactSheet button[data-item]:is(.pointed,:focus-visible){transform:none;box-shadow:none;z-index:2}
+ #contactSheet button[data-item]:is(.pointed,:focus-visible) .printFace{
+    transform:translateY(-.24vh) scale(1.085);border-color:#ac875f;box-shadow:0 .7vh 1.2vh #4e22042b
+ }
+ .printFace{position:absolute;inset:0;display:block;pointer-events:none;box-sizing:border-box;
+    border:1px solid #d9c3ac;background:#fffefa;box-shadow:0 .28vh .45vh #6034151f;
+    padding:.36vh .36vh 2.17vh;container-type:inline-size;transition:transform .2s,box-shadow .2s}
+ #contactSheet button[data-item] img{background:radial-gradient(ellipse at 48% 39%,#fffbf3,#f2dfce);object-fit:cover;object-position:center 40%}
+ & button[aria-pressed=true] .printFace{outline:1px solid var(--sel);border-color:var(--sel)}
+ #contactSheet button[data-item].pending,.openPrints .printPick.pending{outline:none}
+ .pending .printFace{outline:1px dashed var(--sel)}
+ .printFace:before{content:'';position:absolute;display:block;left:6.5%;bottom:.84vh;width:min(.39vh,6%);aspect-ratio:1;background:#c39872;transform:rotate(45deg)}
+ [aria-pressed=true] .printFace:before{background:var(--sel)}
+ #contactSheet button[data-item].stacked .printFace{box-shadow:.22vh -.22vh 0 0 #fffaf2,.22vh -.22vh 0 1px #d0ad8b,.48vh -.48vh 0 0 #fff9f1,.48vh -.48vh 0 1px #dec1a1,0 .28vh .5vh #60341520}
+ .printID{position:absolute;bottom:.44vh;right:.43vh;color:#78503c;font:italic min(1.22vh,.69vw)/1.1 "Atelier Roman";letter-spacing:.035em;white-space:nowrap;pointer-events:none}
+ [aria-pressed=true] .printID{color:var(--sel)}
+ .longID .printID{
+    display:grid;grid-template-columns:auto auto;align-items:center;column-gap:.38em;
+    right:5.5%;bottom:.23vh;font-size:min(1.28vh,21cqw);line-height:.9;letter-spacing:0;
+    .seriesLetters{grid-row:1/3;letter-spacing:.045em}
+    .seriesNumber,.variantNumber{font-size:.79em;letter-spacing:.04em}
+    .seriesNumber{margin-right:.55em;color:#996640}
+    .variantNumber{justify-self:end}
+ }
+ #contactSheet .collection{transition:opacity .28s}
+ #contactSheet.unpacked .collection{opacity:.24}
+ #contactSheet.unpacked button[data-item][aria-expanded=true]{visibility:hidden}
+ .openPrints{position:absolute;z-index:8;isolation:isolate;pointer-events:auto}
+ .openPrints[inert]{pointer-events:none;z-index:7}
+ .openPrints:before{position:absolute;content:'';inset:calc(-1 * var(--pad));z-index:-1}
+ .openPrints .printPick{position:absolute;display:block;box-sizing:border-box;isolation:isolate}
+ .openPrints .printPick:before{content:'';position:absolute;inset:-.65vh -.28vw}
+ /* Split each gap at its midpoint. The tilted paper can never move this edge. */
+ .openPrints.fan .printPick:before{inset:-12% -.345vw}
+ .openPrints.fan .printPick:first-child:before{left:calc(-1 * var(--pad))}
+ .openPrints.fan .printPick:last-child:before{right:calc(-1 * var(--pad))}
+ .openPrints .printFace{box-shadow:0 .42vh .9vh #60341530,0 1px 2px #58332226}
+ .openPrints .originPrint{z-index:2}
+ .openPrints.fan .originPrint .printFace{scale:1.06}
+ .printPick img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 40%;pointer-events:none;background:radial-gradient(ellipse at 48% 39%,#fffbf3,#f2dfce)}
+ .openPrints .printPick:is(:focus-visible,:hover){z-index:3}
+ .openPrints .printPick:is(:focus-visible,:hover) .printFace{transform:translateY(-.28vh) scale(1.045);box-shadow:0 .62vh 1.15vh #58332238}
+}
+@media(prefers-reduced-motion:reduce){body.studio.salon[data-edit=a] #album[data-mode=dress] :is(.printFace,#contactSheet .collection){animation:none;transition:none}}
+body.studio.salon[data-edit=a] #dressStrip .film button img{background:radial-gradient(#fffcf6,#f5e6d6)}

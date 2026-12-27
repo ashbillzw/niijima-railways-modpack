@@ -1,0 +1,17 @@
+body.studio.salon[data-edit=a]:is([data-format=compact],[data-format=book],[data-format=pocket],[data-sheet=full]) #album[data-mode=dress][data-edition]{
+ grid-template-rows:auto minmax(0,1fr) auto;
+ padding-inline:max(var(--gutter),env(safe-area-inset-left)) max(var(--gutter),env(safe-area-inset-right));
+ #contactSheet:not(:empty){padding:8px 6px 18px;margin:0}
+ .band{padding:10px 0 16px}
+ .band h3{position:static;width:auto;font-size:clamp(15px,3.8cqw,20px)}
+ .band+.band:before{top:-2px}
+ .collection{grid-template-columns:repeat(auto-fill,minmax(min(100%,clamp(66px,12cqw,96px)),1fr));gap:clamp(11px,2.7cqw,18px);padding:0}
+ #contactSheet button[data-item]{
+    aspect-ratio:.747;padding:0;transform:none;outline:0;
+    &:is(.pointed,:focus-visible){transform:none}
+ }
+ .printFace{padding:3px 3px 19px}
+ .printFace:before{bottom:7px;width:4px}
+ .printID{font-size:min(12px,17cqw);bottom:3px;right:5px}
+ .longID .printID{font-size:min(12px,18cqw);bottom:2px}
+}
