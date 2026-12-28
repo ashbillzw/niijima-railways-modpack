@@ -1,5 +1,7 @@
 # YSM 模型与包服差异
 
+制作和审图先看 [YSM 制作与验收经验](YSM制作与验收经验.md)，派工用[新角色 YSM 制作流程](新角色YSM制作流程.md)。本文保留编号、模型来源、历史试装与包服差异。
+
 ## 2026-10-31 TrainResync 统一至 shared
 
 > 同日21:09更新：当前为1.6.0.l/test0008/pack-id 7。shared/mods引用随包升为l，新增shared/config/trainresync.json，railwayDataProtection=true；客户端包不带JSON，集成服务器无条件关闭保护。以下j/k描述保留为当日历史；尚未部署线上。
