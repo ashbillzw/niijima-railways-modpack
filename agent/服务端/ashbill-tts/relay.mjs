@@ -7,14 +7,12 @@ const unavailable=()=>Object.assign(Error('home_unavailable'),{status:503,code:'
 
 // A silent *probe* is the only transport failure that may authorize local CPU.
 // Once there is a reply, a timeout of the synthesis request never changes its owner.
-export async function chooseHome(probe,speech){
+export async function chooseHome(probe,forward){
   let state=await probe();
   if(state==='silent')state=await probe();
   if(state==='silent'||state==='disabled')return null;
   if(state!=='online')throw unavailable();
-  const result=await speech();
-  if(!result?.wav)throw unavailable();
-  return result;
+  return forward();
 }
 
 export function homeClient(cfg,file){
@@ -31,35 +29,39 @@ export function homeClient(cfg,file){
   if(token.length<32)throw Error('Invalid home project credential');
   function request(path,body,timeout,signal){
     return new Promise((ok,fail)=>{
-      const probe=!body;
+      const probe=path==='/health';
+      const limit=probe?8192:body?32*1024*1024:256*1024;
       let received=false;
-      const req=https.request(new URL(path,url),{ca,agent:false,signal,method:probe?'GET':'POST',
+      const req=https.request(new URL(path,url),{ca,agent:false,signal,method:body?'POST':'GET',
         headers:{authorization:'Bearer '+token,'content-type':'application/json'}},res=>{
         received=true;
         const chunks=[];
         let size=0;
         res.on('data',chunk=>{
           size+=chunk.length;
-          if(size>(probe?8192:9*1024*1024))res.destroy(unavailable());
+          if(size>limit)res.destroy(unavailable());
           else chunks.push(chunk);
         });
         res.on('error',()=>fail(unavailable()));
         res.on('end',()=>{
-          if(res.statusCode!==200){
-            if(res.statusCode===429)fail(Object.assign(Error('queue_full'),{status:429,code:'queue_full'}));
-            else fail(unavailable());
-            return;
-          }
           const data=Buffer.concat(chunks);
           if(probe){
+            if(res.statusCode!==200)return fail(unavailable());
             let state;
             try{state=JSON.parse(data)}catch{return fail(unavailable())}
             if(state?.service!=='ashbill-tts')return fail(unavailable());
             return ok(state.disabled===true?'disabled':'online');
           }
-          if(data.length<=44||data.toString('ascii',0,4)!=='RIFF'||data.toString('ascii',8,12)!=='WAVE'||
-             data.readUInt32LE(24)!==32000||data.readUInt32LE(40)!==data.length-44)return fail(unavailable());
-          ok({wav:data,engine:'home'});
+          // Preserve the upstream response. Never forward either side's credentials.
+          const type=res.headers['content-type']??'';
+          if(!/^(application\/json|audio\/[\w.+-]+)(;|$)/i.test(type)||!data.length)return fail(unavailable());
+          if(!body && res.statusCode===200){
+            try{
+              const list=JSON.parse(data)[path==='/v1/voices'?'voices':'data'];
+              if(!Array.isArray(list))return fail(unavailable());
+            }catch{return fail(unavailable())}
+          }
+          ok({status:res.statusCode,type,data,cache:res.headers['x-tts-cache']});
         });
       });
       const timer=setTimeout(()=>req.destroy(Object.assign(Error('timeout'),{code:'ETIMEDOUT'})),timeout);
@@ -73,13 +75,14 @@ export function homeClient(cfg,file){
       req.end(body);
     });
   }
-  return async (input,signal,voice=cfg.voice)=>{
+  return async (path,payload,signal)=>{
+    const speech=path==='/v1/audio/speech';
+    if(!speech&&path!=='/v1/voices'&&path!=='/v1/models')throw unavailable();
     let retry=false;
     return chooseHome(async()=>{
       if(retry)await wait(probeRetryMs,undefined,{signal});
       retry=true;
       return request('/health',null,probeTimeoutMs,signal);
-    },()=>request('/v1/audio/speech',JSON.stringify({input,model:'tts-1',voice,response_format:'wav'}),
-       cfg.timeoutSeconds*1000,signal));
+    },()=>request(path,speech?JSON.stringify(payload):null,speech?cfg.timeoutSeconds*1000:4000,signal));
   };
 }

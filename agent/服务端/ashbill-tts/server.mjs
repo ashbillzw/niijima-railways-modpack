@@ -93,6 +93,19 @@ async function body(req){
   }catch{throw fault(400,'invalid_json');}
 }
 let active=0;
+async function forward(path,data,signal,res){
+  const reply=await runtime.home(path,data,AbortSignal.any([signal,runtime.stopHome.signal]));
+  if(!reply)return false;
+  const headers={'Content-Type':reply.type,'Content-Length':reply.data.length};
+  if(data){
+    headers['X-TTS-Engine']='home';
+    if(['hit','miss','shared'].includes(reply.cache))headers['X-TTS-Cache']=reply.cache;
+    log('speech',{status:reply.status,engine:'home',cache:headers['X-TTS-Cache']});
+  }
+  res.writeHead(reply.status,headers);
+  res.end(reply.data);
+  return true;
+}
 const limits={requestTimeout:15000,headersTimeout:10000};
 async function handle(req,res){
   const started=Date.now(), controller=new AbortController();
@@ -104,12 +117,18 @@ async function handle(req,res){
   };
   try{
     const health=req.method==='GET' && req.url==='/health';
-    if(health&&!req.socket.encrypted) return json({ok:true,service:'ashbill-tts',pid:process.pid,...runtime.status()});
+    if(health&&!req.socket.encrypted) return json({ok:true,service:'ashbill-tts',pid:process.pid,...runtime.status(),active});
     const key=Buffer.from(req.headers.authorization??'');
     const accepted=req.socket.encrypted ? lanAuth : auth;
     if(!accepted.some(k=>key.length===k.length && timingSafeEqual(key,k))) throw fault(401,'unauthorized');
     if(health)return json({service:'ashbill-tts',disabled:cfg.lan.disabled===true,...runtime.status()});
     if(req.socket.encrypted&&cfg.lan.disabled===true)throw fault(503,'home_disabled');
+    if(runtime.home&&req.method==='GET'&&['/v1/models','/v1/voices'].includes(req.url)){
+      if(active>=cfg.maxPending*2)throw fault(429,'queue_full');
+      active++;
+      try{if(await forward(req.url,null,controller.signal,res))return}
+      finally{active--;}
+    }
     if(req.method==='GET' && req.url==='/v1/models')
       return json({object:'list',data:[...new Set(runtime.voices.map(v=>v.model))].map(id=>({id,object:'model',created:0,owned_by:'local'}))});
     if(req.method==='GET' && req.url==='/v1/voices')
@@ -121,6 +140,12 @@ async function handle(req,res){
       const data=await body(req);
       const {input,voice,model,response_format:format='mp3',speed=1}=data;
       if(Object.keys(data).some(k=>!['input','voice','model','response_format','speed'].includes(k))) throw fault(400,'unsupported_parameter');
+      // Route before local voice validation and cache lookup, including Japanese.
+      if(runtime.home){
+        if(await forward(req.url,data,controller.signal,res))return;
+        if(voice!==cfg.voice)throw fault(503,'voice_unavailable');
+        log('home_backup');
+      }
       const selected=runtime.voices.find(v=>v.id===voice);
       if(!selected){
         if(voice==='shizuka-zh') throw fault(503,'voice_unavailable');

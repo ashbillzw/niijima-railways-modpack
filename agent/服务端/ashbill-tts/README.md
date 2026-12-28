@@ -81,15 +81,15 @@ writeFileSync('station.wav',Buffer.from(await r.arrayBuffer()));
 - Python 3.11，两个隔离环境用 uv 的同一硬链接缓存安装 torch 和 torchaudio 2.10.0+cu128。千问用 qwen-tts 0.1.1、transformers 4.57.3、accelerate 1.12.0。model/ 存 [CustomVoice 1.7B](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice)，保留 speech_tokenizer 子目录。
 - Irodori 用 [v4 代码](https://github.com/Aratako/Irodori-TTS/tree/v4) 放 Irodori-TTS-4/，transformers 5.27.1、peft 0.22.0、torchcodec 0.10.0，dacvae、silentcipher 按 v4 的 uv.lock。model/ 用 [v4 Large](https://huggingface.co/Aratako/Irodori-TTS-v4-Large/tree/2e0c55428ce97268a507f1feeb2478f8d9148e8b) 含 tokenizer，codec/weights.pth 用 Aratako/Semantic-DACVAE-Japanese-32dim。以 hub/ 为 HF_HUB_CACHE 缓存 sony/silentcipher 的 44_1_khz/73999_iteration。每个演员目录 nailong、huolong、zhupai、kulou 放对应的 adapter_config.json、adapter_model.safetensors 和 reference.wav。更换底模须重新核对四组 LoRA。
 - 每次调度立即从已到达的请求中选择。默认优先当前底模，最多前移 3 位，被超过 2 次或已等 30 秒的请求禁止再被越过。任一阈值设为 0 恢复先进先出。已执行任务不会被打断。千问换音色、Irodori 换 LoRA 和乌冬切语言均复用各自进程。缓存命中不切换。常驻启动预热乌冬，之后保留最近加载的引擎。新引擎加载上限为 120 秒，计入生成超时。
-- 宿主机中转更新代码后，按实际可用性在 home 下启用 qwen、irodori 和 mandarin 布尔项。仅乌冬日语可用宿主机 CPU 备用。其他音色在家中停用或离线时返回 503，不改用别人的声音。排队、满载、鉴权错误和提交后超时均不切 CPU。旧中转未更新时仍仅支持原有条目。
+- 自 2026-12-29 起，专服中转在线时透传家中 API 的音色和模型目录。所有合成请求（包括乌冬日语）都先转发到家中，沿用家中的校验、排队和缓存。旧中转的 qwen、irodori、mandarin 开关不再限制家中的目录。
 - `node lab/check-queue.mjs` 验证列表、重排、公平性、取消与合并。配合 check-idle.mjs、check-route.mjs、check-home.mjs 检查保温和中转策略。
 
 ## 启用普通话（C69）
 
 1. Windows 的 `config.local.json` 保留 `"voice": "shizuka"`，引擎用 `auto` 或 `graph`。设置 `"zhRoot": "../GakuNavi/test-zh"`，按实际位置调整。相对路径从配置所在目录起算。该私有目录需有 `bert/{config.json,vocab.txt,pytorch_model.bin}` 和 `deps/`（cn2an 0.5.24、proces 0.1.7、pypinyin 0.56.0，也可安装在语音环境里）。拼音映射复用 `voiceRoot/GPT-SoVITS/GPT_SoVITS/text/opencpop-strict.txt`。服务不启动 GakuNavi，也不会在线下载权重。
 2. 中日语共用现有静香声学模型和同一 HTTP 地址。中文前端沿用 GakuNavi 的 test-zh/render.py 方案，首次中文请求才加载本地 BERT。只给正文的中文音素附加 BERT 特征，日语参考音和日文请求保持原逻辑。日语 readings 词典不作用于中文。中文使用汉字、阿拉伯数字和常用标点，拉丁字母等混写会返回 422。多音字和较长句子建议试听。
-3. 若经宿主机转发，两端均须更新。先确认家中直连能合成中文，再在中转配置的 `home` 对象内设 `"mandarin": true`。重启对应服务后查 `GET /v1/voices`，用 `voice: "shizuka-zh"` 合成。也可在本机服务目录执行 `./speak.ps1 -Voice shizuka-zh -Text "列车即将到达新岛站，请从左侧车门下车。" -OutFile station-zh.wav`。
-4. 未配置中文时接口只列日语，中文请求返回 503。家中 GPU 不可用或正在回退 CPU 时，新中文合成也返回 503。日语导出的 ONNX 无法输入 BERT 特征，因此两端都不将中文改送日语 CPU。已缓存的中文仍可按原 voice 命中。
+3. 经宿主机中转时，核对两端已鉴权的 GET /v1/voices 和 GET /v1/models 响应是否逐字节一致，再请求 shizuka-zh。确认实际推理后端需查家中服务，宿主机响应的 X-TTS-Engine: home 只表示由家中应答。
+4. 未配置中文时接口只列日语，中文请求返回 503。家中 GPU 不可用或正在回退 CPU 时，新中文合成也返回 503。日语导出的 ONNX 无法输入 BERT 特征，因此两端都不将中文改送日语 CPU。家中 API 的中文缓存仍可命中。家中停用或不可达时，专服只提供乌冬日语，其他音色返回 503。
 
 2026-12-21 仅在隔离回环实例验证，未改动日常服务或线上部署。RTX 4090 中文首条报站约 9.67 秒生成 3.32 秒音频。模型已加载时，20 字中文短句重复 20 次的单次请求约 3.94 秒生成 73.02 秒 WAV。单次观测不代表任意 400 字耗时。相同正文「東京。」中日分别首次生成、后续各自命中。401 字返回 413。未配置中文、缺失模型目录、CPU 模式均只列日语，中文请求返回 503。测试脚本 `node lab/check.mjs`、`node lab/check-idle.mjs`、`node lab/check-route.mjs` 和 `node lab/check-home.mjs` 通过，覆盖队列、转码、回收、日语 CPU 回退、中文拒绝回退及 TLS 回环转发。测试样本位于工作目录 `tmp/c13run/zh/`，不随源码发布。
 

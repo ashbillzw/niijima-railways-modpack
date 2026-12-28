@@ -88,7 +88,8 @@ export class Runtime {
       this.stopHome=new AbortController();
       this.retention=0;
     } else if(cfg.role && cfg.role!=='standalone')throw Error('invalid role');
-    this.voices=catalog(cfg,file);
+    // In relay mode this catalog is only the offline CPU fallback.
+    this.voices=catalog(this.home?{...cfg,home:{}}:cfg,file);
     this.queue=[];
     this.limits={ahead:3,skips:2,waitMs:30000,...cfg.reorder};
     for(const n of Object.values(this.limits))
@@ -101,12 +102,7 @@ export class Runtime {
   async run(text,voice) {
     const cfg=this.cfg;
     const zh=voice==='shizuka-zh';
-    if(this.home){
-      const result=await this.home(text,this.stopHome.signal,voice);
-      if(result)return result;
-      if(voice!==cfg.voice)throw fault(503,'voice_unavailable');
-      log('home_backup');
-    }
+    if(this.home && voice!==cfg.voice)throw fault(503,'voice_unavailable');
     // The JP ONNX export takes only phoneme IDs. Never retry Mandarin without BERT.
     if(zh && this.retryAfter>Date.now())throw fault(503,'voice_unavailable');
     const engine=family(voice);
