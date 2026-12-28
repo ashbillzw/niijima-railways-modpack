@@ -196,6 +196,38 @@ ServerEvents.loaded(event => {
 }
 
 
+function Test-ServerList($Pack) {
+    $path = Join-Path $Pack 'overrides/servers.dat'
+    if (Test-Path -LiteralPath ($path + '_old')) { throw 'Remove servers.dat_old from the pack.' }
+
+    # Minecraft 1.20.1 writes an uncompressed NBT list of compounds with byte/string fields.
+    $reader = [IO.BinaryReader]::new([IO.File]::OpenRead($path))
+    function Read-NbtString {
+        $size = 256 * $reader.ReadByte() + $reader.ReadByte()
+        return $Utf8.GetString($reader.ReadBytes($size))
+    }
+    try {
+        if ($reader.ReadByte() -ne 10 -or (Read-NbtString) -ne '' -or
+            $reader.ReadByte() -ne 9 -or (Read-NbtString) -cne 'servers' -or $reader.ReadByte() -ne 10) {
+            throw 'Unexpected servers.dat format.'
+        }
+        $count = [Net.IPAddress]::NetworkToHostOrder($reader.ReadInt32())
+        for ($i = 0; $i -lt $count; $i++) {
+            while (($tag = $reader.ReadByte()) -ne 0) {
+                $key = Read-NbtString
+                if ($tag -eq 8 -and $key -cne 'hidden') { [void](Read-NbtString); continue }
+                if ($tag -ne 1) { throw "Unexpected servers.dat field type $tag." }
+                if ($reader.ReadByte() -ne 0 -and $key -ceq 'hidden') {
+                    throw 'Remove hidden connection history from pack/overrides/servers.dat.'
+                }
+            }
+        }
+        if ($count -lt 1 -or $reader.ReadByte() -ne 0 -or $reader.BaseStream.Position -ne $reader.BaseStream.Length) {
+            throw 'Unexpected servers.dat contents.'
+        }
+    } finally { $reader.Dispose() }
+}
+
 function Compress-Pack($Pack, $Name, $Work) {
     $archive = Join-Path $Work 'pack.zip'
     Push-Location -LiteralPath $Pack
@@ -342,6 +374,7 @@ function Build-Pack($Commit, $Suffix, $Label, [string]$Kind) {
             }
         }
         if ($Suffix -ne '.f' -and (!$Commit -or $Suffix -in @('', '.m'))) { Test-MigrationDefaults $pack }
+        Test-ServerList $pack
         Compress-Pack $pack $name $work
         if ($Kind -eq 'test') { [IO.File]::WriteAllText($sequencePath, [string]$sequence, $Utf8) }
     } finally {
