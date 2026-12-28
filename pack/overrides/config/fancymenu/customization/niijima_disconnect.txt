@@ -1,0 +1,39 @@
+type = fancymenu_layout
+
+layout-meta {
+  identifier = pause_screen
+  render_custom_elements_behind_vanilla = false
+  last_edited_time = 1798445236278
+  is_enabled = true
+  randommode = false
+  layout_index = 1
+  [loading_requirement_container_meta:332c69fc-226e-41eb-b815-4ae4569a876e-1798445236278] = [groups:][instances:31320cdf-64f8-4a91-9845-18326558e963-1798445236278;]
+  [loading_requirement:fancymenu_visibility_requirement_is_server_ip][requirement_mode:if][req_id:31320cdf-64f8-4a91-9845-18326558e963-1798445236278] = {"placeholder":"current_server_ip","values":{}}
+}
+
+vanilla_button {
+  element_type = vanilla_button
+  instance_identifier = pause_disconnect_button
+  anchor_point = vanilla
+  is_hidden = true
+}
+
+element {
+  element_type = custom_button
+  instance_identifier = ea0213e1-4476-4077-bf4a-57039730edaa-1798445236278
+  anchor_point = element
+  anchor_point_element = pause_disconnect_button
+  x = 0
+  y = 0
+  width = 204
+  height = 20
+  navigatable = true
+  label = {"placeholder":"local","values":{"key":"menu.disconnect"}}
+  hoverlabel = {"placeholder":"local","values":{"key":"menu.disconnect"}}
+  element_loading_requirement_container_identifier = 19a18a00-5a01-47a8-a06b-24a21e596838-1798445236278
+  [loading_requirement_container_meta:19a18a00-5a01-47a8-a06b-24a21e596838-1798445236278] = [groups:][instances:82d47184-ac11-43d8-b01f-b4dc08dae5ed-1798445236278;]
+  [loading_requirement:fancymenu_visibility_requirement_is_button_active][requirement_mode:if][req_id:82d47184-ac11-43d8-b01f-b4dc08dae5ed-1798445236278] = pause_disconnect_button
+  button_element_executable_block_identifier = 7cafbbaa-023d-4966-99d6-d8ea314704b5-1798445236278
+  [executable_action_instance:2a1d4f77-a691-48c1-85fb-8dc04faa9e8f-1798445236278][action_type:disconnect_server_or_world] = title_screen
+  [executable_block:7cafbbaa-023d-4966-99d6-d8ea314704b5-1798445236278][type:generic] = [executables:2a1d4f77-a691-48c1-85fb-8dc04faa9e8f-1798445236278;]
+}
