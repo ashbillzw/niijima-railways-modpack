@@ -7,6 +7,14 @@
 | 创造测试服 | [train-cn.json](train-cn.json) | 18798 |
 | 主服 | [create-cn.json](create-cn.json) | 18797 |
 
+## 2026-12-29 · beta12 之后的服务端更新
+
+行先 1.6.0.fs 将刻盘发往 /v1/audio/speech 的请求超时由 100 秒调到 180 秒，制盘任务总限时仍为 240 秒。与 fr 比较，仅 DiscMedia.class 改变，刻盘协议仍为 2。两服使用 fs，公网仍为 beta12（主表 231），无需更新客户端。本机 test0224 登记为 232，已核对 options.txt 对应 .159。
+
+家中及专服备用的乌冬加载上限与另外两个模型统一，worker 最长 119 秒，外层最多等 120 秒，均受请求剩余时间限制。家中冷启加载 40.57 秒，中文合成共 43.09 秒。专服目录与家中一致，隔离断开上游测试时日语可用、中文返回 503。
+
+先创造服后主服，停前均为 0 人，已核对存盘、启动、铁路保护、接口无票据 PUT 返回 403、原配置及看门狗恢复。未在游戏内实刻。两服 fs 的 SHA-256 为 a5dac6df87d03aca7ff40b0b9cd724995660e7a495fc7d37f3d1660be61990b3。回退模组可从整合包 57af4e3 取 fr，按停服流程逐服替换。
+
 ## 2026-12-29 · beta12 现场
 
 两服各用独立的 TTS 项目凭据，保留 /etc/niijima 和 /var/lib/ashbill-tts/projects.json 的访问限制。模板中 ffmpeg 在现场改指 /opt/niijima-disc/ffmpeg，使用 BtbN FFmpeg n8.1 Linux x64 LGPL 构建，归档 SHA-256 为 fd009d20837ae713255206de2a9401e288e5e736cc04a91657f519bd5ab4e41c。系统的 FFmpeg 缺少 fd 输入，未替换。Nginx 在原 25572 HTTPS 站点加载 /etc/nginx/snippets/niijima-discs.conf。更新前的站点配置与非仓库版 relay.mjs 留在专服 /var/backups/niijima-disc-abcff39，旧 server.mjs、runtime.mjs 可按 d83635f 恢复。

@@ -117,7 +117,7 @@ export class Runtime {
           if(this.stopping) throw fault(503,'stopping');
           const start=Date.now();
           this.worker=new Worker(cfg,this.file,mode);
-          await this.worker.read(Math.max(1, Math.min(engine==='sovits'?45000:120000,deadline-Date.now())));
+          await this.worker.read(Math.max(1, Math.min(120000,deadline-Date.now())));
           log('loaded',{mode,ms:Date.now()-start});
         }
         const wav=await this.worker.read(Math.max(1,deadline-Date.now()),zh||engine!=='sovits' ? {voice,text} : text);

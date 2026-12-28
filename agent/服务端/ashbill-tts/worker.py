@@ -22,7 +22,7 @@ def watchdog(seconds):
 
 mode = sys.argv[2]
 extra = mode in ('qwen','irodori')
-timer = watchdog(min(cfg['timeoutSeconds'],119) if extra else 44)
+timer = watchdog(min(cfg['timeoutSeconds'],119))
 if (extra or mode in ('graph','native')) and os.environ.get('CUDA_VISIBLE_DEVICES') in ('','-1'):
     sys.exit(3)
 if extra:
