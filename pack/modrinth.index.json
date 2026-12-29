@@ -387,6 +387,17 @@
       "fileSize": 223428
     },
     {
+      "path": "mods/create_vvvf_simulator-forge-1.2.1.jar",
+      "hashes": {
+        "sha1": "651a16a5582a14a874dd696f20cebc064e5db750",
+        "sha512": "93cf2fcf56d3a99c0643a26e8fa106d7c21e15f586a50ddfc646b246801e80fb79933703505201b7c3c9437e435a7b72e115e5a80405dbb8cc26fd35af1b24c8"
+      },
+      "downloads": [
+        "https://cdn.modrinth.com/data/dIViflGZ/versions/SdLK3fba/create_vvvf_simulator-forge-1.2.1.jar"
+      ],
+      "fileSize": 861527
+    },
+    {
       "path": "mods/Crystal-Clear-2.1-Beta-forge.jar",
       "hashes": {
         "sha1": "90f0a118263a91661e58b2c56acccbbcf8afdc1c",
