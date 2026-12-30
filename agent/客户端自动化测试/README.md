@@ -44,6 +44,8 @@ python ./run.py 88 --launcher $exe --offline-name NiijimaTest --heap-mib 6144 --
 
 2026-12-09 起，启动器读取本轮 `.niijima-test/request.json`，校验 `run` 为有效的非空 UUID 后默认后台启动。它仅为本次游戏传入 1600×900 窗口尺寸和 `-Dniijima.background=true`，并跳过首页的游戏窗口置前。TrainResync 1.6.0.ct 据此跳过启动时的全屏切换和加载页、开屏视频、标题页的主动置前。游戏内测试模组仍按请求执行步骤。窗口设置无需临时改写或恢复，主音量按上方规则处理。
 
+**2026-12-31 后台运行更新。** 本机开发版 `install-niijima/jars/NewLaunch.jar` 已从首次显示时置底改为在建窗前隐藏窗口，并拦截 GLFW 的聚焦、光标定位及捕获请求。由启动器执行 `run.py` 时沿用原命令。临时脚本直接启动 Java 客户端时，从本目录的 [background.py](background.py) 导入 `background_jvm_args`，使用 `[javaw, *background_jvm_args(), "@run.args"]`。独立部署可传入新版 JAR 路径。多次启动共用一份保护代码，每个进程加载一次。已有脚本直接传了旧临时代理时，应换掉原参数。详见[鼠标调查与验收](后台测试鼠标捕获-20261231.md)。
+
 需要观察普通启动行为时给 `run.py` 加 `--foreground`，它会在请求顶层写入 `"background": false`。任务、内存限制和结果收集仍生效。手动启动没有请求的紫色实例也沿用普通窗口设置。新版脚本要配套新版启动器及 TrainResync 使用，旧版本搭配不能保证后台行为。
 
 此前 test0143 的验证使用环境变量和配置文件临时覆盖，现已由上述流程取代。2026-12-09 用本地新版启动器安装并运行 test0144（pack-id 141），日志确认启动时跳过了保存为 true 的全屏选项。实机结果 1600×900，100 步通过，退出后仍为 `fullscreen:true`、`OverrideWindow=false`、854×480。游戏及启动器均退出。工作目录证据在 `tmp/background-verified/1e168f87-0469-4c63-bb58-e66b3657c83d/`。默认和前台两种请求都通过脚本模拟检查。未实测前台分支。事后核对同目录 `launcher-focus.txt` 与 `pid`，启动器在 +5.976 秒观察到 PID 10384 的 GLFW 窗口进入前台。时间与 Forge 早期窗口显示吻合，早于 TrainResync 跳过启动全屏。该观察器不区分自动激活和手动点击，首次成功记录后即停止。100 步断言未覆盖桌面焦点，不能视作全程后台验证通过。
