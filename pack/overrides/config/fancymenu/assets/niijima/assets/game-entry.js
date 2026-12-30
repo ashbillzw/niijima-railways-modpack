@@ -13,15 +13,11 @@ const endpoints = [
 const panel = container.querySelector('#screen-slot');
 const mapImage = new URL('game-entry-map.jpg', document.currentScript.src).href;
 const messages = {
-  zh: ['连接中', '未能连接', '停服维护', '退出游戏', '确认退出游戏'],
-  en: ['Connecting', 'Cannot connect', 'Maintenance', 'Quit game', 'Confirm quit'],
-  ja: ['接続中', '接続できません', 'メンテナンス中', 'ゲームを終了', '終了を確認']
+  zh: ['连接中', '未能连接', '退出游戏', '确认退出游戏'],
+  en: ['Connecting', 'Cannot connect', 'Quit game', 'Confirm quit'],
+  ja: ['接続中', '接続できません', 'ゲームを終了', '終了を確認']
 };
-const [connecting, failed, maintenance, exitLabel, quitLabel] = messages[document.documentElement.lang.split('-')[0]] || messages.zh;
-const icons = {
-  normal: 'M12 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0M2 20v-2a7 7 0 0 1 14 0v2M15 5a3 3 0 0 1 0 6m3 3a6 6 0 0 1 4 6',
-  stop: 'M14 2a6 6 0 0 0-6 8L2 16a3.5 3.5 0 0 0 5 5l6-6a6.8 6.8 0 0 0 8-8l-4 4-4-1-1-4 4-4z'
-};
+const [connecting, failed, exitLabel, quitLabel] = messages[document.documentElement.lang.split('-')[0]] || messages.zh;
 const rooms = { 主服:{id:'create-cn'}, 测试服:{id:'train-cn'} };
 const readings = {};
 let choices = {}, portrait, renderTimer, scrollFrame;
@@ -48,7 +44,7 @@ function cardArtwork(server, position) {
       <text y="91" stroke="currentColor" stroke-width="1.1" paint-order="stroke fill">${server}</text>
     </g>
     <svg y="113" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
-      <path class="access-icon" stroke-linejoin="round"/>
+      <path stroke-linejoin="round" d="M12 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0M2 20v-2a7 7 0 0 1 14 0v2M15 5a3 3 0 0 1 0 6m3 3a6 6 0 0 1 4 6"/>
     </svg>
     <svg x="30" y="108" width="320" height="30"><text class="players" y="22" font-size="14"></text></svg>
     ${rows}
@@ -204,8 +200,6 @@ function render() {
     const hold = waiting && elapsed < 1000;
     if (hold) next = Math.min(next, 1000 - elapsed);
     card.dataset.access = mode;
-    card.querySelector('.access-icon').setAttribute('d', icons[mode === 'stop' ? 'stop' : 'normal']);
-    if (mode === 'stop') room.population = null;
     let pending = false;
     for (const row of card.querySelectorAll('.route')) {
       const id = row.dataset.node;
@@ -216,7 +210,7 @@ function render() {
       if (!sample && elapsed < probeTimeout) next = Math.min(next, probeTimeout - elapsed);
       if (!valid && waiting && elapsed < 4000) next = Math.min(next, 4000 - elapsed);
       // Keep the last count across failed probes, never the latency used for routing.
-      if (valid && !hold && mode !== 'stop' && sample.players != null &&
+      if (valid && !hold && sample.players != null &&
           sample.sampledAt > (room.population?.sampledAt ?? 0)) room.population = sample;
       pending ||= probing;
       const value = mode === 'stop' ? '' : probing ? null : valid ? sample.ms + ' ms' : failed;
@@ -234,8 +228,7 @@ function render() {
       if (remaining > 0) next = Math.min(next, remaining);
       else room.population = null;
     }
-    const caption = mode === 'stop' ? maintenance : room.population?.players;
-    showReading(card.querySelector('.players'), caption, pending);
+    showReading(card.querySelector('.players'), room.population?.players, pending && mode !== 'stop');
     card.querySelector('.automatic text').textContent = choices[server] ? '进入 ' + choices[server] : '自动选择节点';
   }
   if (visible && Number.isFinite(next)) renderTimer = setTimeout(render, Math.max(1, Math.ceil(next)));

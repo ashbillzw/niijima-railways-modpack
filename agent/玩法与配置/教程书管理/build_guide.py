@@ -63,13 +63,18 @@ def lines(text):
 
 
 # 指定条目按全稿段落分页，从第 0 段计。表格算一段。
-PAGE_STARTS = {"joining": (1,), "mail": (1,), "shop": (2,), "doors": (2, 4, 5, 6)}
+PAGE_STARTS = {"joining": (1,), "mail": (1,), "shop": (2,), "doors": (2, 4, 5, 6),
+               "blueprints": (2,), "automation": (1,)}
 LINE_STARTS = {
     "joining": ("QQ ", "需要一位老玩家", "并输入 ", "调整生存模式", "提供一些",
                 "方便熟悉", "也避免出现", "「熊孩子」", "只要尊重", "不要故意破坏"),
     "mail": ("点击邮箱按钮", "领取附件", "所有在线玩家"),
     "shop": ("获得随机稀有度", "待奖池制作完成后", "可以抽取奖品"),
-    "doors": ("按行驶方向算", "停车时按进站方向算", "（折返站也一样）"),
+    "doors": ("按行驶方向算", "停车时按进站方向算", "（折返站也一样）",
+              "且时刻表要求开门", "时刻表要求开门，", "满足其一即可"),
+    "courier": ("加编号可接单", "报酬和送达坐标", "到主世界的指定坐标交单"),
+    "automation": ("水、牛奶和药水", "按液量输出", "空锅为 0", "检测信号从", "空锅也输出"),
+    "blueprints": ("窗、额外形状", "餐饮、招牌、生物"),
 }
 
 
@@ -97,14 +102,33 @@ def pages(entry, body, inline):
                     rows.append("$(br)".join(f"$(bold){label}$() {value}"
                                              for label, value in zip(labels, row, strict=True)))
                 blocks.append("$(br2)".join(rows))
-            elif (entry, labels[0]) in {("shop", "礼盒"), ("doors", "触发条件")}:
+            elif entry == "automation":
+                # 中文状态名和全角空格均为 9 px，表头只换色，避免粗体改变列宽。
+                rows = [labels, *map(cells, data)]
+                width = max(len(state) for state, _ in rows) + 1
+                signal_rows = [state.ljust(width, "　") + signal for state, signal in rows]
+                signal_rows[0] = f"$(#854122){signal_rows[0]}$()"
+                blocks.append("$(br)".join(signal_rows))
+            elif entry == "fuel":
+                # 燃料名长短不同，倍率紧跟对应的效率标签，保留原稿的加粗。
+                rows = [f"$(bold)$(#854122){labels[0]}$()"]
+                for name, *values in map(cells, data):
+                    rows.append(f"$(bold){name}$()")
+                    rows.extend(f"{label} {value}" for label, value in zip(labels[1:], values, strict=True))
+                blocks.append("$(br)".join(rows))
+            elif entry in {"starter", "shop", "announcements", "doors", "courier", "jam", "blueprints"}:
                 title = "$(bold)$(#854122)" + "  ".join(labels) + "$()"
                 rows = []
-                for name, value in map(cells, data):
+                for name, *details in map(cells, data):
                     if entry == "shop":
-                        value += f"  $(c:/商店 {SHOP_KEYS[name]})[购买]$(/c)"
-                    rows.append(f"$(bold){name}$()$(br){value}")
-                blocks.append("$(br2)".join([title, *rows]))
+                        details[0] += f"  $(c:/商店 {SHOP_KEYS[name]})[购买]$(/c)"
+                    if entry != "courier":  # 指令已有颜色标记
+                        name = f"$(bold){name}$()"
+                    rows.append("$(br)".join([name, *details]))
+                gap = "$(br)" if labels[0] in {"车门模式", "硬币"} else "$(br2)"
+                # 美团目录左页只容纳 12 行。保留组间空行，表头后直接接第一条指令。
+                after_title = "$(br)" if entry == "courier" else gap
+                blocks.append(title + after_title + gap.join(rows))
             else:
                 title = "$(bold)" + "　".join(labels) + "$()"
                 blocks.append("$(br)".join([title] + ["　".join(cells(d)) for d in data]))
@@ -158,13 +182,20 @@ def generate():
         category, icon, entries = CHAPTERS[title]
         # 第六章有独立导语。其他章在目录左侧摘录首段，条目仍可独立阅读。
         preview = intro.strip() or sections[0].split("\n\n")[1]
-        files[f"categories/{category}.json"] = dict(name=title, icon=item_id(icon),
-            sortnum=i, description="$(br2)".join(map(inline, preview.split("\n\n"))))
         for j, section in enumerate(sections):
             name, body = section.split("\n", 1)
             entry, item = entries[name].split()
+            content = pages(entry, body, inline)
+            if j == 0:
+                # 首段是表格时，目录直接复用已经排好的首页，避免露出 Markdown 分隔符。
+                if preview.startswith("|"):
+                    description = content[0]["text"]
+                else:
+                    description = "$(br2)".join(map(inline, preview.split("\n\n")))
+                files[f"categories/{category}.json"] = dict(name=title, icon=item_id(icon),
+                    sortnum=i, description=description)
             files[f"entries/{entry}.json"] = dict(name=name, category="yukisaki:" + category,
-                icon=item_id(item), sortnum=j, read_by_default=True, pages=pages(entry, body, inline))
+                icon=item_id(item), sortnum=j, read_by_default=True, pages=content)
         if len(sections) != len(entries):
             raise ValueError(f"章节数量不匹配 {title}")
     if len(files) != len(anchors) or len(chapters) != len(CHAPTERS):

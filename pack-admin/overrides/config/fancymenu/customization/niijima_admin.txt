@@ -36,14 +36,15 @@ element {
   auto_sizing_base_screen_width = 3840
   auto_sizing_base_screen_height = 2160
   sticky_anchor = false
-  anchor_point = mid-centered
+  anchor_point = top-left
   x = 0
-  y = 0
+  y = 26
   width = 250
   height = 250
+  advanced_height = {"placeholder":"calc","values":{"expression":"{"placeholder":"guiheight","values":{}}-26","decimal":"false"}}
   stretch_x = true
-  stretch_y = true
-  stay_on_screen = true
+  stretch_y = false
+  stay_on_screen = false
   element_loading_requirement_container_identifier = 0233f4d0-6c6d-429f-97b1-0ee8d6aa2452
   [loading_requirement_container_meta:0233f4d0-6c6d-429f-97b1-0ee8d6aa2452] = [groups:][instances:]
   enable_parallax = false
@@ -54,4 +55,21 @@ element {
   load_once_per_session = false
   in_editor_color = #FFC800FF
   layer_hidden_in_editor = false
+}
+
+element {
+  element_type = custom_button
+  instance_identifier = a726fb87-7b44-49e8-a6c7-b5b3c19e88f3-1798671600000
+  custom_element_layer_name = 返回
+  anchor_point = top-left
+  x = 6
+  y = 3
+  width = 64
+  height = 20
+  navigatable = true
+  label = {"placeholder":"local","values":{"key":"gui.back"}}
+  hoverlabel = {"placeholder":"local","values":{"key":"gui.back"}}
+  button_element_executable_block_identifier = 1541f440-2c37-4869-a803-c51570878a97-1798671600000
+  [executable_action_instance:b57cc9af-0ca1-4c3c-8599-1bc70f46eba7-1798671600000][action_type:back_to_last_screen] =
+  [executable_block:1541f440-2c37-4869-a803-c51570878a97-1798671600000][type:generic] = [executables:b57cc9af-0ca1-4c3c-8599-1bc70f46eba7-1798671600000;]
 }

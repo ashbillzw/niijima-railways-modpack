@@ -35,7 +35,8 @@
               "@201-216",
               "220",
               "@229-230",
-              "@232-233"
+              "@232-233",
+              "@236-238"
             ],
             "file": "ashbill/migration/options.txt.defaults.159"
           },
@@ -97,7 +98,8 @@
               "227",
               "228",
               "231",
-              "234"
+              "234",
+              "235"
             ],
             "file": "ashbill/migration/options.txt.defaults.217"
           },
@@ -114,7 +116,8 @@
               "10",
               "11",
               "12",
-              "13"
+              "13",
+              "14"
             ],
             "file": "ashbill/migration/options.txt.defaults.admin.1",
             "channel": "admin"

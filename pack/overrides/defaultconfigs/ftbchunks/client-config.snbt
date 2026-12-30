@@ -188,7 +188,7 @@
 		# Changes the maps X offset from it's origin point. When on the Left, the map will be pushed out from the left, then from the right when on the right.
 		# Default: 0
 		# Range: -∞ ~ +∞
-		position_offset_y: 0
+		position_offset_y: 15
 		
 		# Size minimap proportional to screen width (and scale)
 		# Default: true
