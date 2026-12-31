@@ -65,3 +65,9 @@ TrainResync 1.6.0.bj 已实现上述右上角 HUD。客户端按 Numismatics 币
 
 二次审计核对了分角色情况、只读账户查询、金额折算、零余额布局及 F1/F3 条件。Forge 47.2.0 的 consumerMainThread 已调用 setPacketHandled(true)，本版回调内重复调用一次，可省去。Gradle build 和现有检查通过。普通包、测试包和两服共享引用已更新，本机启动器索引已登记 1.6.test0072（master/69）。专服存取款、退服换号、右上角布局及显隐仍待游戏内实测。
 2026-11-18 后续构建：TrainResync 1.6.0.bk 已包含余额回调精简，Gradle assemble 成功，普通包及本地测试包 1.6.test0074（master/71）已生成。两服共享 JAR 引用已更新，未进行游戏内验收。
+
+### 2026-12-30 · 小地图与余额显示
+
+本次本地调整取代上文的加号排版。行先 `currency/CurrencyHud.java` 去掉现金与银行余额之间的加号，保留 6 像素间距、金额及负号，银行余额为零仍只显示现金。JDK 17 单类编译通过，隔离模拟绘制核对零、正负数、整型上下界及 F1/F3 和配置显隐。未进游戏，待本批工单统一构建行先并换入客户端包。
+
+`pack/overrides/defaultconfigs/ftbchunks/client-config.snbt` 仅改 `minimap.position_offset_y` 从 0 到 15。核对 beta14 三版与 FTB Chunks 2001.3.8、FTB Library 2001.2.13，右上角地图向下偏移。仅缺少 `local/ftbchunks/client-config.snbt` 时复制预设，原地更新保留已有配置（含 0）。当前启动器跨实例的 `mergeFtbMaps` 仅迁移 `local/ftbchunks/data`，目标缺配置时采用新预设。
