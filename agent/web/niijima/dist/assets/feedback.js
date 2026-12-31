@@ -20,6 +20,7 @@ let settings = { messages: {} };
 const configURL = new URL('../config/site.json', import.meta.url);
 let endpoint = null;
 const drafts = {};
+const names = {};
 function updateEndpoint() {
   endpoint = uploadEndpoint(type === 'journal' ? settings.journalUploadUrl : settings.uploadUrl, configURL);
   availability.textContent = endpoint ? '' : message('unavailable');
@@ -57,13 +58,14 @@ function selectTab(index) {
   if (busy || type === tabs[index].dataset.kind) return;
   const nextType = tabs[index].dataset.kind;
   const journal = nextType === 'journal';
+  drafts[type] = { title: inputs.title.value, details: inputs.details.value, files: [...logs.files] };
+  const draft = drafts[nextType];
+  inputs.title.value = draft?.title ?? '';
+  inputs.details.value = draft?.details ?? '';
+  setFiles(draft?.files ?? []);
   if (journal !== (type === 'journal')) {
-    const from = journal ? 'feedback' : 'journal';
-    const to = journal ? 'journal' : 'feedback';
-    drafts[from] = { playerId: inputs.playerId.value, title: inputs.title.value, details: inputs.details.value, files: logs.files };
-    for (const key of ['playerId', 'title', 'details']) inputs[key].value = drafts[to]?.[key] ?? '';
-    if (drafts[to]?.files) logs.files = drafts[to].files;
-    else logs.value = '';
+    names[journal ? 'feedback' : 'journal'] = inputs.playerId.value;
+    inputs.playerId.value = names[journal ? 'journal' : 'feedback'] ?? '';
   }
   type = nextType;
   updateVersionField();
@@ -83,8 +85,8 @@ function selectTab(index) {
   updateEndpoint();
   prefillName?.();
   updateIdWarning();
-  renderFiles();
   dirty();
+  renderFiles();
 }
 tabs.forEach((tab, index) => {
   tab.addEventListener('click', () => selectTab(index));
@@ -97,24 +99,64 @@ tabs.forEach((tab, index) => {
   });
 });
 form.addEventListener('input', dirty);
+// MCEF can send Enter down/up without a character. Give the native editor first chance.
+if (query.get('in_game') === '1') {
+  const field = inputs.details;
+  let pending = false;
+  let composing = false;
+  field.addEventListener('compositionstart', () => { composing = true; pending = false; });
+  field.addEventListener('compositionend', () => { composing = false; pending = false; });
+  field.addEventListener('keydown', event => {
+    pending = event.key === 'Enter' && !composing && !event.isComposing && event.keyCode !== 229 &&
+      !event.defaultPrevented && !event.ctrlKey && !event.altKey && !event.metaKey;
+  });
+  field.addEventListener('beforeinput', () => { pending = false; });
+  field.addEventListener('blur', () => { pending = composing = false; });
+  field.addEventListener('keyup', event => {
+    if (event.key !== 'Enter' || !pending) return;
+    pending = false;
+    if (!event.isComposing && event.keyCode !== 229 && !event.defaultPrevented && !field.matches(':disabled'))
+      document.execCommand('insertLineBreak');
+  });
+}
 function updateIdWarning() {
   document.getElementById('player-id-warning').hidden = type === 'journal' || !/[^A-Za-z0-9_]/.test(inputs.playerId.value.trim());
 }
 inputs.playerId.addEventListener('input', updateIdWarning);
 window.addEventListener('pageshow', updateIdWarning);
+function setFiles(files) {
+  if (!files.length) {
+    logs.value = '';
+    return;
+  }
+  const selection = new DataTransfer();
+  for (const file of files) selection.items.add(file);
+  logs.files = selection.files;
+}
 function renderFiles() {
   const list = document.getElementById('file-list');
   list.replaceChildren();
-  list.hidden = true;
-  if (attachmentsTooLarge([...logs.files], settings.limits?.maxAttachmentBytes)) {
-    logs.value = '';
+  const files = [...logs.files];
+  if (attachmentsTooLarge(files, settings.limits?.maxAttachmentBytes)) {
     logs.setAttribute('aria-invalid', 'true');
     document.getElementById('logs-error').textContent = message('tooLarge');
-    return;
   }
-  for (const file of logs.files) {
+  for (const [index, file] of files.entries()) {
     const li = document.createElement('li');
-    li.textContent = `${file.name} · ${(file.size / 1048576).toFixed(2)} MiB`;
+    const info = document.createElement('span');
+    info.textContent = `${file.name} · ${(file.size / 1048576).toFixed(2)} MiB`;
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = '×';
+    remove.setAttribute('aria-label', `移除 ${file.name}`);
+    remove.addEventListener('click', () => {
+      setFiles(files.filter((_, i) => i !== index));
+      dirty();
+      renderFiles();
+      const next = list.children[index] ?? list.lastElementChild;
+      (next?.querySelector('button') ?? logs).focus();
+    });
+    li.append(info, remove);
     list.append(li);
   }
   list.hidden = !logs.files.length;
@@ -171,6 +213,14 @@ form.addEventListener('submit', async event => {
   } catch {
     submitted = false;
   } finally { setBusy(false); }
+  if (submitted && type !== 'journal') {
+    prepared = null;
+    delete drafts[type];
+    inputs.title.value = '';
+    inputs.details.value = '';
+    logs.value = '';
+    renderFiles();
+  }
   showResult(submitted);
 });
 

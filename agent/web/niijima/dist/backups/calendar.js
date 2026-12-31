@@ -49,6 +49,114 @@ const byteCache = new Map(Object.values(initialDirectories).flat());
 const publicOrigin = "https://mc1.ashbill.com:25572";
 const offline = location.protocol === "file:";
 const dlOrigin = offline ? publicOrigin : location.origin;
+const gameCalendar = document.documentElement.classList.contains("in-game");
+
+function installBackupNotice() {
+  const scroller = document.querySelector(".page-scroll");
+  const notice = document.createElement("div");
+  notice.id = "backup-notice";
+  notice.hidden = true;
+  notice.innerHTML = `<span role="status">下载需在浏览器中打开</span>
+    <button type="button" hidden>打开<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4H4a1.5 1.5 0 0 0-1.5 1.5V16A1.5 1.5 0 0 0 4 17.5h10.5A1.5 1.5 0 0 0 16 16v-4M11 2.5h6.5V9M17 3l-8.5 8.5"/></svg></button>`;
+  document.body.append(notice);
+  const button = notice.querySelector("button");
+  let current = null;
+  let active = false;
+  const sections = new Set(["#create-cn", "#train-cn", "#main-cn", "#shengshan", "#playground-cn", "#main-us", "#legacy-us"]);
+
+  // The local menu shell only responds to its own live frame on the configured origin.
+  if (location.origin === publicOrigin && location.pathname === "/v3/backups/" &&
+      parent !== window && parent === top && typeof window.cefQuery === "function") {
+    window.addEventListener("message", event => {
+      if (event.source !== parent || !["null", "file://"].includes(event.origin) ||
+          event.data?.type !== "niijima:state") return;
+      active = event.data.active === true;
+      if (!active) close();
+    });
+    parent.postMessage({type:"niijima:hello"}, "*");
+  }
+
+  function close(restore = false) {
+    if (!current) return;
+    const previous = current;
+    current = null;
+    notice.hidden = true;
+    button.disabled = false;
+    previous.removeAttribute("aria-expanded");
+    previous.removeAttribute("aria-controls");
+    if (restore) previous.focus({preventScroll:true});
+  }
+
+  function place() {
+    if (!current) return;
+    const cell = current.getBoundingClientRect();
+    const clip = scroller.getBoundingClientRect();
+    // In CEF 116 the root size container can move the fixed origin when the whole page scrolls.
+    notice.style.left = notice.style.top = "0px";
+    const box = notice.getBoundingClientRect();
+    // CEF 116 and newer Chromium report root zoom differently. Measure in one coordinate space.
+    const unit = box.width / notice.offsetWidth;
+    const center = cell.left + cell.width / 2;
+    const left = Math.max(clip.left + 10 * unit, Math.min(center - box.width / 2, clip.right - box.width - 10 * unit));
+    const below = cell.top - Math.max(0, clip.top) < box.height + 18 * unit;
+    notice.classList.toggle("under", below);
+    notice.style.setProperty("--stem", Math.max(14, Math.min(notice.offsetWidth - 14, (center - left) / unit)) + "px");
+    const top = below ? cell.bottom + 11 * unit : cell.top - box.height - 11 * unit;
+    notice.style.left = (left - box.left) / unit + "px";
+    notice.style.top = (top - box.top) / unit + "px";
+  }
+
+  function section() {
+    return sourceBar.querySelector('a[aria-current="page"]')?.hash;
+  }
+
+  function selectDay(event) {
+    if (notice.contains(event.target)) return;
+    const day = event.target.closest(".day-link");
+    if (day) event.preventDefault();
+    const same = day === current;
+    close();
+    if (!day || same) return;
+    current = day;
+    day.setAttribute("aria-expanded", "true");
+    day.setAttribute("aria-controls", notice.id);
+    button.hidden = !active || !sections.has(section());
+    notice.hidden = false;
+    place();
+    if (event.detail === 0 && !button.hidden) button.focus({preventScroll:true});
+  }
+
+  button.addEventListener("click", event => {
+    const hash = section();
+    if (!event.isTrusted || !active || !current?.isConnected || button.hidden || !sections.has(hash)) return;
+    // FancyMenu 3.7.0 injects its JS wrapper into the main frame only. Use its CEF router here.
+    const day = current;
+    button.disabled = true;
+    window.cefQuery({
+      request: JSON.stringify({type:"fancymenu_action", action:"openlink:" + publicOrigin + "/v3/backups/" + hash}),
+      onSuccess: () => { if (current === day) close(true); },
+      onFailure: () => {
+        active = false;
+        button.hidden = true;
+        place();
+      }
+    });
+  });
+  document.addEventListener("click", selectDay);
+  document.addEventListener("auxclick", event => { if (event.button === 1) selectDay(event); });
+  document.addEventListener("keydown", event => {
+    if (current && event.key === "Escape") {
+      event.preventDefault();
+      close(true);
+    }
+  });
+  scroller.addEventListener("scroll", () => close(), {passive:true});
+  window.addEventListener("scroll", () => close(), {passive:true});
+  window.addEventListener("resize", () => requestAnimationFrame(place));
+  return close;
+}
+
+const closeBackupNotice = gameCalendar ? installBackupNotice() : null;
 
 function capacity(bytes) {
   const gb = bytes >= 1e9;
@@ -99,9 +207,8 @@ function fileCell(record, day) {
   } else {
     link.className += record.playerData ? " day-link player-data" : " day-link";
     const filename = record.path.split("/").pop();
-    if (document.documentElement.classList.contains("in-game")) {
+    if (gameCalendar) {
       link.href = "#";
-      link.dataset.browserDownload = "";
     } else {
       link.href = new URL(record.path, dlOrigin).href;
       link.download = filename;
@@ -177,6 +284,7 @@ function monthCard(year,month,days,today) {
 
 let midnightTimer;
 function render() {
+  closeBackupNotice?.();
   const today = beijingDay(Date.now());
   clearTimeout(midnightTimer);
   midnightTimer = setTimeout(render, Date.parse(today+"T00:00:00+08:00") + 86400000 - Date.now());

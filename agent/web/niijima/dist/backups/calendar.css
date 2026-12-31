@@ -172,3 +172,37 @@ body { margin: 0; color: #302f28; background: linear-gradient(#dfd9c59c, #d5cfbd
   .months { padding-inline:3px; }
   .sheet { padding-inline:5px; }
 }
+
+#backup-notice {
+  position:fixed; z-index:110; display:inline-flex; align-items:center;
+  gap:15px; padding:5px 5px 5px 15px; border:1px solid #16261e; border-radius:9px;
+  background:linear-gradient(#314539,#22352d); color:#fffcf4;
+  box-shadow:inset 0 1px 0 #ffffff25,0 2px 3px #241f1350,0 7px 18px #281c1436;
+  font:500 16px/1.45 "Noto Sans SC",sans-serif; white-space:nowrap; letter-spacing:.015em;
+}
+#backup-notice[hidden], #backup-notice button[hidden] { display:none; }
+#backup-notice:has(button[hidden]) { padding:10px 15px; }
+#backup-notice::before {
+  content:""; position:absolute; background:#22352d; width:12px; height:12px;
+  transform:translateX(-50%) rotate(45deg); bottom:-7px; left:var(--stem);
+  border-right:1px solid #16261e; border-bottom:1px solid #16261e; z-index:-1;
+}
+#backup-notice.under::before { top:-7px; bottom:auto; transform:translateX(-50%) rotate(225deg); background:#314539; }
+#backup-notice button {
+  display:inline-flex; align-items:center; gap:6px; cursor:pointer;
+  padding:0 12px; height:36px; color:#322613; border:0; border-radius:5px;
+  font:inherit; font-weight:700; letter-spacing:.02em;
+  background:linear-gradient(#ffe3a5,#f6be69);
+  box-shadow:0 1px 2px #0b140c66,inset 0 1px 0 #fff5de,inset 0 -1px 0 #bf813b;
+}
+#backup-notice button:is(:hover,:focus-visible) { background:#ffdf93; outline:2px solid white; outline-offset:1px; }
+#backup-notice button:active { transform:translateY(1px); }
+#backup-notice svg { height:15px; width:15px; stroke-width:2; fill:none; stroke:currentColor; stroke-linejoin:round; stroke-linecap:round; }
+.archive .day-link[aria-expanded=true] {
+  background:#ffcf85; outline:2px solid #233e31; outline-offset:-1px;
+  box-shadow:inset 0 0 0 3px #ffe7ae; z-index:2; transform:none; border-radius:2px;
+}
+.archive .day-link[aria-expanded=true]::after { display:none; }
+@media (max-width:550px) {
+  #backup-notice { font-size:15px; gap:10px; padding-left:10px; }
+}

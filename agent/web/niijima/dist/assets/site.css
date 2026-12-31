@@ -37,7 +37,14 @@
   padding: 7px 12px; margin-inline-end: 8px; color: var(--ink); font: inherit; cursor: pointer;
 }
 .attachment .file-list, .attachment .field-error { grid-column: 1 / -1; margin: 0; overflow-wrap: anywhere; }
-.attachment .file-list { padding-inline-start: 18px; font-size: 12px; color: var(--muted); }
+.attachment .file-list { padding: 0; font-size: 12px; color: var(--muted); }
+.attachment .file-list li { display: flex; align-items: center; gap: 8px; padding-block: 2px; }
+.attachment .file-list span { min-width: 0; overflow-wrap: anywhere; }
+.attachment .file-list button {
+  flex: none; width: 26px; height: 26px; padding: 0; border: 1px solid #c8d3b9;
+  border-radius: 6px; background: #fffdf6; color: var(--ink); font: 18px/1 sans-serif; cursor: pointer;
+}
+.attachment .file-list button:is(:hover, :focus-visible) { color: #9b2c1d; border-color: currentColor; }
 .attachment .field-error:empty { display: none; }
 @container (min-width: 32rem) {
   .attachment-body { grid-template-columns: minmax(0, 1fr) minmax(0, 15rem); }

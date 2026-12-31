@@ -24,22 +24,18 @@ def put(path, data, mode):
     tmp.replace(path)
 
 
-def active_log(path):
-    """Only trust online state while a local Java process has this log open."""
-    for proc in Path("/proc").glob("[0-9]*"):
-        try:
-            if proc.stat().st_uid != os.getuid() or (proc / "comm").read_text().strip() != "java":
-                continue
-            target = str(path.resolve())
-            for fd in (proc / "fd").iterdir():
-                try:
-                    if os.readlink(fd) == target:
-                        return True
-                except OSError:
-                    pass
-        except OSError:
-            pass
-    return False
+def online_count(path):
+    """Use the same 15 s freshness window as the website, across service users."""
+    try:
+        sample = json.loads(path.read_bytes())
+    except (OSError, ValueError):
+        return None
+    if not isinstance(sample, dict) or sample.get("running") is not True:
+        return None
+    stamp, count = sample.get("sampledAt"), sample.get("onlinePlayers")
+    if type(stamp) is int and 0 <= time.time() * 1000 - stamp <= 15000 and type(count) is int:
+        return count
+    return None
 
 
 class Roster:
@@ -145,16 +141,17 @@ class Roster:
         for _, _, path in sorted(paths):
             self.reset()
             try:
-                with (gzip.open if path.suffix == ".gz" else open)(path, "rt", encoding="utf8", errors="replace") as f:
-                    for line in f:
-                        self.consume(line)
+                with (gzip.open if path.suffix == ".gz" else open)(path, "rb") as f:
+                    for raw in f:
+                        if b"UUID of player " in raw or b"logged in with entity id " in raw:
+                            self.consume(raw.decode("utf8", errors="replace").rstrip("\r\n"))
                 self.archives.add(path.name)
                 self.dirty = True
             except (OSError, EOFError) as exc:
                 print(self.server.name, path.name, type(exc).__name__, file=sys.stderr)
         self.reset()
 
-    def read(self, is_running=active_log):
+    def read(self, expected_online=None):
         path = self.logs / "latest.log"
         if path.is_file():
             with path.open("rb") as f:
@@ -180,7 +177,7 @@ class Roster:
         if self.dirty:
             put(self.state, {"people": self.people, "archives": sorted(self.archives)}, 0o600)
             self.dirty = False
-        online = self.live if self.ready and is_running(path) else None
+        online = self.live if self.ready and len(self.live) == expected_online else None
         names = {name.lower(): name for name in self.people.values()}
         return {"updated": int(time.time()),
                 "online": None if online is None else sorted((names[k] for k in online if k in names), key=str.lower),
@@ -191,6 +188,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("servers", "state", "output"):
         parser.add_argument("--" + key, required=True, type=Path)
+    parser.add_argument("--status", type=Path, default=Path("/var/www/minecraft-backup/v3/status"))
     args = parser.parse_args()
     if args.state.resolve().is_relative_to(args.output.resolve()):
         parser.error("Keep private state outside the web directory")
@@ -204,7 +202,8 @@ def main():
                     raise FileNotFoundError(sid)
                 if sid not in rosters:
                     rosters[sid] = Roster(server, args.state)
-                put(args.output / (sid + ".json"), rosters[sid].read(), 0o644)
+                count = online_count(args.status / (sid + ".json"))
+                put(args.output / (sid + ".json"), rosters[sid].read(count), 0o644)
             except (OSError, ValueError, EOFError) as exc:
                 print(sid, type(exc).__name__, file=sys.stderr)
         time.sleep(15)

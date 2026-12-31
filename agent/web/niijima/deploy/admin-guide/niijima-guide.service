@@ -5,6 +5,8 @@ After=local-fs.target
 [Service]
 Type=simple
 User=ashbill
+Nice=10
+IOSchedulingClass=idle
 ExecStart=/usr/bin/python3 -IB /usr/local/lib/niijima-guide/roster.py --servers /home/ashbill/minecraft-server --state /var/lib/niijima-guide/private --output /var/lib/niijima-guide/lists
 StateDirectory=niijima-guide
 StateDirectoryMode=0755
