@@ -9,7 +9,7 @@ main { max-width:1500px; margin:auto; padding:26px clamp(16px,4vw,72px); display
 nav { position:sticky; top:12px; max-height:calc(100dvh - 24px); overflow:auto; padding:0 10px 12px 0 }
 nav h3 { font-size:12px; color:#59645c; margin:18px 0 6px 11px }
 nav h3:first-child { margin-top:0 }
-button,select,textarea { font:inherit }
+button,select,textarea,#summary { font:inherit }
 button { cursor:pointer; color:inherit }
 .category-link { display:flex; align-items:center; gap:10px; text-align:left; width:100%; background:transparent; border:1px solid transparent; border-radius:7px; padding:9px 12px; font-size:14px }
 .category-link::before,.dot { content:""; flex:none; width:10px; height:10px; border-radius:50%; background:var(--accent) }
@@ -32,7 +32,14 @@ dialog { border:1px solid #d6dad4;border-radius:14px; width:min(640px,94vw); pad
 dialog::backdrop { background:#19231f65 }
 dialog h2 {font-size:22px;margin-bottom:18px}
 dialog label { display:grid;gap:6px; margin:12px 0; font-size:14px }
-textarea,select { width:100%; border:1px solid #b7c2bb; border-radius:6px;padding:8px;background:#fff;color:inherit;line-height:1.6 }
+#text-label { margin-bottom:6px }
+textarea,select,#summary { width:100%; min-width:0; border:1px solid #b7c2bb; border-radius:6px;padding:8px;background:#fff;color:inherit;line-height:1.6 }
+#receipt { padding:14px; border-left:3px solid var(--accent,#326a82); background:#f4f7f7; border-radius:6px; line-height:1.6; font-size:14px; max-height:38dvh; overflow:auto; overflow-wrap:anywhere }
+#receipt strong,#receipt a { color:#275d76 }
+#receipt .meta { color:#536664; margin:2px 0 10px; font-size:13px }
+#receipt .details { margin-top:4px; white-space:pre-wrap; user-select:text }
+#receipt a { display:block; margin-top:6px }
+dialog form { min-width:0 }
 textarea { resize:vertical }
 footer { display:flex;justify-content:flex-end;gap:8px;margin-top:18px }
 footer button { border:1px solid #c2cdc5;border-radius:6px;background:white;padding:7px 18px }
