@@ -101,7 +101,8 @@
               "231",
               "234",
               "235",
-              "239"
+              "239",
+              "241"
             ],
             "file": "ashbill/migration/options.txt.defaults.217"
           },
@@ -120,7 +121,8 @@
               "12",
               "13",
               "14",
-              "15"
+              "15",
+              "16"
             ],
             "file": "ashbill/migration/options.txt.defaults.admin.1",
             "channel": "admin"
