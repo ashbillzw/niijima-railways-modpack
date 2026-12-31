@@ -44,9 +44,14 @@ def describe(index, kind, key, source, launcher_update_id=None):
 
 
 def stage(previous, output, sources, *, launcher_update_id=None):
+    index = json.loads(previous.read_text(encoding="utf-8-sig"))
+    stage_index(index, output, sources, launcher_update_id=launcher_update_id)
+
+
+def stage_index(index, output, sources, *, launcher_update_id=None):
+    """Add downloads to an in-memory candidate and write only the combined index."""
     if launcher_update_id is not None and "launcherInstaller" not in sources:
         raise ValueError("Specify a launcher installer when selecting a launcher update")
-    index = json.loads(previous.read_text(encoding="utf-8-sig"))
     channels = index["channels"]
     if any(".test" in r["version"] or ".alpha" in r["version"]
            for group in channels.values() for r in group.values()):

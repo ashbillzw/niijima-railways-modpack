@@ -7,6 +7,7 @@ from zipfile import ZipFile
 
 from build_server import client_info
 from pack_checksum import check_checksum
+from stage_downloads import stage_index
 from update import verify
 
 
@@ -80,10 +81,21 @@ def stage(registry, packs, previous, release, sha, preview):
     return public
 
 
+def stage_standard_a(result, output, pcl):
+    # stage() adds exactly one strictly increasing master ID. PCL uses that same ID.
+    key = max(result["channels"]["master"], key=int)
+    stage_index(result, output, {"pcl": (key, pcl)})
+    record = result["channels"]["pcl"][key]
+    print("pcl", key, record["file"], record["sha256"])
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("registry", "packs", "release", "output"):
+    for name in ("registry", "packs", "release"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("output", type=Path, help="Index file, or a new directory for --standard-a-pcl")
+    parser.add_argument("--standard-a-pcl", type=Path, metavar="ZIP",
+                        help="Stage the matching PCL ZIP in download/ and write one combined candidate.json")
     parser.add_argument("--sha256", required=True)
     parser.add_argument("--preview", action="store_true")
     base = parser.add_mutually_exclusive_group(required=True)
@@ -91,8 +103,11 @@ if __name__ == "__main__":
     base.add_argument("--first", action="store_true")
     args = parser.parse_args()
     result = stage(args.registry, args.packs, args.previous, args.release, args.sha256, args.preview)
-    if args.preview and args.output.name == "latest.json":
+    if args.standard_a_pcl:
+        stage_standard_a(result, args.output, args.standard_a_pcl)
+    elif args.preview and args.output.name == "latest.json":
         parser.error("Do not use the live filename for previews")
-    with args.output.open("x", encoding="utf8") as stream:
-        json.dump(result, stream, ensure_ascii=False, indent=2)
-        stream.write("\n")
+    else:
+        with args.output.open("x", encoding="utf8") as stream:
+            json.dump(result, stream, ensure_ascii=False, indent=2)
+            stream.write("\n")

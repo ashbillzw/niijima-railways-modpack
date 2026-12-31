@@ -388,6 +388,9 @@ function Build-Pack($Commit, $Suffix, $Label, [string]$Kind) {
 
 function Get-BatchJobs {
     $selected = @($Targets.Split(',') | ForEach-Object { $_.Trim().ToLowerInvariant() } | Select-Object -Unique)
+    if ($selected.Count -eq 1 -and $selected[0] -eq 'standard-a') {
+        $selected = @('launcher', 'admin-launcher', 'pcl', 'modrinth')
+    }
     $head = git -C $Repo rev-parse --verify HEAD
     if ($LASTEXITCODE -ne 0) { throw 'A committed pack source is required.' }
     $inputs = @('pack', 'server', 'scripts', 'updater/update.py', 'build-all.bat')
@@ -409,7 +412,7 @@ function Get-BatchJobs {
             'modrinth' { $kind = 'modrinth'; $suffix = '.m' }
             'admin-launcher' { $suffix = '.a'; $kind = 'launcher' }
             'fcl' { $suffix = '.f' }
-            default { throw "Unknown target '$target'. Expected pcl, launcher, modrinth, admin-launcher or fcl." }
+            default { throw "Unknown target '$target'. Use standard-a alone or a list of pcl, launcher, modrinth, admin-launcher or fcl." }
         }
         if ($suffix -eq '.a') { $label = ' 管理员版' }
         @{ Commit = $commit; Suffix = $suffix; Label = $label; Kind = $kind }

@@ -127,6 +127,29 @@ class ReleaseChecks(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "SHA-256"):
                 beta.stage(registry, root, previous, None, None, False)
 
+    def test_standard_a_adds_pcl_under_latest_master_only(self):
+        index = {"channels": {"master": {"10": {"version": "1.6.beta15"}, "9": {"version": "1.6.beta10"}},
+                              "admin": {"4": {"version": "1.6.beta15.a"}},
+                              "pcl": {"9": {"version": "1.6.beta10", "file": "old.p.zip"}}},
+                 "pcl2": {"installer": {"3": {"file": "wizard.exe"}}}}
+        original = json.loads(json.dumps(index))
+        pcl = self.home / "pcl.zip"
+        output = self.home / "standard-a"
+        for version, files in (("1.6.beta10", [1]), ("1.6.beta15", []), ("1.6.beta15", [1])):
+            with ZipFile(pcl, "w") as z:
+                z.writestr("modrinth.index.json", json.dumps({"versionId": version, "files": files}))
+            if version != "1.6.beta15" or not files:
+                with self.assertRaises(ValueError):
+                    beta.stage_standard_a(index, output, pcl)
+                self.assertFalse(output.exists())
+        beta.stage_standard_a(index, output, pcl)
+        result = json.loads((output / "candidate.json").read_bytes())
+        entry = result["channels"]["pcl"].pop("10")
+        self.assertEqual(result, original)
+        self.assertEqual(entry["file"], "新岛铁道 v1.6.beta15.p.zip")
+        self.assertEqual((output / "download" / entry["file"]).read_bytes(), pcl.read_bytes())
+        self.assertEqual(entry["sha256"], hashlib.sha256(pcl.read_bytes()).hexdigest())
+
     def test_restore(self):
         first, second = self.home / "a", self.home / "b"
         for tree in first, second:
