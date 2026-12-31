@@ -28,6 +28,7 @@ import java.util.concurrent.TimeUnit;
 @Mod("niijima_client_test")
 public final class ClientTest {
     public static boolean muteBrowser;
+    public static boolean background = Boolean.getBoolean("niijima.background");
 
     @Mod.EventBusSubscriber(modid = "niijima_client_test", value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
     public static final class Setup {
@@ -41,6 +42,8 @@ public final class ClientTest {
                 try {
                     JsonObject plan = JsonParser.parseString(Files.readString(request)).getAsJsonObject();
                     UUID id = UUID.fromString(plan.get("run").getAsString());
+                    // Direct test launches may bypass the launcher. Match its default for a valid request.
+                    background = !plan.has("background") || plan.get("background").getAsBoolean();
                     Path run = Files.createDirectory(folder.resolve(id.toString()));
                     Files.move(request, run.resolve("plan.json"));
                     Files.writeString(run.resolve("pid"), Long.toString(ProcessHandle.current().pid()));
