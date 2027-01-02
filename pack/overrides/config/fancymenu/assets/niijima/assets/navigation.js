@@ -18,7 +18,8 @@ if (inGame) {
       continue;
     }
     const target = new URL(link.getAttribute('href'), document.baseURI);
-    if (link.closest('.more-links, .footer-links') || target.origin !== location.origin) {
+    const blockedInMore = link.closest('.more-links') && !['/v3/keys/', '/v3/atelier/'].includes(target.pathname);
+    if (blockedInMore || link.closest('.footer-links') || target.origin !== location.origin) {
       link.removeAttribute('href');
       link.removeAttribute('target');
       link.setAttribute('aria-disabled', 'true');
@@ -119,7 +120,7 @@ function arrangeNavigation() {
   document.documentElement.classList.toggle('compact-navigation', compact);
   if (compact !== folded) {
     if (compact) {
-      replay.after(...compactLinks);
+      (moreMenu.querySelector('.keys-link') || replay).after(...compactLinks);
     }
     else {
       moreMenu.open = false;

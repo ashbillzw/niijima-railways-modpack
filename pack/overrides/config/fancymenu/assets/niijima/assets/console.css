@@ -184,10 +184,17 @@
 .map-outage > div::before, .map-loading::before { content: "> "; white-space: pre; }
 .map-outage > div:last-child { display: flex; align-items: flex-start; height: calc(100% - 3lh); }
 .map-outage img { height: auto; width: auto; max-width: calc(100% - 2ch); max-height: 100%; image-rendering: pixelated; }
+.map-outage.loading > div:first-child::before { content: none; }
+.map-outage.loading > div:not(:first-child) { display: none; }
+#map.ready ~ .map-outage.loading {
+  inset: auto auto 10px 10px; padding: 6px 12px; border-radius: 4px;
+  box-shadow: 0 2px 6px #0005; pointer-events: none;
+}
+.rail-help:has(+ .map-outage.loading) { visibility: hidden; }
 
 .in-game .footer-links a { cursor: default; }
 .in-game .console .more-links :is(a[aria-disabled="true"], .opening-link:disabled) {
-  color: #66665f; opacity: .65; background: transparent; cursor: default;
+  display: none;
 }
 .game-download-notice {
   position: fixed; z-index: 100; pointer-events: none; white-space: nowrap;

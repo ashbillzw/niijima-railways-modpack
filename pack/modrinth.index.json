@@ -723,15 +723,15 @@
       "fileSize": 186824
     },
     {
-      "path": "mods/kaleidoscopecookery-1.7.0-forge+mc1.20.1.jar",
+      "path": "mods/kaleidoscopecookery-1.8.0-forge+mc1.20.1.jar",
       "hashes": {
-        "sha1": "c3ade9e9d0a5a4a0cd161d0f5b5661aa2b9c4fe8",
-        "sha512": "d397e413a72dd90969ed8fe6f6f9438623e4dfc6d5f50ca717aea707696499ad9fce6121bf55b5fe93555a233d6d67e9ab95f61b7534264a9d3572b1c4016dea"
+        "sha512": "a9f3d4fe51c1cf9143e2ca3248833c0005b21fe34d0aa35cb4fecd03f6e8e90d2ee8172f36aef88b11b18b7d078570cee38fb793bc9df6d1c1c19040c7067e1a",
+        "sha1": "84f26856ecfe451247b3ae5173aed1cbb7f1b462"
       },
       "downloads": [
-        "https://cdn.modrinth.com/data/v17FatAc/versions/Jtm73Mqn/kaleidoscopecookery-1.7.0-forge%2Bmc1.20.1.jar"
+        "https://cdn.modrinth.com/data/v17FatAc/versions/BecN5KQL/kaleidoscopecookery-1.8.0-forge%2Bmc1.20.1.jar"
       ],
-      "fileSize": 3809464
+      "fileSize": 4001414
     },
     {
       "path": "mods/kaleidoscopetavern-1.2.0-forge+mc1.20.1.jar",
@@ -797,15 +797,15 @@
       "fileSize": 1654660
     },
     {
-      "path": "mods/maid_restaurant-0.2.9.jar",
+      "path": "mods/maid_restaurant-0.5.6-1.20.1.jar",
       "hashes": {
-        "sha1": "ee7fffe6047b43eb1a1f4a9522b2073ad1f0acc6",
-        "sha512": "0e557030773865c28ec046bfb61e27ced21c03ee1e739b5cbbff4d12f8b0a840245598c16e18ef5b23760aeee8ab43971c858b9f4f78fa32e3cc8c0115110e2d"
+        "sha1": "4294a6362fd327912d8cbb903e77aa7c0c221f14",
+        "sha512": "1c449180750cd75b48df1b2b9abcd32f1ec4f527c083b563ff5f9bc20098ddc560d03dfb7eb495eb8ec69cb46287d0ff672f33b40f67e46b7a1efd5ddd80f970"
       },
       "downloads": [
-        "https://cdn.modrinth.com/data/RTiyYo0U/versions/jweBDmoH/maid_restaurant-0.2.9.jar"
+        "https://cdn.modrinth.com/data/RTiyYo0U/versions/plbu9DTB/maid_restaurant-0.5.6-1.20.1.jar"
       ],
-      "fileSize": 408314
+      "fileSize": 862477
     },
     {
       "path": "mods/mcef-forge-2.1.6-1.20.1.jar",

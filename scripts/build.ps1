@@ -1,6 +1,6 @@
 ﻿param([ValidateSet('pack', 'test', 'all', 'server', 'launcher', 'admin-launcher', 'fcl')][string]$Mode = 'pack',
       [string]$Client, [string]$Release, [string]$Targets = 'pcl,launcher',
-      [ValidatePattern('^[1-9][0-9]{0,3}$')][string]$Beta)
+      [ValidatePattern('^[1-9][0-9]{0,3}$')][string]$Beta, [switch]$KeepOfflineMenu)
 
 $ErrorActionPreference = 'Stop'
 $Repo = Split-Path $PSScriptRoot -Parent
@@ -386,9 +386,24 @@ function Build-Pack($Commit, $Suffix, $Label, [string]$Kind) {
     }
 }
 
+function Confirm-StandardAOfflineMenu {
+    $python = if ($env:NIIJIMA_PYTHON) { $env:NIIJIMA_PYTHON } else { 'python' }
+    & $python -X utf8 -B (Join-Path $Repo 'scripts/build-game-menu.py') --check | Out-Host
+    if ($LASTEXITCODE -eq 3) {
+        if (!$KeepOfflineMenu) {
+            throw 'Ask AshBill whether to update base.html and offline menu assets first. For an approved skip only, rerun with -KeepOfflineMenu.'
+        }
+        Write-Host 'Keeping the current offline menu for this release.'
+    } elseif ($LASTEXITCODE -ne 0) {
+        throw "Offline menu check failed ($LASTEXITCODE)."
+    }
+    Write-Host 'Standard A: confirm approved Yukisaki client versions with AshBill against actual beta versions and dates before release.'
+}
+
 function Get-BatchJobs {
     $selected = @($Targets.Split(',') | ForEach-Object { $_.Trim().ToLowerInvariant() } | Select-Object -Unique)
     if ($selected.Count -eq 1 -and $selected[0] -eq 'standard-a') {
+        Confirm-StandardAOfflineMenu
         $selected = @('launcher', 'admin-launcher', 'pcl', 'modrinth')
     }
     $head = git -C $Repo rev-parse --verify HEAD

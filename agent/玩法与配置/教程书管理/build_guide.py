@@ -117,10 +117,13 @@ def pages(entry, body, inline):
                     rows.extend(f"{label} {value}" for label, value in zip(labels[1:], values, strict=True))
                 blocks.append("$(br)".join(rows))
             elif entry in {"starter", "shop", "announcements", "doors", "courier", "jam", "blueprints"}:
-                title = "$(bold)$(#854122)" + "  ".join(labels) + "$()"
+                heading = "其他模组教程书：" if entry == "starter" else "  ".join(labels)
+                title = f"$(bold)$(#854122){heading}$()"
                 rows = []
                 for name, *details in map(cells, data):
-                    if entry == "shop":
+                    if entry == "starter":
+                        name = f"「{name}」"
+                    elif entry == "shop":
                         details[0] += f"  $(c:/商店 {SHOP_KEYS[name]})[购买]$(/c)"
                     if entry != "courier":  # 指令已有颜色标记
                         name = f"$(bold){name}$()"

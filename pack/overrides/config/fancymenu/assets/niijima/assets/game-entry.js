@@ -278,6 +278,77 @@ let syncedMore = false;
 const post = message => {
   if (parent !== window) parent.postMessage(message, '*');
 };
+// The shell broadcasts status repeatedly. Only the visible online home checks once.
+let checkedPack = false;
+function packNumber(key) {
+  if (typeof key !== 'string' || !/^[1-9]\d{0,19}$/.test(key)) return 0n;
+  const id = BigInt(key);
+  return id < 2n ** 64n ? id : 0n;
+}
+async function checkPack() {
+  if (checkedPack || local || !active || !skipped || !gameTab || document.hidden ||
+      typeof window.niijimaServerStatus !== 'function') return;
+  checkedPack = true;
+  try {
+    const raw = await new Promise((resolve, reject) => window.niijimaServerStatus({
+      request:'homePack', onSuccess:resolve, onFailure:reject
+    }));
+    const pack = JSON.parse(raw);
+    const id = packNumber(pack['pack-id']);
+    const {channel, displayVersion} = pack;
+    if (!id || typeof channel !== 'string' || !channel || typeof displayVersion !== 'string' ||
+        !/^v[0-9][0-9A-Za-z._+-]{0,62}$/.test(displayVersion)) return;
+    const response = await fetch('/launcher/packs/latest.json', {cache:'no-cache', signal:AbortSignal.timeout(6000)});
+    if (!response.ok) return;
+    const {channels} = await response.json();
+    if (!channels || !Object.hasOwn(channels, channel)) return;
+    const records = channels[channel];
+    if (!records || typeof records !== 'object' || Array.isArray(records)) return;
+    let newest = id;
+    for (const key of Object.keys(records)) {
+      const number = packNumber(key);
+      if (number > newest) newest = number;
+    }
+    if (newest === id) return;
+    const version = records[newest]?.version;
+    if (typeof version !== 'string' || !/^v?[0-9][0-9A-Za-z._+-]{0,62}$/.test(version)) return;
+    if (active && skipped && gameTab && !document.hidden) showPackNotice(displayVersion, version.startsWith('v') ? version : 'v' + version);
+  } catch {
+    // Older clients and offline sessions keep their normal home.
+  }
+}
+function showPackNotice(current, latest) {
+  const copy = {
+    zh:['当前整合包版本为', '最新版为', '忽略', '关闭'],
+    en:['Current modpack version', 'Latest version', 'Ignore', 'Close'],
+    ja:['現在のパックバージョン', '最新バージョン', '無視', '閉じる']
+  };
+  const [installed, available, ignore, close] = copy[document.documentElement.lang.split('-')[0]] || copy.zh;
+  const box = document.createElement('dialog');
+  box.id = 'pack-notice';
+  box.setAttribute('aria-labelledby', 'pack-current');
+  box.setAttribute('aria-describedby', 'pack-latest');
+  box.innerHTML = `
+    <button class="dismiss" aria-label="${close}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <p id="pack-current"><span>${installed}</span> <b></b></p>
+    <p id="pack-latest"><span>${available}</span> <b></b></p>
+    <div class="notice-actions">
+      <button class="ignore">${ignore}</button>
+      <button class="exit">${exitLabel}</button>
+    </div>`;
+  box.querySelector('#pack-current b').textContent = current;
+  box.querySelector('#pack-latest b').textContent = latest;
+  box.querySelector('.dismiss').onclick = box.querySelector('.ignore').onclick = () => box.close();
+  box.querySelector('.exit').onclick = () => {
+    box.close();
+    if (active && skipped) execute('home-quit');
+  };
+  box.onkeydown = () => box.classList.add('keys');
+  box.onclose = () => box.remove();
+  document.body.append(box);
+  box.showModal();
+}
+
 function selectTab(game) {
   if (game && !gameTab) document.querySelector('#map').dispatchEvent(new Event('leave-map'));
   gameTab = game;
@@ -424,6 +495,7 @@ window.addEventListener('message',e=>{
   render();
   applying=false;
   if(m.skipped)post({type:'niijima:home-ready'});
+  if (m.homeQuit === true) checkPack();
   if(!ready){
     ready=true;
     // Chromium can suspend animation frames until the host reveals this iframe.

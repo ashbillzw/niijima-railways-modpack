@@ -1,0 +1,2 @@
+give_patchouli_book = false
+disabled_compat_modules = ["create"]
