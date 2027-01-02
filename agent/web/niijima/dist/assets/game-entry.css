@@ -45,3 +45,34 @@
   content:''; width:.25em; height:.1em; background:currentColor;
 }
 .local-home #needle { visibility:hidden; }
+
+#pack-notice {
+  zoom:calc(1 / var(--page-scale,1));
+  position:fixed; inset:0; margin:auto; color:#162f28;
+  box-sizing:border-box; border:0; padding:1.62em 1.3em 1.24em;
+  font:500 clamp(16px,min(1.55vw,2.79vh),38px)/1.45 "Noto Sans SC","Microsoft YaHei UI",sans-serif;
+  width:min(93vw,21em); max-width:94vw; max-height:96vh;
+  background:#fffef9; border-radius:.55em;
+  box-shadow:0 12px 55px #06140f55,0 2px 7px #020c0829;
+}
+#pack-notice::backdrop {background:rgba(9,22,18,.46)}
+#pack-notice button { color:inherit; font:inherit; cursor:pointer; touch-action:manipulation; border:0; padding:0; background:none; }
+#pack-notice .dismiss { position:absolute; display:grid; place-items:center; right:.24em; top:.22em; width:1.65em; height:1.65em; min-width:30px; min-height:30px; border-radius:50%; }
+#pack-notice .dismiss svg { width:.94em; height:.94em; }
+#pack-notice .dismiss:hover { background:#86948838; }
+#pack-notice p { margin:0; display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; column-gap:.55em; }
+#pack-notice p+p { margin-top:.33em; }
+#pack-notice p b { font-variant-numeric:tabular-nums; font-weight:700; overflow-wrap:anywhere; }
+#pack-notice .notice-actions { display:flex; gap:.6em; margin-top:1.14em; }
+#pack-notice .notice-actions button { display:block; flex:1; min-height:38px; font-size:.91em; font-weight:600; padding:.54em .35em; }
+#pack-notice button:focus-visible { outline:2px solid #e89038; outline-offset:2px; }
+#pack-notice:not(.keys) button:focus-visible { outline:none; }
+#pack-notice .notice-actions button:hover { filter:brightness(.92); }
+#pack-notice .notice-actions button:active { transform:translateY(1px); }
+@media(max-width:380px),(max-height:300px) { #pack-notice {font-size:clamp(13px,4.1vw,16px);padding:2.3em 1.16em 1.1em;} }
+#pack-notice #pack-current { color:#55625c; font-weight:400; }
+#pack-notice #pack-current b { font-weight:550; }
+#pack-notice #pack-latest b { color:#08604a; }
+#pack-notice .notice-actions button { border-radius:.31em; }
+#pack-notice .ignore { background:#e9ece7; }
+#pack-notice .exit { background:#99392f; color:#fffaf5; }

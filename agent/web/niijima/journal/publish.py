@@ -10,6 +10,7 @@ from markdown_it.token import Token
 
 ROOT = Path(__file__).resolve().parent
 OUTPUT = ROOT.parent / "dist" / "journal"
+LINK_COVER_TITLES = False  # Switch all feature headlines between plain text and single-issue links.
 
 
 def render_story(markdown, text):
@@ -59,6 +60,31 @@ def render_story(markdown, text):
     return markdown.renderer.render(tokens, markdown.options, env)
 
 
+def commemorative_story(markdown, text):
+    """第三期的车头图注和两组涂装对比。图签取自各图片的 Markdown 标题。"""
+    opening, specs, front, caption, side, detail, origin, closing = text.strip().split("\n\n")
+
+    def comparison(block, attr=""):
+        figures = []
+        for line in block.splitlines():
+            image, = markdown.parseInline(line)[0].children
+            if image.type != "image" or not image.attrGet("title"):
+                raise ValueError("第三期对照图需要图签")
+            label = escape(image.attrs.pop("title"))
+            photo = markdown.renderer.renderInline([image], markdown.options, {})
+            figures.append(f"<figure>{photo}<figcaption>{label}</figcaption></figure>")
+        if len(figures) != 2:
+            raise ValueError("第三期对照图应成对出现")
+        return f'<div class="picture-pair"{attr}>{"".join(figures)}</div>\n'
+
+    photo = render_story(markdown, front).strip().removeprefix('<p class="picture-right">').removesuffix("</p>")
+    note = re.sub(r"00[12]（[左右]）", r"<span>\g<0></span>", markdown.renderInline(caption))
+    lead = markdown.render(opening + "\n\n" + specs).replace("深板岩镶边。", "<span>深板岩镶边。</span>")
+    return (f'<div class="lead"><figure class="picture-right">{photo}<figcaption>{note}</figcaption></figure>'
+            f'{lead}</div>\n' + comparison(side) + markdown.render(detail)
+            + comparison(origin, " data-origin") + markdown.render(closing))
+
+
 def feature(body, title, title_link, author, markdown, anchor, day):
     metadata, text = body.split("\n\n", 1)
     fields = dict(line.split("：", 1) for line in metadata.splitlines())
@@ -75,6 +101,10 @@ def feature(body, title, title_link, author, markdown, anchor, day):
         layout += " highlight-opening"
     if fields.get("结尾") == "落款":
         layout += " signed-ending"
+    if anchor == "issue-2026-12-30-nrm2a":
+        story = commemorative_story(markdown, text)
+    else:
+        story = render_story(markdown, text) if wrap else markdown.render(text)
     shortcut = f'<a href="#{anchor}"><img src="{escape(cover)}" alt=""><b>{number}</b><span>{title}</span></a>'
     article = f"""<article class="edition" id="{anchor}">
       <div class="mini-cover" aria-hidden="true">
@@ -86,7 +116,7 @@ def feature(body, title, title_link, author, markdown, anchor, day):
       <header class="cover">
         <img class="cover-photo" src="{escape(cover)}" alt="" fetchpriority="high">
         <div class="edition-bar">
-          <a class="edition-name" href="/v3/journal/" target="_parent">
+          <a class="edition-name" href="/v3/journal/#{anchor}" target="_parent">
             <svg aria-hidden="true" viewBox="0 0 64 64" fill="currentColor"><path d="M4 57V7H16L37 35V24H51V57H39L18 29V57Z M22 7H61V19H31Z"/></svg>新岛通讯
           </a>
           <a class="contribute" href="/v3/feedback/?tab=journal" target="_parent">
@@ -97,7 +127,7 @@ def feature(body, title, title_link, author, markdown, anchor, day):
         </div>
         <div class="edition-heading">
           <div class="issue">第 <b>{number}</b> 期</div>
-          <h1>{title_link}</h1>
+          <h1>{title_link if LINK_COVER_TITLES else title}</h1>
           <p>{escape(fields["副标题"])}</p>
           <div class="author">
             <picture><img src="{escape(avatar)}" alt=""></picture>
@@ -105,7 +135,7 @@ def feature(body, title, title_link, author, markdown, anchor, day):
           </div>
         </div>
       </header>
-      <div class="{layout}">{render_story(markdown, text) if wrap else markdown.render(text)}</div>
+      <div class="{layout}">{story}</div>
     </article>"""
     return article, shortcut
 

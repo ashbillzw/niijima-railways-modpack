@@ -20,7 +20,7 @@ def validate(data):
         raise ValueError("Invalid maintenance snapshot or revision")
     for server, entry in data["servers"].items():
         if (server not in SERVERS or not isinstance(entry, dict)
-                or set(entry) != {"reason", "until"} or not valid_number(entry["until"])
+                or set(entry) != {"reason", "until"} or (entry["until"] is not None and not valid_number(entry["until"]))
                 or not isinstance(entry["reason"], str) or not entry["reason"].strip()):
             raise ValueError("Invalid maintenance notice")
 
@@ -44,11 +44,13 @@ def update(directory, action, server=None, reason=None, until=None):
                 if server not in SERVERS:
                     raise ValueError("Unknown server")
                 if action == "set":
-                    if until is None or until.utcoffset() is None:
-                        raise ValueError("Include the time zone in --until")
-                    expiry = int(until.timestamp() * 1000)
-                    if expiry <= time.time_ns() // 1_000_000:
-                        raise ValueError("--until must be in the future")
+                    expiry = None
+                    if until is not None:
+                        if until.utcoffset() is None:
+                            raise ValueError("Include the time zone in --until")
+                        expiry = int(until.timestamp() * 1000)
+                        if expiry <= time.time_ns() // 1_000_000:
+                            raise ValueError("--until must be in the future")
                     data["servers"][server] = {"reason": reason.strip(), "until": expiry}
                 elif action == "clear":
                     data["servers"].pop(server, None)
@@ -75,8 +77,8 @@ def main():
     publish = sub.add_parser("set", help="Set one approved public notice")
     publish.add_argument("server", choices=SERVERS)
     publish.add_argument("--reason", required=True)
-    publish.add_argument("--until", required=True, type=datetime.fromisoformat,
-                         help="ISO 8601 with offset, e.g. 2030-01-02T21:00:00+08:00")
+    publish.add_argument("--until", type=datetime.fromisoformat,
+                         help="Optional (default: manual clear). ISO 8601 with offset, e.g. 2030-01-02T21:00:00+08:00")
     sub.add_parser("clear", help="Remove one notice").add_argument("server", choices=SERVERS)
     try:
         print("maintenance.json rev", update(**vars(parser.parse_args())))

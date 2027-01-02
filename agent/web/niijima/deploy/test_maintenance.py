@@ -40,6 +40,18 @@ class MaintenanceTest(unittest.TestCase):
         self.assertEqual(main.read_bytes(), b'{"whitelistEnabled":true}')
         self.assertFalse(other.exists())
 
+    def test_manual_clear_by_default(self):
+        update(self.root, "set", "create-cn", "old", self.until)
+        update(self.root, "set", "train-cn", "timed", self.until)
+        other = self.read()["servers"]["train-cn"]
+        update(self.root, "set", "create-cn", "manual")
+        self.assertEqual(self.read()["servers"]["create-cn"], {"reason": "manual", "until": None})
+        update(self.root, "clear", "train-cn")
+        self.assertIsNone(self.read()["servers"]["create-cn"]["until"])
+        self.assertEqual(other["until"], int(self.until.timestamp() * 1000))
+        update(self.root, "clear", "create-cn")
+        self.assertEqual(self.read(), {"rev": 6, "servers": {}})
+
     def test_reject_invalid_notice(self):
         before = self.file.read_bytes()
         for server, reason, until in [

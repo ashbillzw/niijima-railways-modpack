@@ -92,7 +92,8 @@
     const bar = minis[0].getBoundingClientRect().height;
     // 随封面最后一段滚动收起，反向滚动时原路展开。篇末由 sticky 自然推出。
     minis.forEach((el, i) => {
-      const progress = clamp((top + 2.25 * bar - ends[i]) / (1.5 * bar));
+      const shortPage = !rail && bounds[i].bottom - ends[i] <= (nested ? box.height : innerHeight * scale);
+      const progress = shortPage ? 0 : clamp((top + 2.25 * bar - ends[i]) / (1.5 * bar));
       const visible = progress > 0 && bounds[i].bottom > top + .5;
       if (!visible && !el.classList.contains('pinned')) return;
       el.classList.toggle('pinned', visible);
@@ -216,7 +217,8 @@
   function alignCover(target) {
     const box = reader.getBoundingClientRect();
     const nested = scroller === reader;
-    const scale = nested ? box.width / reader.offsetWidth : 1;
+    // offsetWidth rounds to whole pixels. Its error compounds on long jumps to older issues.
+    const scale = nested ? box.width / parseFloat(getComputedStyle(reader).width) : 1;
     scroller.scrollTop += (target.getBoundingClientRect().top - (nested ? box.top : 0)) / scale;
   }
   const monitor = window.frameElement;
@@ -247,32 +249,14 @@
   resize();
   if (!rail) return;
 
-  // 创刊期先展示 001，保留直达链接、历史位置和手动切期。
-  const first = articles.findIndex(article => article.id === 'issue-2026-12-25-nanwan');
-  const featureFirst = () => first > 0 && Date.now() < Date.parse('2027-01-10T00:00:00+08:00');
-  // 再点首页通讯键时，显示器可能仍在展示同一份合刊，不会重新加载。
-  document.addEventListener('journal:open', () => {
-    if (!featureFirst()) return;
-    alignCover(covers[first]);
-    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-  });
-  if (featureFirst() && !location.hash && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') {
-    // 图片、字体加载会改变第 002 期高度。读者一旦操作，立即交还滚动控制。
-    const opening = new AbortController();
-    const stopOpening = () => opening.abort();
-    for (const type of ['wheel', 'pointerdown', 'touchstart', 'keydown', 'pagehide']) {
-      window.addEventListener(type, stopOpening, {capture: true, passive: true, signal: opening.signal});
-    }
-    const position = () => {
-      if (opening.signal.aborted) return;
-      alignCover(covers[first]);
-      sync();
-    };
-    const layout = new ResizeObserver(position);
-    articles.slice(0, first).forEach(article => layout.observe(article));
-    opening.signal.addEventListener('abort', () => layout.disconnect(), {once: true});
-    strip.addEventListener('click', stopOpening, {signal: opening.signal});
-    position();
+  // On narrow screens the site header can resize after the initial fragment jump.
+  const initial = reader.querySelector('.edition:target');
+  if (initial && scroller !== reader) {
+    document.fonts.ready.then(() => requestAnimationFrame(() => {
+      if (initial.matches(':target') && initial.getBoundingClientRect().top > 0 &&
+          reader.getBoundingClientRect().top > 0 && window.scrollY > 0)
+        initial.scrollIntoView({block: 'start', behavior: 'instant'});
+    }));
   }
 
   strip.addEventListener('pointerenter', point);

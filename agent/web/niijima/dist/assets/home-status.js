@@ -230,11 +230,7 @@ railPicker?.addEventListener('keydown', event => {
     railPicker.querySelector('summary').focus();
   }
 });
-for (const button of mapButtons) button.addEventListener('click', () => {
-  if (button === selected && button.dataset.mapKey === 'journal')
-    frame.contentDocument?.dispatchEvent(new Event('journal:open'));
-  selectMap(button);
-});
+for (const button of mapButtons) button.addEventListener('click', () => selectMap(button));
 const mapBodyObserver = new MutationObserver(() => renderStatus());
 frame?.addEventListener('load', () => {
   // Browsing back can restore the iframe's previous map independently of its src attribute.
@@ -306,12 +302,12 @@ async function readMaintenance() {
     for (const [id, server] of servers) {
       const item = entries[id];
       if (item === undefined) server.notice = null;
-      else if (Number.isSafeInteger(item?.until) && typeof item.reason === 'string' && item.reason.trim())
-        server.notice = { until: item.until + offset, reason: item.reason.trim() };
+      else if ((item?.until === null || Number.isSafeInteger(item?.until)) && typeof item.reason === 'string' && item.reason.trim())
+        server.notice = { until: item.until === null ? Infinity : item.until + offset, reason: item.reason.trim() };
     }
     noticeRev = rev;
     updateAccess();
-  } catch { /* A failed refresh cannot cancel an unexpired notice. */ }
+  } catch { /* A failed refresh cannot cancel an active notice. */ }
 }
 
 async function readSnapshot(id, server) {
