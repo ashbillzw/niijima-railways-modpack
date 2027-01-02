@@ -44,7 +44,7 @@ async function showReceipt(card) {
   receipt.replaceChildren();
   receipt.hidden = !card.number;
   if (!card.number) return;
-  receipt.append(el("strong", "#" + card.number + " · " + card.kind));
+  receipt.append(el("strong", "A" + card.number + " · " + card.kind));
   if (!board.inbox) return;
   try {
     const response = await fetch("/api/receipt/" + card.number);
@@ -116,7 +116,7 @@ function render() {
     const check = el("input");
     check.type = "checkbox";
     check.checked = card.done;
-    const title = card.number ? "#" + card.number + " · " + card.kind + " · " + card.summary : heading(card.text);
+    const title = card.number ? "A" + card.number + " · " + card.kind + " · " + card.summary : heading(card.text);
     check.setAttribute("aria-label", "标记完成：" + title);
     check.title = "完成待归档";
     check.onchange = async () => {

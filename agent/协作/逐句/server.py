@@ -1,9 +1,18 @@
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from urllib.parse import urlsplit,parse_qs
-import json,os
+import json,os,socket
 import writer as w
 port=int(os.environ.get("ZHUJU_PORT","18771"))
 host="127.0.0.1:"+str(port)
+class LocalServer(ThreadingHTTPServer):
+    # Never let two versions of the writer share one editor URL.
+    allow_reuse_port=False
+    allow_reuse_address=os.name!="nt"
+    def server_bind(self):
+        if os.name=="nt":
+            self.socket.setsockopt(socket.SOL_SOCKET,socket.SO_EXCLUSIVEADDRUSE,1)
+        super().server_bind()
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*a):pass
     def send(self,data,code=200,mime="application/json"):
@@ -47,7 +56,7 @@ class Handler(BaseHTTPRequestHandler):
         except w.Conflict:return self.send(w.view(w.read(q["id"])),409)
         except (TypeError,KeyError,FileNotFoundError,ValueError):return self.send({},400)
 if __name__=="__main__":
-    w.init()
-    server=ThreadingHTTPServer(("127.0.0.1",port),Handler)
-    print("http://"+host+"/?doc=c17",flush=True)
-    server.serve_forever()
+    with LocalServer(("127.0.0.1",port),Handler) as server:
+        w.init()
+        print("http://"+host+"/?doc=c17",flush=True)
+        server.serve_forever()

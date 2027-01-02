@@ -23,7 +23,7 @@ ASSETS = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascri
           "/style.css": ("style.css", "text/css")}
 CHECK = re.compile(r"^- \[([ xX])\] (.+)")
 HEADER = re.compile(r"^(#{2,4}) (.+)")
-TICKET = re.compile(r"^\*\*#([1-9]\d*) · (Bug 反馈|功能建议|通讯投稿) · (.+)\*\*$")
+TICKET = re.compile(r"^\*\*[A#]([1-9]\d*) · (Bug 反馈|功能建议|通讯投稿) · (.+)\*\*$")
 
 
 class Board:
@@ -91,7 +91,7 @@ class Board:
                 # 编号与来源由收件时固定。编辑窗只提交公开摘要。
                 if len(lines) != 1 or "**" in lines[0]:
                     raise ValueError("Invalid summary")
-                lines = [f"**#{card['number']} · {card['kind']} · {lines[0]}**", *block[1:]]
+                lines = [f"**A{card['number']} · {card['kind']} · {lines[0]}**", *block[1:]]
             body = [s if not s.strip() or s.startswith(("  ", "\t")) else "  " + s for s in lines[1:]]
             block = [self.lines[start][:6] + lines[0], *body]
             if data.get("group", card["group"]) == card["group"]:
@@ -163,7 +163,7 @@ def add_pending(mailbox, path=TODO):
     for number, report in pending.items():
         if number not in existing:
             kind = inbox.TYPES[report["type"]]
-            new.extend([f"- [ ] **#{number} · {kind} · {inbox.summary(report)}**", ""])
+            new.extend([f"- [ ] **A{number} · {kind} · {inbox.summary(report)}**", ""])
     if new:
         at = board.lines.index("### inbox") + 1
         if not board.lines[at]:

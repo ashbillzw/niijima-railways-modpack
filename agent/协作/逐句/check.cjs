@@ -12,6 +12,17 @@ const srv=spawn("python",["-B","server.py"],{env,windowsHide:true,stdio:['ignore
 let b;
 try{
  await new Promise((res,rej)=>{srv.stdout.once('data',res);srv.once('exit',()=>rej(Error('server failed')))});
+ execFileSync("python",["-B","-c",`
+import errno,server
+for cls in (server.LocalServer, server.ThreadingHTTPServer):
+    try:
+        duplicate=cls(("127.0.0.1",server.port),server.Handler)
+    except OSError as e:
+        assert e.errno in (errno.EACCES,errno.EADDRINUSE,10013,10048), e
+    else:
+        duplicate.server_close()
+        raise AssertionError("duplicate editor on one port")
+`],{env,windowsHide:true});
  b=await chromium.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
  const p=await b.newPage({viewport:{width:1100,height:850}});p.setDefaultTimeout(3800);
  let errors=[];p.on("pageerror",e=>errors.push(String(e)));
@@ -85,6 +96,8 @@ try{
  const rw=p.locator('.reword').nth(2);
  await rw.click();
  await p.waitForFunction(()=>s.waiting&&s.reword==='直接在群里问。');
+ const heading=p.locator('#count');
+ assert.equal(await heading.textContent(),'直接在群里问。');
  assert.equal(await v(),base.body);assert.equal(read().n,base.n);
  py('offer','c17',read().request,'群里问就行。','群里喊一声。','来群里问问。','群里见。');
  await p.waitForFunction(()=>options[0].value==='群里问就行。');
@@ -123,6 +136,7 @@ try{
  await p.waitForFunction(x=>document.querySelector('#count').textContent===x,part);
  py('offer','c17',read().request,'甲','乙','丙','丁');
  await p.waitForFunction(()=>options[1].value==='乙');
+ const saved=JSON.parse(fs.readFileSync(env.ZHUJU_SNAPSHOT,'utf8'));
  await t(1).fill('另存一份');await t(1).press('Enter');
  const result=prefix+'另存一份！';
  await p.waitForFunction(x=>!s.slot&&body.value===x,result);
@@ -137,6 +151,45 @@ try{
  assert.throws(()=>py('offer','c17',pendingId,...choices));
  assert.equal(await v(),'手改'+result);
  assert.deepEqual(read().options,choices);
- assert.deepEqual(errors,[]);console.log("PASS input + IME, reroll, undo, bridge, stale rejection, redo, break, refresh, export, multi-document, inline options, reword, animated wait, pause/resume, selected range + Unicode + stale draft");
+ // A pre-selection writer used to restore the parked choices on candidate input.
+ for(const id of ['paste','changed']){
+   const dir=path.join(env.ZHUJU_HOME,id);fs.mkdirSync(dir);
+   const prev={...saved,id};
+   const cur={...prev,...prev.resume,rev:prev.rev+1,slot:null};delete cur.resume;
+   if(id==='changed')cur.body='新正文'+cur.body;
+   fs.writeFileSync(path.join(dir,'previous.json'),JSON.stringify(prev));
+   fs.writeFileSync(path.join(dir,'current.json'),JSON.stringify(cur));
+ }
+ assert(!py('read','changed').selection);
+ await p.goto('http://127.0.0.1:'+env.ZHUJU_PORT+'/?doc=paste');
+ await p.waitForFunction(()=>s&&s.selection&&options[1].value==='乙');
+ const pasted='改写\n第二行';
+ await t(1).evaluate((el,text)=>{
+   el.setRangeText(text,0,el.value.length,'end');
+   el.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertFromPaste',data:text}));
+ },pasted);
+ await p.waitForFunction(x=>s.options[1]===x,pasted);
+ await p.reload();await p.waitForFunction(x=>s&&s.slot===x,part);
+ assert.deepEqual(await p.evaluate(()=>options.map(t=>t.value)),['甲',pasted,'丙','丁']);
+ assert.equal(await v(),draft);
+ await t(1).press('Enter');await p.waitForFunction(x=>body.value===x,prefix+pasted+'！');
+ await p.click('#undo');await p.waitForFunction(x=>body.value===x&&!!s.selection,draft);
+ assert.equal(await t(1).inputValue(),pasted);
+ await p.locator('.reword').nth(1).click();
+ await p.waitForFunction(x=>s.waiting&&s.reword===x,pasted);
+ assert.equal(await heading.textContent(),pasted);
+ assert.equal(await heading.getAttribute('title'),pasted);
+ assert.equal(await v(),draft);
+ assert.equal(py('read','paste').slot,part);
+ py('offer','paste',py('read','paste').request,...choices);
+ await p.waitForFunction(x=>options[0].value===x,choices[0]);
+ assert.equal(await heading.textContent(),pasted);
+ await p.click('#undo');await p.waitForFunction(x=>s.reword===x,part);
+ assert.equal(await heading.textContent(),part);
+ await p.click('#redo');await p.waitForFunction(x=>s.reword===x,pasted);
+ assert.equal(await heading.textContent(),pasted);
+ await t(0).press('Enter');await p.waitForFunction(x=>body.value===x,prefix+choices[0]+'！');
+ assert.equal(await heading.getAttribute('title'),'');
+ assert.deepEqual(errors,[]);console.log("PASS exclusive server, input + IME, reroll, undo, bridge, stale rejection, redo, break, refresh, export, multi-document, inline options, reword, animated wait, pause/resume, selected range + Unicode + stale draft, candidate paste and recovery");
 }finally{if(b)await b.close();srv.kill()}
 })().catch(e=>{console.error(e);process.exit(1)});

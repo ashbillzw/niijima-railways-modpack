@@ -124,7 +124,8 @@ class BoardTest(TestCase):
         server.add_pending(self.box, self.path)
         cards = self.board()["cards"]
         self.assertEqual([c.get("number") for c in cards], [19, 7, 6, 18, None])
-        self.assertEqual(cards[1]["text"], "**#7 · 功能建议 · 整理后的摘要**")
+        self.assertTrue(cards[0]["text"].startswith("**A19 · "))
+        self.assertEqual(cards[1]["text"], "**A7 · 功能建议 · 整理后的摘要**")
         self.assertTrue(cards[1]["done"])
         self.assertIn("备注", cards[-1]["text"])
         self.assertTrue(self.path.read_bytes().endswith(self.history.encode()))
@@ -143,12 +144,21 @@ class BoardTest(TestCase):
         with self.assertRaises(ValueError):
             self.change(6, action="edit", text="覆盖\n### 其他类别")
 
+    def test_legacy_ticket_keeps_number(self):
+        self.path.write_bytes(self.path.read_bytes().replace(b"**A7 ", b"**#7 "))
+        with self.box.connect() as db:
+            db.execute("UPDATE receipts SET added=0 WHERE number=7")
+        server.add_pending(self.box, self.path)
+        self.assertEqual([c.get("number") for c in self.board()["cards"]], [6, 7, 18, None])
+        self.change(7, action="edit", text="新摘要")
+        self.assertEqual(self.board()["cards"][1]["text"], "**A7 · 功能建议 · 新摘要**")
+
     def test_processed_mail_stays_out(self):
         old = self.path.read_bytes()
-        self.path.write_bytes(b"\r\n".join(line for line in old.split(b"\r\n") if b"#7 " not in line))
+        self.path.write_bytes(b"\r\n".join(line for line in old.split(b"\r\n") if b"**A7 " not in line))
         self.box.receive([receipt(2, "suggestion")])
         server.add_pending(self.box, self.path)
-        self.assertNotIn(b"#7 ", self.path.read_bytes())
+        self.assertNotIn(7, [c.get("number") for c in self.board()["cards"]])
 
     def test_loopback_flow_and_offline_recovery(self):
         root = self.path.parent

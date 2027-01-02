@@ -66,8 +66,9 @@ function controls(){
 }
 function showChoices(){
  options.forEach((t,i)=>{if(t.value!==s.options[i])t.value=s.options[i]});
- $('count').textContent=s.selection?s.slot:(s.slot?'$ · ':'')+'第 '+s.n+' 句';
- $('count').title=s.selection?s.slot:'';
+ const source=s.reword||(s.selection?s.slot:'');
+ $('count').textContent=source||(s.slot?'$ · ':'')+'第 '+s.n+' 句';
+ $('count').title=source;
 }
 function render(next){
  s=next;epoch++;

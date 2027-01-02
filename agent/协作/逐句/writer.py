@@ -59,7 +59,31 @@ def write(path,data):
         Path(tmp.name).unlink(missing_ok=True)
 
 def read(doc):
-    return json.loads((folder(doc)/"current.json").read_bytes())
+    p=folder(doc)
+    s=json.loads((p/"current.json").read_bytes())
+    # A selection without its target/return state must never start a new
+    # rewrite on the next candidate edit. Only trust an identical saved range.
+    if s.get("selection") and (not s.get("slot") or not s.get("resume")):
+        try:
+            prev=json.loads((p/"previous.json").read_bytes())
+        except (FileNotFoundError, json.JSONDecodeError):
+            prev={}
+        if (prev.get("rev")==s["rev"]-1 and prev.get("resume")
+            and all(prev.get(k)==s.get(k) for k in ("id","request","body","selection"))
+            and prev.get("slot")==s["body"][slice(*s["selection"])]):
+            # The old writer restored the parked group verbatim. It may
+            # contain other sentences, not just four empty fields.
+            parked=all(s.get(k)==v for k,v in prev["resume"].items())
+            for k in ("slot","resume","reword","original"):
+                s[k]=prev.get(k)
+            if parked:
+                for k in prev["resume"]:
+                    s[k]=prev.get(k)
+        else:
+            s.pop("selection",None)
+            s.pop("resume",None)
+            s["slot"]=s["reword"]=None
+    return s
 
 def review_file(doc):
     if doc=="c17":
@@ -269,6 +293,8 @@ def update(doc,q):
                 s["log"].append(event)
             else:
                 raise ValueError("operation")
-        sync_slot(s)
+        # A candidate or title edit cannot start a different rewrite.
+        if op!="edit" or "body" in q:
+            sync_slot(s)
         save(s)
         return s
